@@ -77,8 +77,11 @@ def cases(tmp):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", action="store_true")
+    parser.add_argument("--mode", choices=["enhanced", "classic"], default="classic")
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
+    if args.baseline and args.mode != "classic":
+        parser.error("--baseline reproduces the old classic check only")
     args.out.mkdir(parents=True, mode=0o700, exist_ok=False)
     rows = []
     with tempfile.TemporaryDirectory() as tmp:
@@ -87,6 +90,8 @@ def main():
             inputs = row.pop("inputs")
             opts = argparse.Namespace(
                 inputs=inputs,
+                mode=args.mode,
+                mouse=True,
                 no_within_mirror=args.baseline,
                 out=dest,
                 max_assets=2,
@@ -103,10 +108,18 @@ def main():
                 for h in report["findings"]
                 if (h["kind"] == "within") == (row["task"] == "within")
             ]
+            hints = [
+                hit["mouse_hint"]["area"]
+                for hit in report["findings"]
+                if "mouse_hint" in hit
+                and (hit["kind"] == "within") == (row["task"] == "within")
+            ]
+            row["area"] = hints
             rows.append({**row, "detected": bool(kinds), "hits": kinds})
             print(row["id"], "expected", row["positive"], "found", kinds)
     result = {
         "baseline": args.baseline,
+        "mode": args.mode,
         "version": audit.VERSION,
         "environment": report["environment"],
         "cases": rows,

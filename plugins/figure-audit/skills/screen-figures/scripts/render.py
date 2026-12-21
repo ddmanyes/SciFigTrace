@@ -121,6 +121,14 @@ def html_report(r):
         )
     if not r["settings"]["extract_only"]:
         if not r["settings"].get("target_only"):
+            if r["settings"]["mode"] == "enhanced":
+                items.append(
+                    "<aside>增強模式可能將相似圓點、重複標記或規律紋理誤判為複製。請同時核對周圍紋理、原始視野與圖說。</aside>"
+                )
+            choice = "多尺度補查" if r["settings"]["mode"] == "enhanced" else "經典比對"
+            items.append(
+                f"<p>圖內模式　{choice}。每張至多列出一組圖內重複線索。未命中仍可能有重複，請人工檢查小區域。</p>"
+            )
             items.append(
                 f'<p class="sub">多尺度區塊檢查 {c["patch_checked"]} 張，原始尺寸複查 {c["native_checked"]} 張，XFeat 檢查 {c["xfeat_checked"]} 張。各階段可能涵蓋同一張圖。</p>'
             )

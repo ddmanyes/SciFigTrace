@@ -1,0 +1,134 @@
+{
+  "version": "0.4.0",
+  "source": "Emulated-Inc/copymove",
+  "revision": "8a247675d5b11ac4547971850c65a1632fb134ee",
+  "split": "train",
+  "offset_per_class": 500,
+  "baseline": false,
+  "ranking": "sha256(figure-audit-v1/<case_id>)",
+  "environment": {
+    "python": "3.12.8",
+    "numpy": "2.5.1",
+    "opencv": "5.0.0",
+    "pillow": "12.3.0",
+    "pymupdf": "1.28.0",
+    "geometry": "bundled geom-9",
+    "whole": "ReproImage 0.1.0",
+    "seam": "Audit Science 6d42d38"
+  },
+  "settings": {
+    "extract_only": false,
+    "target_only": false,
+    "blot": false,
+    "mouse": false,
+    "mode": "enhanced",
+    "xfeat": null,
+    "within_mirror": true,
+    "max_assets": 1,
+    "thresholds": {
+      "hash_max_distance": 10,
+      "sift_ratio": 0.72,
+      "min_unique": 9,
+      "min_share": 0.22,
+      "min_hull_area": 550,
+      "min_correlation": 0.84,
+      "trace_max_delta": 0.002
+    },
+    "max_trace_paths": 500,
+    "max_findings": 500,
+    "preview_edge": 1200
+  },
+  "box_min_coverage": 0.5,
+  "summary": {
+    "n": 600,
+    "positives": 300,
+    "negatives": 300,
+    "eligible": 600,
+    "eligible_positives": 300,
+    "tp": 193,
+    "fp": 4,
+    "fn": 107,
+    "tn": 296,
+    "recall": 0.6433333333333333,
+    "fnr": 0.3566666666666667,
+    "fpr": 0.013333333333333334,
+    "specificity": 0.9866666666666667,
+    "precision": 0.9796954314720813,
+    "f1": 0.7766599597585513,
+    "localized": 182
+  },
+  "positive_regions": {
+    "lt5": {
+      "n": 189,
+      "positives": 189,
+      "negatives": 0,
+      "eligible": 189,
+      "eligible_positives": 189,
+      "tp": 92,
+      "fp": 0,
+      "fn": 97,
+      "tn": 0,
+      "recall": 0.48677248677248675,
+      "fnr": 0.5132275132275133,
+      "fpr": null,
+      "specificity": null,
+      "precision": 1.0,
+      "f1": 0.6548042704626335,
+      "localized": 82
+    },
+    "5to20": {
+      "n": 99,
+      "positives": 99,
+      "negatives": 0,
+      "eligible": 99,
+      "eligible_positives": 99,
+      "tp": 89,
+      "fp": 0,
+      "fn": 10,
+      "tn": 0,
+      "recall": 0.898989898989899,
+      "fnr": 0.10101010101010101,
+      "fpr": null,
+      "specificity": null,
+      "precision": 1.0,
+      "f1": 0.9468085106382979,
+      "localized": 88
+    },
+    "ge20": {
+      "n": 12,
+      "positives": 12,
+      "negatives": 0,
+      "eligible": 12,
+      "eligible_positives": 12,
+      "tp": 12,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "recall": 1.0,
+      "fnr": 0.0,
+      "fpr": null,
+      "specificity": null,
+      "precision": 1.0,
+      "f1": 1.0,
+      "localized": 12
+    }
+  },
+  "checked": {
+    "sift_eligible": 549,
+    "native_checked": 92,
+    "xfeat_checked": 0
+  },
+  "hits": {
+    "tp": {
+      "patch": 95,
+      "exact_texture": 42,
+      "sift": 56
+    },
+    "fp": {
+      "patch": 3,
+      "sift": 1
+    }
+  },
+  "jobs": 6,
+  "seconds": 35.16
+}

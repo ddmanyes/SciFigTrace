@@ -1,0 +1,42 @@
+{
+  "cold": {
+    "seconds": 38.69,
+    "index": {
+      "index_hits": 0,
+      "index_rebuilt": 0,
+      "index_writes": 51,
+      "index_write_failed": 0
+    },
+    "history": {
+      "hits": 13,
+      "fetched": 13,
+      "eligible": 11,
+      "downloaded": 10,
+      "compared": 9,
+      "image_pairs": 308,
+      "local_pairs": 287,
+      "trace_pairs": 0,
+      "candidates": 0
+    }
+  },
+  "warm": {
+    "seconds": 26.69,
+    "index": {
+      "index_hits": 51,
+      "index_rebuilt": 0,
+      "index_writes": 0,
+      "index_write_failed": 0
+    },
+    "history": {
+      "hits": 13,
+      "fetched": 13,
+      "eligible": 11,
+      "downloaded": 10,
+      "compared": 9,
+      "image_pairs": 308,
+      "local_pairs": 287,
+      "trace_pairs": 0,
+      "candidates": 0
+    }
+  }
+}

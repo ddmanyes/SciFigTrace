@@ -1,6 +1,6 @@
 {
   "schema": "figure-audit/1",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "environment": {
     "python": "3.12.13",
     "numpy": "2.5.5",
@@ -15,6 +15,9 @@
     "extract_only": false,
     "target_only": false,
     "blot": false,
+    "mouse": true,
+    "mode": "enhanced",
+    "xfeat": null,
     "within_mirror": true,
     "max_assets": 80,
     "thresholds": {
@@ -178,7 +181,9 @@
         "dhash": "c1870b17270f2e35",
         "phash": "eee3d03c9a302bc3"
       },
-      "features": 1100
+      "features": 1100,
+      "patch_checked": true,
+      "mouse_region": "preview/I001-foreground.png"
     },
     {
       "id": "I002",
@@ -219,7 +224,9 @@
         "dhash": "7abbade3637b1b17",
         "phash": "ab949199ad4d94ce"
       },
-      "features": 1101
+      "features": 1101,
+      "patch_checked": true,
+      "mouse_region": "preview/I002-foreground.png"
     },
     {
       "id": "I003",
@@ -260,7 +267,9 @@
         "dhash": "789c2e272b1b87da",
         "phash": "bd14d048cf663a9e"
       },
-      "features": 1100
+      "features": 1100,
+      "patch_checked": true,
+      "mouse_region": "preview/I003-foreground.png"
     }
   ],
   "traces": [],
@@ -296,7 +305,14 @@
       "correlation": 0.9977,
       "unique_inliers": 169,
       "ratio_matches": 200,
-      "mirror": true
+      "mirror": true,
+      "mouse_hint": {
+        "area": "foreground",
+        "foreground_fractions": [
+          0.8385,
+          0.8314
+        ]
+      }
     },
     {
       "kind": "region",
@@ -329,7 +345,14 @@
       "correlation": 0.9726,
       "unique_inliers": 9,
       "ratio_matches": 17,
-      "mirror": false
+      "mirror": false,
+      "mouse_hint": {
+        "area": "background",
+        "foreground_fractions": [
+          0.0,
+          0.0757
+        ]
+      }
     }
   ],
   "warnings": [],
@@ -338,6 +361,10 @@
     "whole_pairs": 3,
     "local_pairs": 3,
     "within_eligible": 3,
+    "sift_eligible": 3,
+    "patch_checked": 3,
+    "native_checked": 0,
+    "xfeat_checked": 0,
     "sources": 1,
     "pages": 1,
     "regions": 1,

@@ -210,3 +210,16 @@ class Enhanced(unittest.TestCase):
         self.assertIn(
             "旋轉", (self.root / "out/index.html").read_text(encoding="utf-8")
         )
+
+    def test_enhanced_opt_in_and_warning(self):
+        a = np.random.default_rng(7429).normal(134, 9, (250, 315)).astype("uint8")
+        a[170:198, 201:229] = a[30:58, 50:78]
+        default = self.run_screen(a, name="classic")
+        self.assertEqual(default["settings"]["mode"], "classic")
+        r = self.run_screen(a, "--mode", "enhanced")
+        self.assertIn(
+            "相似圓點", (self.root / "out/index.html").read_text(encoding="utf-8")
+        )
+        self.assertEqual(r["settings"]["mode"], "enhanced")
+        self.assertEqual(len(r["findings"]), 1)
+        self.assertIsNone(r["settings"]["xfeat"])

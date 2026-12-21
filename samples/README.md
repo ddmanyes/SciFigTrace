@@ -9,7 +9,7 @@
 在專案根目錄執行，第一次準備 Python 套件時可能需要網路。安裝好依賴後，整個練習可以離線進行。
 
 ```sh
-uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/mice.pdf --out demo
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/mice.pdf --mode enhanced --mouse --out demo
 ```
 
 也可以在裝好外掛後，將 PDF 交給 `$screen-figures` 或 `/figure-audit:screen-figures`。開啟 `demo/index.html` 查看候選。若目錄已存在，請改用新名稱。
@@ -20,7 +20,7 @@ uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/
 ![實測的兩組比對框](answer.jpg)
 
 - **A 與 B**　B 是 A 的一塊區域，左右翻轉後放大顯示。比對到 169 個特徵點。框占 A 約 27.7%，占 B 約 85.2%。耳朵、毛髮與周圍背景的位置一起吻合。
-- **A 與 C**　兩張照片分別取自原作者「喝水」和「進食」的檔案，製作範例時沒有互相貼圖。演算法找到同一場景底部的碎屑，9 個特徵點，框占兩圖各不到 1%。雖然灰階對齊相關係數達 0.973，仍無法由此推斷鼠身影像被重用。
+- **A 與 C**　兩張照片分別取自原作者「喝水」和「進食」的檔案，製作範例時沒有互相貼圖。程式把這組警示標為背景，對應的是底部碎屑，9 個特徵點，框占兩圖各不到 1%。雖然灰階對齊相關係數達 0.973，仍無法由此推斷鼠身影像被重用。
 - **B 與 C**　參考環境未出現候選。不同版本 OpenCV 可能改變候選及座標，尤其 A 與 C 剛好達到最低特徵點數。
 
 `I001`、`I002`、`I003` 依序對應 A、B、C。圖上的框來自 [expected.json](expected.json)，框占面積只描述特徵範圍。實際報告按候選逐對展示，這張解答圖將兩組合併，按判讀結果重新配色。JSON 中的相對檔案路徑指向執行後的報告資料夾。
@@ -29,7 +29,7 @@ uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/
 
 ## 進一步測試
 
-在已安裝依賴的環境執行 `python -B -m benchmarks.mouse --out reports/mice`。可在各子目錄打開 `index.html`，例如 `reports/mice/photo-1-mirrored-clone/index.html`。共 24 項，[測試條件與結果](../benchmarks/README.md)分開列出。程式在暫存目錄合成測試案例，三張來源檔案保持不變。
+在已安裝依賴的環境執行 `python -B -m benchmarks.mouse --mode enhanced --out reports/mice`。可在各子目錄打開 `index.html`，例如 `reports/mice/photo-1-mirrored-clone/index.html`。共 24 項，[測試條件與結果](../benchmarks/README.md)分開列出。程式在暫存目錄合成測試案例，三張來源檔案保持不變。
 
 ## 照片出處
 
