@@ -3,9 +3,10 @@
 from itertools import combinations
 
 import bands
-import cross_texture
-import cross_geometry
 import cross_focus
+import cross_geometry
+import cross_review
+import cross_texture
 import cv2 as cv
 import deep
 import detail
@@ -293,6 +294,8 @@ def screen(out, report, blot, emit, warn, model=None, index=None):
 
     mode = report["settings"].get("cross_geometry")
     focus = report["settings"].get("cross_focus")
+    review_mode = report["settings"].get("cross_review")
+    review = cross_review.Queue(review_mode, c, warn) if review_mode else None
     pending = []
     if mode:
         c.update(
@@ -345,7 +348,10 @@ def screen(out, report, blot, emit, warn, model=None, index=None):
             ):
                 hit = None
             if hit:
-                record_pair(dict(kind=hit.pop("category"), a=a["id"], b=b["id"], **hit))
+                whole = dict(kind=hit.pop("category"), a=a["id"], b=b["id"], **hit)
+                record_pair(whole)
+                if review:
+                    review.add(a, b, whole=whole)
                 if hit.get("orientation") is None:
                     continue
             if a["features"] and b["features"]:
@@ -384,6 +390,11 @@ def screen(out, report, blot, emit, warn, model=None, index=None):
                         a["can_search"] and b["can_search"]
                     ):
                         c["geometry_ineligible"] += 1
+                        if review:
+                            if review.flow:
+                                review.add(a, b)
+                            else:
+                                c["review_ineligible"] += 1
                     elif len(pending) >= cross_geometry.PAIR_LIMIT:
                         c["geometry_over_limit"] += 1
                         warn(
@@ -396,7 +407,7 @@ def screen(out, report, blot, emit, warn, model=None, index=None):
             warn(a["id"] + " / " + b["id"], str(e))
 
     # Finish v1.0 comparisons first, so geometry cannot displace an older finding.
-    if not pending:
+    if not pending and not review:
         return
     search = cross_geometry.Search(items)
     for a, b in pending:
@@ -416,6 +427,8 @@ def screen(out, report, blot, emit, warn, model=None, index=None):
                     record_pair(candidate)
                     continue
                 c["geometry_rejected"] += 1
+            if review:
+                review.add(a, b, proposal=candidate)
             if not focus:
                 continue
             stage = "focus"
@@ -437,3 +450,7 @@ def screen(out, report, blot, emit, warn, model=None, index=None):
         except Exception as exc:
             c[stage + "_failed"] += 1
             warn(a["id"] + " / " + b["id"], stage + " " + str(exc))
+
+    # New alerts follow original image and trace findings, even near the report cap.
+    if review:
+        return lambda: review.finish(search, counts, record_pair)

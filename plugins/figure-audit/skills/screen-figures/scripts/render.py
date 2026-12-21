@@ -59,12 +59,14 @@ def html_report(r, english=False):
             tag += f' · <a href="#{page}">{caption}</a>'
         return tag
 
-    def image(a, box=None, seam=None, colour="#ffe36d"):
+    def image(a, box=None, seam=None, colour="#ffe36d", support=()):
         w, h = a["preview_size"]
         marks = ""
         if box:
             x, y, X, Y = box
             marks = f'<span style="position:absolute;left:{100 * x / w}%;top:{100 * y / h}%;width:{100 * (X - x) / w}%;height:{100 * (Y - y) / h}%;outline:3px solid {colour};box-shadow:0 0 0 4px #18253588"></span>'
+        for x, y, X, Y in support:
+            marks += f'<span style="position:absolute;left:{100 * x / w}%;top:{100 * y / h}%;width:{100 * (X - x) / w}%;height:{100 * (Y - y) / h}%;outline:2px dashed #b846de"></span>'
         if seam:
             marks = f'<span style="position:absolute;left:{100 * seam / a["size"][0]}%;top:0;height:100%;border-left:3px dashed #e04718"></span>'
         open_label = "Open image" if english else "檢視影像檔"
@@ -223,7 +225,9 @@ def html_report(r, english=False):
                     }.get(f.get("method"), "SIFT")
                     if f.get("native_size"):
                         method += "（原始尺寸）"
-                    if f.get("method") in ("cross_geometry", "cross_focus"):
+                    if f.get("method") == "flow_windows":
+                        text = reader.flow_text(f, False)
+                    elif f.get("method") in ("cross_geometry", "cross_focus"):
                         text = reader.geometry_text(f, False)
                     elif f.get("method") == "cross_texture":
                         text = f"跨圖紋理補查，{orientation}。灰階相關 {f['correlation']:.3f}，細節相關 {f['texture_correlation']:.3f}，四個分區有 {f['supported_quadrants']} 個相符。方框只標示確認過的區塊。請排除共用背景、標記或對照組。"
@@ -235,8 +239,20 @@ def html_report(r, english=False):
                     text = f"比對方向 {f['orientation']}，dHash 距離 {f['dhash_distance']}、pHash 距離 {f['phash_distance']}。相似版面也會入選。"
                 else:
                     text = "請核對是否為同一影像的合理引用、不同裁切顯示或標籤誤置。"
-                views = image(a, f.get("box_a")) + image(
-                    b, f.get("box_b"), colour="#48e0e7"
+                evidence = f.get("local_evidence", f)
+                if evidence is not f:
+                    text += " " + reader.flow_text(evidence, False)
+                if f.get("review_mode"):
+                    text = "追加複核 " + f["review_mode"] + "。" + text
+                views = image(
+                    a,
+                    evidence.get("box_a"),
+                    support=[v["box_a"] for v in evidence.get("support", [])],
+                ) + image(
+                    b,
+                    evidence.get("box_b"),
+                    colour="#48e0e7",
+                    support=[v["box_b"] for v in evidence.get("support", [])],
                 )
         if f.get("mouse_hint"):
             hint = f["mouse_hint"]

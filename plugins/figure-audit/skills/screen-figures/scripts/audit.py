@@ -16,8 +16,9 @@ import sys
 import warnings
 from pathlib import Path
 
-import cv2
 import cross_geometry
+import cross_review
+import cv2
 import deep
 import detail
 import mouse
@@ -31,7 +32,7 @@ from pdf_parts import pdf_source, trace_pairs
 from PIL import Image
 from render import html_report
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 EXT = {".jpg", ".jpeg", ".tif", ".tiff", ".png", ".bmp", ".webp", ".pdf"}
 MAX_FINDINGS = 500
 MAX_TRACES = 500
@@ -69,6 +70,8 @@ def gather(paths):
 def run(args):
     geometry = getattr(args, "cross_geometry", None)
     focus = getattr(args, "cross_focus", None)
+    review_mode = getattr(args, "cross_review", None)
+    geometry = cross_review.tier(review_mode, geometry, focus)
     if geometry and (geometry not in cross_geometry.MODES or args.extract_only):
         raise ValueError("--cross-geometry requires comparison and a valid tier")
     if focus and (not geometry or focus not in ("blot", "microscopy", "scatter")):
@@ -144,6 +147,7 @@ def run(args):
             "cross_detail": bool(geometry or getattr(args, "cross_detail", False)),
             "cross_geometry": geometry,
             "cross_focus": focus,
+            "cross_review": review_mode,
             "target_only": getattr(args, "target_only", False),
             "blot": args.blot,
             "mouse_dark": dark,
@@ -270,9 +274,9 @@ def run(args):
         except Exception as e:  # noqa: BLE001 - Preserve all other inputs and report per-item failures.
             warn(key, str(e))
     if not args.extract_only:
-        screen(out, report, args.blot, emit, warn, model=model, index=index)
-        if report["settings"]["mouse"]:
-            mouse.annotate(out, report, background, warn)
+        finish_review = screen(
+            out, report, args.blot, emit, warn, model=model, index=index
+        )
         if len(report["traces"]) > MAX_TRACES:
             warn("trace", "折線已超過 500 條，只比對前 500 條")
         for row in itertools.islice(
@@ -284,6 +288,10 @@ def run(args):
             MAX_FINDINGS + 1,
         ):
             emit(row)
+        if finish_review:
+            finish_review()
+        if report["settings"]["mouse"]:
+            mouse.annotate(out, report, background, warn)
         if not assets and not report["traces"]:
             warn("coverage", "沒有可自動比對的影像或折線，請人工閱讀表格和頁面")
         if args.blot and not any(a.get("seam_checked") for a in assets):
@@ -337,6 +345,7 @@ def run(args):
         or c.get("texture_ineligible")
         or c.get("geometry_ineligible")
         or c.get("focus_ineligible")
+        or c.get("review_ineligible")
     ):
         c["scope"] = "limited"
     else:

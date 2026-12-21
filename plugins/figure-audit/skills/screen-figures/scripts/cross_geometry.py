@@ -10,6 +10,13 @@ PAIR_LIMIT = 512
 
 
 def options(parser):
+    import cross_review
+
+    parser.add_argument(
+        "--cross-review",
+        choices=cross_review.MODES,
+        help="Include guarded geometry, then review unresolved pairs. facs also locates evidence on whole-image alerts. facs-deep adds extra scales and smaller windows.",
+    )
     parser.add_argument(
         "--cross-geometry",
         choices=MODES,

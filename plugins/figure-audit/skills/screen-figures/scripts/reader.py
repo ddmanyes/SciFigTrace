@@ -124,6 +124,7 @@ def texture_status(c, english):
         for key, field, zh, en in (
             ("geometry", "mode", "跨圖幾何補查", "Cross-image geometry"),
             ("focus", "type", "實驗性專項補查", "Experimental focus"),
+            ("review", "type", "追加複核", "Additional review"),
         ):
             if key + "_pairs" not in c:
                 continue
@@ -136,7 +137,21 @@ def texture_status(c, english):
                 body += f"<br>{en} · {label} · {n} pairs checked, {hits} flagged, {skip} ineligible, {limit} beyond budget, {failed} failed."
             else:
                 body += f"<br>{zh} {label}，檢查 {n} 組，命中 {hits} 組，條件不足 {skip} 組，超出上限 {limit} 組，失敗 {failed} 組。"
+    if "review_refined" in c:
+        n = c["review_refined"]
+        body += (
+            f"<br>Local evidence added to {n} existing alerts. These are counted separately."
+            if english
+            else f"<br>另有 {n} 組既有整圖警示補上局部位置，未重複計入新增警示。"
+        )
     return f'<p class="stats">{body}</p>'
+
+
+def flow_text(f, english):
+    k, n, score, scale = f["window"], f["votes"], f["score"], f["scale"]
+    if english:
+        return f"Flow cytometry · {k} px · {scale}× · {n} agreeing windows · local score {score:.3f}. Solid boxes locate a patch. Dashed boxes support the shift. Verify labels, gates and original FCS files."
+    return f"流式圖 · {k} px · {scale} 倍 · {n} 個視窗位移一致 · 局部分數 {score:.3f}。實線為主框，虛線為支持區。請排除文字及門線並核對原始 FCS 檔。"
 
 
 def geometry_text(f, english):
@@ -290,7 +305,9 @@ def english(r, head, image, line):
                     orientation += (
                         f" · rotate second patch by {90 * f['rotation_steps']}°"
                     )
-                if f.get("method") in ("cross_geometry", "cross_focus"):
+                if f.get("method") == "flow_windows":
+                    parts.append("<p>" + esc(flow_text(f, True)) + "</p>")
+                elif f.get("method") in ("cross_geometry", "cross_focus"):
                     parts.append("<p>" + esc(geometry_text(f, True)) + "</p>")
                 else:
                     parts.append(
@@ -304,8 +321,20 @@ def english(r, head, image, line):
                 parts.append(
                     f"<p>{f['orientation']} · dHash {f['dhash_distance']} · pHash {f['phash_distance']}. Layout alone may match.</p>"
                 )
-            views = image(left, f.get("box_a")) + image(
-                right, f.get("box_b"), colour="#48e0e7"
+            evidence = f.get("local_evidence", f)
+            if evidence is not f:
+                parts.append("<p>" + esc(flow_text(evidence, True)) + "</p>")
+            if f.get("review_mode"):
+                parts.append("<p>Additional review · " + esc(f["review_mode"]) + "</p>")
+            views = image(
+                left,
+                evidence.get("box_a"),
+                support=[v["box_a"] for v in evidence.get("support", [])],
+            ) + image(
+                right,
+                evidence.get("box_b"),
+                colour="#48e0e7",
+                support=[v["box_b"] for v in evidence.get("support", [])],
             )
         parts.append('<div class="row">' + views + "</div></article>")
     parts.append('<h2 id="pages">Pages and captions</h2>')

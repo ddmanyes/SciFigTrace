@@ -17,6 +17,7 @@ from xml.etree.ElementTree import ParseError
 
 import audit
 import cross_geometry
+import cross_review
 import reader
 from discover import arguments, collect
 from PIL import Image
@@ -143,6 +144,7 @@ def review(
     cross_detail=False,
     cross_geometry=None,
     cross_focus=None,
+    cross_review=None,
 ):
     # Only process records verified at fetch time. Recheck each file at replay.
     if d.get("schema") != "figure-audit-search/1" or d.get("state") not in (
@@ -221,20 +223,21 @@ def review(
                 cross_detail=cross_detail,
                 cross_geometry=cross_geometry,
                 cross_focus=cross_focus,
+                cross_review=cross_review,
                 index_dir=index_dir,
             )
             audit.run(cfg)
             result = json.loads((detail / "report.json").read_text(encoding="utf8"))
             r["detail"] = "review/report.json"
-            if cross_geometry:
+            if cross_geometry or cross_review:
                 summary.update(
                     {
                         k: v
                         for k, v in result["coverage"].items()
-                        if k.startswith(("geometry_", "focus_"))
+                        if k.startswith(("geometry_", "focus_", "review_"))
                     }
                 )
-            if cross_detail or cross_geometry:
+            if cross_detail or cross_geometry or cross_review:
                 summary["texture_pairs"] = result["coverage"]["texture_pairs"]
             if result["warnings"]:
                 notices.append(
@@ -291,6 +294,9 @@ def main():
     )
     cross_geometry.options(p)
     a = p.parse_args()
+    a.cross_geometry = cross_review.tier(
+        a.cross_review, a.cross_geometry, a.cross_focus
+    )
     if a.cross_focus and not a.cross_geometry:
         raise ValueError("--cross-focus requires --cross-geometry")
     if a.search_only and a.cross_geometry:
@@ -322,6 +328,7 @@ def main():
         cross_detail=a.cross_detail,
         cross_geometry=a.cross_geometry,
         cross_focus=a.cross_focus,
+        cross_review=a.cross_review,
     )
 
 
