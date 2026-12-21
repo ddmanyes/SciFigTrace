@@ -146,6 +146,24 @@ def texture_status(c, english):
             if english
             else f"<br>Western blot · 一般補查後另查 {n} 組，新增 {hits} 組，尺寸不足 {small} 組。複核總上限 {c['review_limit']} 組。"
         )
+    if "review_lane_pairs" in c:
+        n, hits, wide, failed = (
+            c["review_lane_" + k] for k in ("pairs", "hits", "rejected", "failed")
+        )
+        body += (
+            f"<br>Additional lanes · {n} pairs checked, {hits} flagged, {wide} wide matches excluded, {failed} failed."
+            if english
+            else f"<br>泳道補查 {n} 組，新增 {hits} 組，排除過寬結果 {wide} 組，失敗 {failed} 組。"
+        )
+    if "review_reverse_pairs" in c:
+        n, hits, failed = (
+            c["review_reverse_" + k] for k in ("pairs", "hits", "failed")
+        )
+        body += (
+            f"<br>Reverse search · {n} pairs checked, {hits} flagged, {failed} failed. Each pair counts once in the review total."
+            if english
+            else f"<br>交換輸入順序再查 {n} 組，新增 {hits} 組，失敗 {failed} 組。複核總數每組只計一次。"
+        )
     if "review_refined" in c:
         n = c["review_refined"]
         body += (
@@ -154,6 +172,21 @@ def texture_status(c, english):
             else f"<br>另有 {n} 組既有整圖警示補上局部位置，未重複計入新增警示。"
         )
     return f'<p class="stats">{body}</p>'
+
+
+def review_note(f, english):
+    if f.get("search_order") == "b_to_a":
+        return (
+            "Reverse search B → A. Boxes follow the original input order. Search scales and angles describe B → A."
+            if english
+            else "交換順序比對 B → A。方框按原圖順序顯示，搜尋倍率與角度以 B → A 為準。"
+        )
+    labels = {
+        "edge": ("邊界泳道平移", "Shifted border lane"),
+        "component": ("二維連通區", "Connected components"),
+        "profile": ("多門檻輪廓", "Multi-threshold profile"),
+    }
+    return labels.get(f.get("lane_proposal"), ("", ""))[int(english)]
 
 
 def western_text(f, english):
@@ -359,6 +392,8 @@ def english(r, head, image, line):
             evidence = f.get("local_evidence", f)
             if evidence is not f:
                 parts.append("<p>" + esc(flow_text(evidence, True)) + "</p>")
+            if note := review_note(f, True):
+                parts.append("<p>" + esc(note) + "</p>")
             if f.get("review_mode"):
                 parts.append("<p>Additional review · " + esc(f["review_mode"]) + "</p>")
             views = image(

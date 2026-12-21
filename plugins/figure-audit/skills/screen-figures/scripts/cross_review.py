@@ -2,12 +2,23 @@
 
 import cross_focus
 import cross_geometry as geo
+import cross_texture
 import cv2 as cv
 import flow_review
 import numpy as np
 import western
+import western_extra
 
-MODES = ("facs", "facs-deep", "general", "blot", "microscopy", "western")
+MODES = (
+    "facs",
+    "facs-deep",
+    "general",
+    "blot",
+    "microscopy",
+    "western",
+    "general-deep",
+    "western-deep",
+)
 LIMIT = 128
 DEEP_LIMIT = 16
 
@@ -190,7 +201,20 @@ class Queue:
             review_limit=self.limit,
         )
 
-        if mode == "western":
+        self.western = mode in ("western", "western-deep")
+        self.bidirectional = mode in ("general-deep", "western-deep")
+        if self.bidirectional:
+            coverage.update(
+                review_reverse_pairs=0, review_reverse_hits=0, review_reverse_failed=0
+            )
+        if mode == "western-deep":
+            coverage.update(
+                review_lane_pairs=0,
+                review_lane_hits=0,
+                review_lane_rejected=0,
+                review_lane_failed=0,
+            )
+        if self.western:
             coverage.update(
                 review_western_pairs=0,
                 review_western_ineligible=0,
@@ -213,7 +237,9 @@ class Queue:
         else:
             self.tasks.append((a, b, proposal, whole))
 
-    def finish(self, search, counts, record):
+    def finish(self, search, counts, record, local_match=None):
+        # Finish the original review queue before emitting any extra findings.
+        pending = []
         for a, b, proposal, whole in self.tasks:
             try:
                 if self.flow:
@@ -229,7 +255,7 @@ class Queue:
                         >= (18 if self.mode == "blot" else 48)
                     ):
                         hit = specialized(a, b, self.mode)
-                    if not hit and self.mode == "western":
+                    if not hit and self.western:
                         if western.eligible(a["gray"], b["gray"]):
                             hit = western.locate(a["gray"], b["gray"])
                             self.c["review_western_pairs"] += 1
@@ -241,6 +267,8 @@ class Queue:
                     row = counts[b["source"]]
                     row["review"] = row.get("review", 0) + 1
                 if not hit:
+                    if self.bidirectional:
+                        pending.append((a, b))
                     continue
                 if whole is not None:
                     whole["local_evidence"] = hit
@@ -251,3 +279,70 @@ class Queue:
             except Exception as exc:  # noqa: BLE001 - retain other pairs and expose the failure
                 self.c["review_failed"] += 1
                 self.warn(a["id"] + " / " + b["id"], "review " + str(exc))
+
+        for a, b in pending:
+            try:
+                hit = None
+                if self.western and western.eligible(a["gray"], b["gray"]):
+                    self.c["review_lane_pairs"] += 1
+                    hit, rejected = western_extra.locate(a["gray"], b["gray"])
+                    self.c["review_lane_rejected"] += int(rejected)
+                    if hit:
+                        self.c["review_lane_hits"] += 1
+            except Exception as exc:  # noqa: BLE001 - report incomplete checks per pair
+                self.c["review_lane_failed"] += 1
+                self.warn(a["id"] + " / " + b["id"], "lane review " + str(exc))
+            if not hit:
+                self.c["review_reverse_pairs"] += 1
+                try:
+                    result = reverse_search(search, b, a, local_match, self.western)
+                    if result:
+                        hit = original_order(result)
+                        self.c["review_reverse_hits"] += 1
+                except Exception as exc:  # noqa: BLE001 - report incomplete checks per pair
+                    self.c["review_reverse_failed"] += 1
+                    self.warn(a["id"] + " / " + b["id"], "reverse review " + str(exc))
+            if hit:
+                self.c["review_hits"] += 1
+                record(dict(hit, a=a["id"], b=b["id"], review_mode=self.mode))
+
+
+def reverse_search(search, left, right, local_match, blot):
+    """One v1.3 pass in the other direction. Never enqueue another review."""
+    if local_match and (hit := local_match(left, right)):
+        return hit
+    # Texture already searches from the smaller image. Only ties change order.
+    a, b = left["gray"], right["gray"]
+    if (
+        a.size == b.size
+        and min(a.shape[0], b.shape[0], 24) * min(a.shape[1], b.shape[1], 24) >= 320
+    ):
+        if hit := cross_texture.locate(left, right):
+            return hit
+    candidate = search.best(left["id"], right["id"])
+    if candidate and geo.accepts(candidate, "guarded"):
+        return candidate
+    if hit := geometry(search, left, right, candidate):
+        return hit
+    if blot and western.eligible(a, b):
+        return western.locate(a, b)
+
+
+def original_order(hit):
+    """Restore preview coordinates. Search scores, angles and scales describe B to A."""
+
+    def swap(h):
+        return dict(h, box_a=h["box_b"], box_b=h["box_a"])
+
+    out = swap(hit)
+    if "support" in hit:
+        out["support"] = [swap(q) for q in hit["support"]]
+    if "matrix_preview_a_to_b" in hit:
+        mat = np.array(hit["matrix_preview_a_to_b"], dtype=float)
+        if abs(np.linalg.det(mat[:, :2])) < 1e-12:
+            raise ValueError("Degenerate reverse transform")
+        out["matrix_preview_a_to_b"] = cv.invertAffineTransform(mat).round(6).tolist()
+    out.pop("a", None)
+    out.pop("b", None)
+    out["search_order"] = "b_to_a"
+    return out

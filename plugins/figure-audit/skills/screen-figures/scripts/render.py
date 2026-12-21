@@ -244,6 +244,8 @@ def html_report(r, english=False):
                 evidence = f.get("local_evidence", f)
                 if evidence is not f:
                     text += " " + reader.flow_text(evidence, False)
+                if note := reader.review_note(f, False):
+                    text = note + "　" + text
                 if f.get("review_mode"):
                     text = "追加複核 " + f["review_mode"] + "。" + text
                 views = image(

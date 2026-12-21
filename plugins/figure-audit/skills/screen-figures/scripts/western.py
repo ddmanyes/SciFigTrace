@@ -9,6 +9,7 @@ ORIENTATIONS = ("direct", "flip_x", "flip_y", "rotate_180")
 WIDTH, HEIGHT = 26, 14
 MIN_JOINT = 0.70
 MIN_LANE = 0.65
+LANE_LIMIT = 16
 
 
 def eligible(a, b):
@@ -38,7 +39,7 @@ def ranges(mask):
     )
 
 
-def bands(gray):
+def bands(gray, *, edges=None):
     """Propose dark and light lanes from a robust column intensity profile."""
     h, w = gray.shape
     if h > 160 or w < h * 1.5:
@@ -74,12 +75,19 @@ def bands(gray):
             box = [round(cx - dx), round(cy - dy), round(cx + dx), round(cy + dy)]
             if box[0] >= 2 and box[1] >= 2 and box[2] <= w - 2 and box[3] <= h - 2:
                 yield sign, box
+            elif edges is not None:
+                # Keep the original extent, even at a tightly cropped border.
+                sx = max(1 - box[0], min(0, w - 1 - box[2]))
+                sy = max(1 - box[1], min(0, h - 1 - box[3]))
+                edges.append(
+                    (sign, [box[0] + sx, box[1] + sy, box[2] + sx, box[3] + sy])
+                )
 
 
-def lane_features(gray):
+def lane_features(gray, candidates=None):
     """Normalize width and height independently while retaining original boxes."""
     items = []
-    for sign, box in bands(gray):
+    for sign, box in bands(gray) if candidates is None else candidates:
         x, y, u, v = box
         patch = cv.resize(
             gray[y:v, x:u].astype("float32"), (50, 26), interpolation=cv.INTER_CUBIC
@@ -93,7 +101,7 @@ def lane_features(gray):
         items.append(
             (sign, box, np.stack([patch, fine, coarse, 0.56 * fine + 0.44 * coarse]))
         )
-        if len(items) == 16:
+        if len(items) == LANE_LIMIT:
             break
     return items
 

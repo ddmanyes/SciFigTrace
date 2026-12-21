@@ -453,4 +453,4 @@ def screen(out, report, blot, emit, warn, model=None, index=None):
 
     # New alerts follow original image and trace findings, even near the report cap.
     if review:
-        return lambda: review.finish(search, counts, record_pair)
+        return lambda: review.finish(search, counts, record_pair, local)
