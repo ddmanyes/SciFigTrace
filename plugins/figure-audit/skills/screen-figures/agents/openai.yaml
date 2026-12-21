@@ -1,0 +1,4 @@
+interface:
+  display_name: "Figure Audit"
+  short_description: "拆解論文 PDF、閱讀圖表並找出需要人工核對的重複影像區域"
+  default_prompt: "請用 $screen-figures 檢查這份論文與圖片，列出頁碼、圖說和需要核對的重疊區域。"

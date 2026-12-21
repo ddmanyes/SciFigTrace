@@ -1,0 +1,4 @@
+interface:
+  display_name: "Compare Publications"
+  short_description: "搜尋同單位先前發表的公開文章並在本機比對圖像與科研圖表"
+  default_prompt: "請用 $compare-publications 搜尋這篇公開 DOI 所屬團隊的先前文章，比對圖片並列出取得與排除篇數。"

@@ -1,0 +1,71 @@
+# Figure Audit 驗證紀錄
+
+## 0.3.0　圖內重複與小鼠照片
+
+加入圖內鏡像比對，報告列出對齊方式與框占各圖的面積。詳見[600 張研究圖的評估、分母與重跑方式](benchmarks/README.md)和[小鼠案例](samples/README.md)。2026-12-21 在 macOS 以獨立設定目錄實測 Codex CLI 0.179.0-alpha.5.1 與 Claude Code 2.1.288 安裝，分別用兩者快取內的腳本處理示範 PDF，產生的報告和影像逐檔一致。測試沒有呼叫付費模型。
+
+以下各節保留舊版紀錄，請依標題區分版本與測試範圍。
+
+## 0.2.0　公開文獻流程
+
+2026-12-21。測試環境為 macOS Apple Silicon，Python 3.12 隔離環境只需 NumPy、Pillow、OpenCV 及 PyMuPDF 等運算依賴。確認沒有安裝 lcdda、lcdda_ingest 或 mcp_second_brain。幾何規則保留原授權，解析不連線任何內部資料庫。
+
+### 先前發表文獻的公開檢索
+
+測試目標是 [PLOS Biology 2022](https://doi.org/10.1371/journal.pbio.3001783)。目的是驗證流程，不涉及對作者或機構的指控。
+
+1. 只提供 DOI 時，程式使用末位作者公開 ORCID 與 QUEST Center for Responsible Research 署名推定查詢條件，出版日期取 2017-01-01 至 2022-09-11。查到 4 筆，設限嘗試 1 篇，完成 1 篇比較。此測試沒有涵蓋所有合作者。
+2. 另一次指定同一 ORCID、較短詞彙 QUEST Center，時段 2018-01-01 至 2022-09-11。查到並讀取 13 筆，2 筆未列為可取的開放 PDF。11 筆可嘗試，其中 PMC9188010 有多個合格版本，未自動選擇。下載 10 篇。PMC8324210 沒有可配對的圖像或折線，實際比較 9 篇。
+3. 納入目標後共讀取 11 篇、161 頁，定位 59 個圖表區。目標 6 個原始影像資源和 1 個合成圖區，對照 44 個影像項目，共比較 308 對，當中可做局部檢查 287 對。本次未出現達門檻的跨篇候選。有 11 項拆圖或圖說提醒，沒有可自動比較的折線。無法從這個結果認定圖片真實或排除其他重用。
+4. 只在已取回子集核對作者與單位。兩次檢索的詞彙與起始日期不同，不能把差額精確歸因於某一條件。
+
+### 同一主圖在 PDF 與 PMC 媒體檔的核對
+
+| 案例 | 確認結果 | 說明 |
+|---|---|---|
+| 開發案例 PMC9518894 | 6/6 | 僅抽取內嵌圖時 5/6。增加混合版面合成圖後找回 Fig. 5。 |
+| 另一篇 [PMC8041175](https://doi.org/10.1371/journal.pbio.3001161) | 13/13 | 此文未用於設定演算法或門檻。169 對中有 13 個對應圖號的命中，另有 1 個跨圖號匹配。人工檢視對應框，Fig. 13 與 Fig. 5 命中的是共用標題文字，對實驗影像重用而言是誤報。 |
+
+這是兩篇同刊論文的圖像找回測試。每幅圖對應一個已知圖號，沒有獨立確認造假的正負樣本。結果不能換算為造假偵測的敏感度或特異度。
+
+可依 [PMC 資料說明](https://pmc-oa-opendata.s3.amazonaws.com/README.txt) 取得各自版本的 JSON、PDF 和 media_urls 中的 gNNN.jpg。保留原始檔名後執行 `python3 -B tests/public_pairs.py metadata.json article.pdf images/ new-report`。程式會先核對檔案校驗值，再輸出 validation.json 與逐圖報告。安裝包不含這些資料。
+
+### 工程測試
+
+20 項測試涵蓋原有 11 項及 9 項文獻測試，包括同一作者與單位連結、日期與去重、機構別名、作者推定、本機檔案完整性、錯誤 DOI 與撤稿排除、分頁、未公開稿件資訊不進查詢，以及只做目標對照的離線重跑。兩平台使用相同的比對引擎。使用方式見 README.md。
+
+---
+
+## 0.1.0　試用版紀錄
+
+2026-12-21，在 macOS Apple Silicon 上驗證。範圍限於工程功能與個案檢查，尚未取得帶真值的獨立研究影像庫來估計敏感度、特異度或誤報率。
+
+### 比較 PDF 拆圖
+
+以 [Paper Image Forensics 的 extract_images_from_pdf](https://github.com/LezheGao/paper-image-forensics/blob/main/forensics.py) 為參照，只執行其內嵌圖抽取函式。以 lcdda 當前兩套 Python 環境中內容相同的 geom-9 做幾何比較。兩者的計數單位不同。未測 ELIES 的 YOLO 子圖分割，也沒有比較各產品的整體準確率。
+
+| 輸入 | 內嵌圖抽取 | lcdda 原版幾何規則 | 外掛結果 |
+|---|---|---|---|
+| 6 頁測試 PDF | 2 個點陣物件 | 4 幅圖、1 張表 | 5 個有圖說的區域、2 張比對影像、3 條可檢查的折線。純文字頁未產生圖表區。 |
+| 23 頁 [PLOS Biology 公開論文](https://doi.org/10.1371/journal.pbio.3001783) | 9 個內嵌項目，包含裝飾及重複資源 | 7 個區域。Fig. 3 圖說未配對，Fig. 5 誤抓了圖中的 Fig. 1A。 | 定位 Fig. 1–6 與 Table 1，保留 6 個獨立影像資源。第 6 頁的 Fig. 3 配對到第 7 頁圖說，標記為待核對。第 11 頁的 Fig. 5 改從圖下緣取圖說。同一 PDF 資源的兩次呈現只有一份比對輸入。 |
+
+這篇論文也用於修正規則，屬開發案例。第 6 頁是點陣圖表，無可直接取得的向量折線。案例 PDF 的 SHA-256 為 `296c3393d5805adac89538e5e0763dc3c6c4898960d11ac5dae56d90fa4b1a5b`。安裝包未包含原文或任何實驗室資料。
+
+### 可重跑的功能測試
+
+```sh
+python3 -B -m unittest discover -s tests -v
+python3 -B tests/fixtures.py synthetic
+python3 -B plugins/figure-audit/skills/screen-figures/scripts/audit.py synthetic/fixture.pdf synthetic/within.png synthetic/overlap.png --out example
+```
+
+11 項本機測試涵蓋圖表、同圖與跨圖重疊、檔案相同與方向改變、接縫正負例、重複引用與跨頁圖說、掃描、無法開啟的輸入、容量提示與檔名轉義、輸出保護、低紋理圖及 16 位元灰階顯示。範例應列出 6 個待核對項目，當中 3 個是同向或橫軸反向的折線配對。案例特意共用部分資料，請勿將候選數當作錯誤數。
+
+本機測試環境為 Python 3.12.8、NumPy 2.5.1、Pillow 12.3.0、OpenCV 5.0.0、PyMuPDF 1.28.0。另以 uv 隔離環境確認範例可執行。主機測試採獨立設定目錄及 CLI 安裝，驗證快取所含的程式，沒有送出付費模型請求。未驗證 Windows、Linux 或其他客戶端。
+
+## 模組出處
+
+- lcdda 的 `mcp_second_brain/figures.py`，原檔 SHA-256 為 `ceacff87bfdf48e28f6fe780ccbe312cfb35b00fd1c87b4b28184ca7d5072e0c`。只取 330–1114 行幾何與掃描判斷，改用 pymupdf 匯入，無資料庫、下載和雲端辨識程式。
+- [ReproImage](https://github.com/pablosancheznunez/reproimage/tree/f493a7ac94869f43bfec220fb1b19abeb93d6491/src/reproimage) 的 Python 核心。外掛重新提供原檔及解碼像素摘要，另對預覽做相似度比較。
+- [Audit Science](https://github.com/marcusbuffett/science-audit/blob/6d42d389aeefb50b8745a056ef9b52bcaf88a88b/batch_scanner/detectors/blot_splice_forensics.py) 的 seams 與同版本 highpass，僅使用垂直接縫方法。沒有載入整套稽核平台、資料庫或其他模型。
+- 三項 MIT 授權原文保留在 `plugins/figure-audit/skills/screen-figures/scripts/notices/`。執行期依賴另行安裝，散布前應核對 [PyMuPDF 授權](https://pymupdf.readthedocs.io/en/latest/about.html#license-and-copyright) 及其他依賴條款。

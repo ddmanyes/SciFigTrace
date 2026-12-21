@@ -1,0 +1,228 @@
+"""Local feature reuse proposals. Coordinates use the 1200 px preview frame."""
+
+from itertools import combinations
+
+import cv2 as cv
+import numpy as np
+from PIL import Image
+from reproimage.analysis import compare, fingerprint
+from splice import seams
+
+
+def features(gray):
+    if min(gray.shape) < 40:
+        return None
+    kp, d = cv.SIFT_create(nfeatures=1100, contrastThreshold=0.035).detectAndCompute(
+        gray, None
+    )
+    if d is None or len(kp) < 10:
+        return None
+    return np.float32([k.pt for k in kp]), d
+
+
+def roi(pts, shape):
+    p = np.maximum(0, np.floor(pts.min(axis=0) - 9)).astype(int)
+    q = np.minimum(shape[::-1], np.ceil(pts.max(axis=0) + 9)).astype(int)
+    return [int(v) for v in (*p, *q)]
+
+
+def register(a, b, same=False, mirrored_width=None):
+    if a is None or b is None:
+        return
+    p, da = a
+    q, db = b
+    # For self-matches, measure separation and choose a canonical direction
+    # in the original image even when fitting the transform on a flipped copy.
+    physical = q
+    if same and mirrored_width is not None:
+        physical = q.copy()
+        physical[:, 0] = mirrored_width - 1 - physical[:, 0]
+    hits = cv.BFMatcher(cv.NORM_L2).knnMatch(da, db, k=5 if same else 2)
+    pairs = []
+    for i, opts in enumerate(hits):
+        if same:
+            opts = [m for m in opts if np.linalg.norm(p[i] - physical[m.trainIdx]) > 25]
+        if len(opts) < 2 or opts[0].distance >= 0.72 * opts[1].distance:
+            continue
+        j = opts[0].trainIdx
+        if same and tuple(p[i]) >= tuple(physical[j]):
+            continue
+        pairs.append((i, j))
+    if len(pairs) < 9:
+        return
+    ai, bi = np.array(pairs).T
+    x, y = p[ai], q[bi]
+    m, mask = cv.estimateAffinePartial2D(
+        x,
+        y,
+        method=cv.RANSAC,
+        ransacReprojThreshold=2.5,
+        maxIters=1800,
+        confidence=0.995,
+    )
+    if m is None or not np.isfinite(m).all():
+        return
+    inside = mask.ravel().astype(bool)
+    u, v = x[inside], y[inside]
+    n = min(len(np.unique(np.rint(z), axis=0)) for z in (u, v))
+    if n < 9 or n / len(x) < 0.22:
+        return
+    if min(cv.contourArea(cv.convexHull(z)) for z in (u, v)) < 550:
+        return
+    if same and np.linalg.norm(np.median(u - physical[bi[inside]], axis=0)) < 25:
+        return
+    return u, v, m, n, len(x)
+
+
+def local(a, b, same=False, within_mirror=True):
+    if not a["features"] or not b["features"]:
+        return
+    trials = [(False, b["features"])]
+    if not same or within_mirror:
+        trials.append((True, b["mirror"]))
+    for flip, fb in trials:
+        ans = register(a["features"], fb, same, b["gray"].shape[1] if flip else None)
+        if ans is None:
+            continue
+        u, v, m, n, total = ans
+        target = b["gray"]
+        if flip:
+            target = target[:, ::-1]
+        # Compare texture in the geometric inlier hull, excluding blank warp borders.
+        sh = target.shape
+        mask = np.zeros(sh, "uint8")
+        cv.fillConvexPoly(mask, cv.convexHull(v.astype("int32")), 1)
+        img = cv.warpAffine(a["gray"], m, sh[::-1], flags=cv.INTER_LINEAR)
+        valid = cv.warpAffine(
+            np.ones_like(a["gray"]), m, sh[::-1], flags=cv.INTER_NEAREST
+        )
+        keep = (valid * mask) > 0
+        if keep.sum() < 500:
+            continue
+        s, t = img[keep], target[keep]
+        if min(s.std(), t.std()) < 8:
+            continue
+        corr = float(np.corrcoef(s, t)[0, 1])
+        if not np.isfinite(corr) or corr < 0.84:
+            continue
+        if flip:
+            v = v.copy()
+            v[:, 0] = sh[1] - 1 - v[:, 0]
+            m[0] *= -1
+            m[0, 2] += sh[1] - 1
+        return {
+            "kind": "within" if same else "region",
+            "a": a["id"],
+            "b": b["id"],
+            "box_a": roi(u, a["gray"].shape),
+            "box_b": roi(v, b["gray"].shape),
+            "matrix_preview_a_to_b": m.round(6).tolist(),
+            "correlation": round(corr, 4),
+            "unique_inliers": n,
+            "ratio_matches": total,
+            "mirror": flip,
+        }
+
+
+def screen(out, report, blot, emit, warn):
+    cv.setNumThreads(1)
+    cv.setRNGSeed(712)
+    items = []
+    cross = report["settings"].get("target_only", False)
+    counts = report["coverage"].setdefault("against", {}) if cross else {}
+    for a in report["assets"]:
+        try:
+            img = np.array(Image.open(out / a["preview"]).convert("L"))
+            # Identical-file SHA covers the raw stream. Orientations and perceptual
+            # fingerprints refer to the documented RGB preview, not a 16-bit master.
+            fp = fingerprint(out / a["preview"])
+            fp["file_sha256"] = a["sha256"]
+            fp["pixel_sha256"] = a["pixel_digest"]
+            a["hashes"] = {k: fp[k] for k in ("dhash", "phash")}
+            feat = features(img)
+            a["features"] = len(feat[0]) if feat else 0
+            obj = {
+                "id": a["id"],
+                "source": a["source"],
+                "fp": fp,
+                "gray": img,
+                "features": feat,
+                "mirror": features(img[:, ::-1]) if feat else None,
+            }
+            items.append(obj)
+            if feat and not cross:
+                hit = local(obj, obj, True, report["settings"]["within_mirror"])
+                if hit:
+                    emit(hit)
+            if blot and not a.get("page"):
+                with Image.open(out / a["raw"]) as raw:
+                    if (
+                        raw.mode not in ("L", "RGB", "RGBA")
+                        or getattr(raw, "n_frames", 1) > 1
+                    ):
+                        warn(a["id"], "接縫僅檢查單張 8-bit 灰階或 RGB 影像")
+                    else:
+                        a["seam_checked"] = True
+                        for s in seams(np.asarray(raw.convert("L"))):
+                            emit(dict(kind="seam", a=a["id"], **s))
+        except Exception as e:  # noqa: BLE001 - Preserve all other inputs and report per-item failures.
+            warn(a["id"], "影像比對未完成 " + str(e))
+    c = report["coverage"]
+    c.update(
+        prepared=len(items),
+        whole_pairs=0,
+        local_pairs=0,
+        within_eligible=0 if cross else sum(i["features"] is not None for i in items),
+    )
+    # PDF composites follow their embedded resources in the extraction order.
+    # Keep the second view as evidence without counting the same relation twice.
+    members = {
+        a["id"]: set(a.get("contains", [])) | {a["id"]} for a in report["assets"]
+    }
+    primary = {}
+
+    def record_pair(hit):
+        left, right = hit["a"], hit["b"]
+        if cross and (len(members[left]) > 1 or len(members[right]) > 1):
+            prior = [
+                primary[k]
+                for k in sorted(primary)
+                if k[0] in members[left] and k[1] in members[right]
+            ]
+            if prior:
+                prior[0].setdefault("other_views", []).append(hit)
+                c["extra_views"] = c.get("extra_views", 0) + 1
+                return
+        primary[(left, right)] = hit
+        emit(hit)
+
+    for a, b in combinations(items, 2):
+        if cross and (a["source"] != "D001" or b["source"] == "D001"):
+            continue
+        try:
+            hit = compare(a["fp"], b["fp"])
+            c["whole_pairs"] += 1
+            if cross:
+                bucket = counts.setdefault(
+                    b["source"], {"images": 0, "local": 0, "traces": 0}
+                )
+                bucket["images"] += 1
+            if (
+                hit
+                and hit["category"] == "similar"
+                and min(a["gray"].std(), b["gray"].std()) < 2
+            ):
+                hit = None
+            if hit:
+                record_pair(dict(kind=hit.pop("category"), a=a["id"], b=b["id"], **hit))
+                if hit.get("orientation") is None:
+                    continue
+            if a["features"] and b["features"]:
+                region = local(a, b)
+                c["local_pairs"] += 1
+                if cross:
+                    bucket["local"] += 1
+                if region and not hit:
+                    record_pair(region)
+        except Exception as e:  # noqa: BLE001 - Preserve all other inputs and report per-item failures.
+            warn(a["id"] + " / " + b["id"], str(e))

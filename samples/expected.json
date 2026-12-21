@@ -1,0 +1,352 @@
+{
+  "schema": "figure-audit/1",
+  "version": "0.3.0",
+  "environment": {
+    "python": "3.12.13",
+    "numpy": "2.5.5",
+    "opencv": "5.1.0",
+    "pillow": "12.3.0",
+    "pymupdf": "1.28.2",
+    "geometry": "bundled geom-9",
+    "whole": "ReproImage 0.1.0",
+    "seam": "Audit Science 6d42d38"
+  },
+  "settings": {
+    "extract_only": false,
+    "target_only": false,
+    "blot": false,
+    "within_mirror": true,
+    "max_assets": 80,
+    "thresholds": {
+      "hash_max_distance": 10,
+      "sift_ratio": 0.72,
+      "min_unique": 9,
+      "min_share": 0.22,
+      "min_hull_area": 550,
+      "min_correlation": 0.84,
+      "trace_max_delta": 0.002
+    },
+    "max_trace_paths": 500,
+    "max_findings": 500,
+    "preview_edge": 1200
+  },
+  "sources": [
+    {
+      "id": "D001",
+      "file": "mice.pdf",
+      "input_order": 1,
+      "sha256": "34fa1c75a2848aab03504db8b754af8c1e17317eb761be11ce5c475496e486c5",
+      "total_pages": 1
+    }
+  ],
+  "pages": [
+    {
+      "source": "D001",
+      "page": 1,
+      "id": "D001-p001",
+      "status": "ok",
+      "regions": [
+        {
+          "id": "D001-p001-f01",
+          "kind": "figure",
+          "rect_pt": [
+            0.0,
+            0.0,
+            900.0,
+            412.25
+          ],
+          "image": "pages/D001-p001-f01.png",
+          "caption": "Figure 1. Mouse photographs arranged for a reuse test. Panel labels do not identify animals or experimental groups.",
+          "caption_method": "geometry",
+          "caption_page": 1,
+          "text": "pages/D001-p001-f01.txt"
+        }
+      ],
+      "placements": [
+        {
+          "page": "D001-p001",
+          "region": "D001-p001-f01",
+          "rect_pt": [
+            32.0,
+            140.57,
+            300.0,
+            339.43
+          ],
+          "xref": 15,
+          "transform": [
+            268.0,
+            0.0,
+            -0.0,
+            198.856,
+            32.0,
+            140.57201
+          ],
+          "mask_xref": 0,
+          "asset": "I001"
+        },
+        {
+          "page": "D001-p001",
+          "region": "D001-p001-f01",
+          "rect_pt": [
+            316.0,
+            140.57,
+            584.0,
+            339.43
+          ],
+          "xref": 22,
+          "transform": [
+            268.0,
+            0.0,
+            -0.0,
+            198.856,
+            316.0,
+            140.57201
+          ],
+          "mask_xref": 0,
+          "asset": "I002"
+        },
+        {
+          "page": "D001-p001",
+          "region": "D001-p001-f01",
+          "rect_pt": [
+            600.0,
+            133.2,
+            868.0,
+            346.8
+          ],
+          "xref": 27,
+          "transform": [
+            268.0,
+            0.0,
+            -0.0,
+            213.59599,
+            600.0,
+            133.20201
+          ],
+          "mask_xref": 0,
+          "asset": "I003"
+        }
+      ],
+      "skipped_small": 0,
+      "size_pt": [
+        0.0,
+        0.0,
+        900.0,
+        452.0
+      ],
+      "text": "pages/D001-p001.txt",
+      "preview": "pages/D001-p001.png"
+    }
+  ],
+  "assets": [
+    {
+      "id": "I001",
+      "source": "D001",
+      "sha256": "b556486e759af4401c6f1f7cbb1fd851b85c9acb2abc03857290eb6f14349775",
+      "pixel_digest": "256ce09e96df536640e2d492787ace590bded310c9d3e731aa990baa65533910",
+      "size": [
+        1000,
+        742
+      ],
+      "mode": "RGB",
+      "preview_minmax": null,
+      "preview_size": [
+        1000,
+        742
+      ],
+      "raw": "originals/I001.jpeg",
+      "preview": "preview/I001.png",
+      "page": "D001-p001",
+      "region": "D001-p001-f01",
+      "rect_pt": [
+        32.0,
+        140.57,
+        300.0,
+        339.43
+      ],
+      "xref": 15,
+      "transform": [
+        268.0,
+        0.0,
+        -0.0,
+        198.856,
+        32.0,
+        140.57201
+      ],
+      "mask_xref": 0,
+      "hashes": {
+        "dhash": "c1870b17270f2e35",
+        "phash": "eee3d03c9a302bc3"
+      },
+      "features": 1100
+    },
+    {
+      "id": "I002",
+      "source": "D001",
+      "sha256": "df2996f602eee5c97f80cf7456808079bfe39f840b8d0a294e7fb739297ecc9c",
+      "pixel_digest": "e8dc8b6855508b266d8f93bc33a61a89553a732062b9da341ab110385925b089",
+      "size": [
+        1000,
+        742
+      ],
+      "mode": "RGB",
+      "preview_minmax": null,
+      "preview_size": [
+        1000,
+        742
+      ],
+      "raw": "originals/I002.jpeg",
+      "preview": "preview/I002.png",
+      "page": "D001-p001",
+      "region": "D001-p001-f01",
+      "rect_pt": [
+        316.0,
+        140.57,
+        584.0,
+        339.43
+      ],
+      "xref": 22,
+      "transform": [
+        268.0,
+        0.0,
+        -0.0,
+        198.856,
+        316.0,
+        140.57201
+      ],
+      "mask_xref": 0,
+      "hashes": {
+        "dhash": "7abbade3637b1b17",
+        "phash": "ab949199ad4d94ce"
+      },
+      "features": 1101
+    },
+    {
+      "id": "I003",
+      "source": "D001",
+      "sha256": "076f377c7e88144d3179eb09d76912309cf0d096504667954164cc455bea67df",
+      "pixel_digest": "155b4758d623b9860390f3701f423eedea5f5bf223fe95c19f5486457b23386a",
+      "size": [
+        1000,
+        797
+      ],
+      "mode": "RGB",
+      "preview_minmax": null,
+      "preview_size": [
+        1000,
+        797
+      ],
+      "raw": "originals/I003.jpeg",
+      "preview": "preview/I003.png",
+      "page": "D001-p001",
+      "region": "D001-p001-f01",
+      "rect_pt": [
+        600.0,
+        133.2,
+        868.0,
+        346.8
+      ],
+      "xref": 27,
+      "transform": [
+        268.0,
+        0.0,
+        -0.0,
+        213.59599,
+        600.0,
+        133.20201
+      ],
+      "mask_xref": 0,
+      "hashes": {
+        "dhash": "789c2e272b1b87da",
+        "phash": "bd14d048cf663a9e"
+      },
+      "features": 1100
+    }
+  ],
+  "traces": [],
+  "findings": [
+    {
+      "kind": "region",
+      "a": "I001",
+      "b": "I002",
+      "box_a": [
+        138,
+        174,
+        628,
+        594
+      ],
+      "box_b": [
+        28,
+        1,
+        888,
+        736
+      ],
+      "matrix_preview_a_to_b": [
+        [
+          -1.785584,
+          4.9e-05,
+          1140.846107
+        ],
+        [
+          4.9e-05,
+          1.785584,
+          -317.692341
+        ]
+      ],
+      "correlation": 0.9977,
+      "unique_inliers": 169,
+      "ratio_matches": 200,
+      "mirror": true
+    },
+    {
+      "kind": "region",
+      "a": "I001",
+      "b": "I003",
+      "box_a": [
+        768,
+        658,
+        849,
+        735
+      ],
+      "box_b": [
+        563,
+        650,
+        668,
+        706
+      ],
+      "matrix_preview_a_to_b": [
+        [
+          0.891818,
+          0.531509,
+          -477.04321
+        ],
+        [
+          -0.531509,
+          0.891818,
+          485.330725
+        ]
+      ],
+      "correlation": 0.9726,
+      "unique_inliers": 9,
+      "ratio_matches": 17,
+      "mirror": false
+    }
+  ],
+  "warnings": [],
+  "coverage": {
+    "prepared": 3,
+    "whole_pairs": 3,
+    "local_pairs": 3,
+    "within_eligible": 3,
+    "sources": 1,
+    "pages": 1,
+    "regions": 1,
+    "small_skipped": 0,
+    "reused_placements": 0,
+    "assets": 3,
+    "traces": 0,
+    "candidates": 2,
+    "seam_checked": 0
+  },
+  "status": "screened"
+}

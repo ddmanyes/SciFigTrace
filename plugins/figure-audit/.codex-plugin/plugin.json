@@ -1,0 +1,17 @@
+{
+  "name": "figure-audit",
+  "version": "0.3.0",
+  "description": "本機論文拆圖、影像查重與圖表核對。可依公開 DOI 或作者與機構，搜尋先前文獻進行比對。",
+  "author": {
+    "name": "Figure Audit contributors"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Figure Audit",
+    "shortDescription": "本機論文拆圖、影像查重與圖表核對。可依公開 DOI 或作者與機構，搜尋先前文獻進行比對。",
+    "defaultPrompt": [
+      "請檢查這份 PDF 的圖表與實驗影像，列出應人工核對的區域。",
+      "請依公開 DOI 尋找同一作者和單位較早的文章，比對圖像並註明涵蓋率。"
+    ]
+  }
+}
