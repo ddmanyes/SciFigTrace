@@ -161,6 +161,8 @@ def html_report(r):
                 b = assets[f["b"]]
                 if k in ("region", "within"):
                     orientation = "鏡像對齊" if f.get("mirror") else "一般對齊"
+                    if steps := f.get("rotation_steps"):
+                        orientation += f"（第二區域旋轉 {steps * 90}° 以對齊）"
                     ra = box_fraction(a, f["box_a"])
                     rb = box_fraction(b, f["box_b"])
                     method = {

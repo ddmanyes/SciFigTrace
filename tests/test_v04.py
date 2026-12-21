@@ -156,3 +156,57 @@ class Enhanced(unittest.TestCase):
         self.assertEqual(repaired["coverage"]["index_hits"], 0)
         self.assertEqual(repaired["coverage"]["index_rebuilt"], 1)
         self.assertEqual(first["findings"], repaired["findings"])
+
+    def test_rotated_small_repeat_original_coordinates(self):
+        a = np.random.default_rng(42).integers(100, 132, (180, 270), dtype="uint8")
+        a[118:146, 146:174] = np.rot90(a[31:59, 60:88], 1)
+        r = self.run_screen(a, "--mode", "enhanced")
+        (hit,) = r["findings"]
+        self.assertEqual(hit["kind"], "within")
+        self.assertFalse(hit["mirror"])
+        x, y, right, bottom = hit["box_a"]
+        q = np.array(hit["matrix_preview_a_to_b"]) @ [
+            (x + right - 1) / 2,
+            (y + bottom - 1) / 2,
+            1,
+        ]
+        u, v, x2, y2 = hit["box_b"]
+        np.testing.assert_allclose(q, [(u + x2 - 1) / 2, (v + y2 - 1) / 2], atol=0.01)
+        self.assertTrue(
+            (60 <= x < 88 and 146 <= u < 174) or (60 <= u < 88 and 146 <= x < 174)
+        )
+
+    def test_strict_fpr_gate_and_no_cross_split_leakage(self):
+        from benchmarks.compare_runs import check, passes
+
+        self.assertFalse(
+            passes({"tp": 124, "positives": 200, "fp": 6, "negatives": 200})
+        )
+        self.assertTrue(
+            passes({"tp": 120, "positives": 200, "fp": 5, "negatives": 200})
+        )
+        demo = [{"case_id": "10", "sha256": "a", "positive": True, "detected": True}]
+        with self.assertRaises(ValueError):
+            check(demo, demo, demo)
+        with self.assertRaises(ValueError):
+            check([], demo, [{**demo[0], "positive": False}])
+
+    def test_all_quarter_turn_and_reflection_coordinates(self):
+        sys.path.insert(0, str(ENGINE.parent))
+        import patches
+
+        gray = np.arange(7 * 13).reshape(7, 13)
+        for code in range(8):
+            rotated = patches.orient(gray, code)
+            matrix, off = patches.transform(gray.shape, code)
+            for y, x in ((0, 0), (4, 11), (6, 12)):
+                u, v = matrix @ [x, y] + off
+                self.assertEqual(rotated[v, u], gray[y, x])
+
+    def test_rendered_rotation_describes_orientation(self):
+        a = np.random.default_rng(42).integers(100, 132, (180, 270), dtype="uint8")
+        a[118:146, 146:174] = np.rot90(a[31:59, 60:88], 1)
+        self.run_screen(a, "--mode", "enhanced")
+        self.assertIn(
+            "旋轉", (self.root / "out/index.html").read_text(encoding="utf-8")
+        )
