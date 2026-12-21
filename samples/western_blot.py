@@ -32,7 +32,8 @@ def transformed(seed, scaled):
     rng = np.random.default_rng(812 + seed)
 
     def noisy(patch, shape, sigma):
-        resized = cv.resize(patch, shape, interpolation=cv.INTER_CUBIC)
+        # Bit-exact interpolation keeps fixture pixels identical on ARM and x86.
+        resized = cv.resize(patch, shape, interpolation=cv.INTER_LINEAR_EXACT)
         noise = rng.normal(0, sigma, resized.shape)
         return (resized + noise).clip(0, 255).round().astype("uint8")
 
@@ -57,7 +58,7 @@ def panels(seed=1218):
     images = {"across/A": a, "across/B": b, "across/C": c, "within": within}
     for name, batch in (
         ("mirrored", transformed(1311, False)),
-        ("scaled", transformed(1313, True)),
+        ("scaled", transformed(1336, True)),
     ):
         for letter, image in zip("ABC", batch, strict=True):
             images[f"{name}/{letter}"] = image

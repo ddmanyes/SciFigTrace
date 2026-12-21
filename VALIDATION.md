@@ -6,6 +6,7 @@
 
 - 以 v1.2 的引擎及凍結的 1.3 引擎逐對檢查 3,662 列。舊版 824 筆警示均保留，核對時排除所選模式名稱。另檢查 1,852 列、1,376 列額外對照與 600 組合成輸入。[結果與限制](benchmarks/v13.md)
 - 在隔離設定檔使用 Codex CLI 0.179.0-alpha.5.1 和 Claude Code 2.1.288。安裝前檢查、實裝、重裝、原目錄從 1.2.0 升級、兩個快取內的腳本及範例均通過。Claude 的市集及外掛嚴格檢查通過。[三平台 CI](https://github.com/ddmanyes/SciFigTrace/actions/workflows/tests.yml) 另驗證公開 CLI 版本。
+- [首次跨平台測試](https://github.com/ddmanyes/SciFigTrace/actions/runs/50810793696)發現 Ubuntu 和 Windows 重建範例時部分像素相差 1 階，放大案例也未呈現預期的雙框。示範圖改用位元精確的線性插值，並選用在多種縮放實作下都能重現雙框的合成種子。未更動引擎、門檻、測試條件、600 組機制測試或 BioFors 評估。兩組教學範例不計入命中率。
 - README 的兩條 uv 範例指令以本機快取離線執行，輸出與虛擬環境的比對結果相同。兩個範例在兩種語言的 390 px 和 1,240 px 寬度均核對原圖載入、主框及支持框，並校驗報告清單。[鏡像泳道](samples/blot-mirrored.png) · [雙區塊](samples/blot-scaled.png)
 
 ## 1.2.0　流式圖補查、安裝與回歸
