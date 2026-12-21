@@ -5,8 +5,9 @@ import cross_geometry as geo
 import cv2 as cv
 import flow_review
 import numpy as np
+import western
 
-MODES = ("facs", "facs-deep", "general", "blot", "microscopy")
+MODES = ("facs", "facs-deep", "general", "blot", "microscopy", "western")
 LIMIT = 128
 DEEP_LIMIT = 16
 
@@ -189,6 +190,13 @@ class Queue:
             review_limit=self.limit,
         )
 
+        if mode == "western":
+            coverage.update(
+                review_western_pairs=0,
+                review_western_ineligible=0,
+                review_western_hits=0,
+            )
+
     def add(self, a, b, proposal=None, whole=None):
         if whole is not None and (not self.flow or whole["kind"] != "similar"):
             return
@@ -221,6 +229,13 @@ class Queue:
                         >= (18 if self.mode == "blot" else 48)
                     ):
                         hit = specialized(a, b, self.mode)
+                    if not hit and self.mode == "western":
+                        if western.eligible(a["gray"], b["gray"]):
+                            hit = western.locate(a["gray"], b["gray"])
+                            self.c["review_western_pairs"] += 1
+                            self.c["review_western_hits"] += int(bool(hit))
+                        else:
+                            self.c["review_western_ineligible"] += 1
                 self.c["review_pairs"] += 1
                 if counts:
                     row = counts[b["source"]]

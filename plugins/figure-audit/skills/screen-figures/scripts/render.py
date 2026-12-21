@@ -227,6 +227,8 @@ def html_report(r, english=False):
                         method += "（原始尺寸）"
                     if f.get("method") == "flow_windows":
                         text = reader.flow_text(f, False)
+                    elif f.get("method") in ("western_lane", "western_windows"):
+                        text = reader.western_text(f, False)
                     elif f.get("method") in ("cross_geometry", "cross_focus"):
                         text = reader.geometry_text(f, False)
                     elif f.get("method") == "cross_texture":

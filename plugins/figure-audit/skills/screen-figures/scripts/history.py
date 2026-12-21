@@ -107,8 +107,12 @@ def summary_html(r):
             ("review_over_limit", "超過複核上限"),
             ("review_ineligible", "複核條件不足"),
             ("review_failed", "複核失敗"),
+            ("review_western_pairs", "Western blot 專項"),
+            ("review_western_hits", "Western blot 新增警示"),
+            ("review_western_ineligible", "Western blot 尺寸不足"),
         ):
-            html.append(f"<div><b>{s[field]}</b>{title}</div>")
+            if field in s:
+                html.append(f"<div><b>{s[field]}</b>{title}</div>")
     html.append(
         "</section><p>逐篇只與目標文獻比較。局部檢查是整圖對數的子集。授權、索引、署名拼法與日期可能限制涵蓋範圍。共同署名無法確認同一實驗室或同一批樣本。</p>"
     )

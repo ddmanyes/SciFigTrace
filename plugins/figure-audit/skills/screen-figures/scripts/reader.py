@@ -137,6 +137,15 @@ def texture_status(c, english):
                 body += f"<br>{en} · {label} · {n} pairs checked, {hits} flagged, {skip} ineligible, {limit} beyond budget, {failed} failed."
             else:
                 body += f"<br>{zh} {label}，檢查 {n} 組，命中 {hits} 組，條件不足 {skip} 組，超出上限 {limit} 組，失敗 {failed} 組。"
+    if "review_western_pairs" in c:
+        n = c["review_western_pairs"]
+        hits = c["review_western_hits"]
+        small = c["review_western_ineligible"]
+        body += (
+            f"<br>Western blot · {n} pairs checked after general review, {hits} flagged, {small} too small. Review budget {c['review_limit']} pairs."
+            if english
+            else f"<br>Western blot · 一般補查後另查 {n} 組，新增 {hits} 組，尺寸不足 {small} 組。複核總上限 {c['review_limit']} 組。"
+        )
     if "review_refined" in c:
         n = c["review_refined"]
         body += (
@@ -145,6 +154,30 @@ def texture_status(c, english):
             else f"<br>另有 {n} 組既有整圖警示補上局部位置，未重複計入新增警示。"
         )
     return f'<p class="stats">{body}</p>'
+
+
+def western_text(f, english):
+    direction = {
+        "direct": ("原向", "direct"),
+        "flip_x": ("左右翻轉", "horizontal flip"),
+        "flip_y": ("上下翻轉", "vertical flip"),
+        "rotate_180": ("旋轉 180°", "180° rotation"),
+    }[f["orientation"]][int(english)]
+    if f["method"] == "western_windows":
+        method = (
+            f"Two patches · {f['scale']}× · dashed boxes support the same shift"
+            if english
+            else f"雙區塊 · {f['scale']} 倍 · 虛線框支持相同位移"
+        )
+    else:
+        method = (
+            "Lane comparison with width and height adjusted separately"
+            if english
+            else "泳道比對，分別校正寬度與高度"
+        )
+    if english:
+        return f"Western blot · {method} · {direction} · match score {f['score']:.3f}. Boxes show local evidence. Check the uncropped exposure, lane labels and shared controls."
+    return f"Western blot · {method} · {direction} · 比對分數 {f['score']:.3f}。框線標出局部線索，請核對未裁切曝光圖、泳道標記及共用對照。"
 
 
 def flow_text(f, english):
@@ -307,6 +340,8 @@ def english(r, head, image, line):
                     )
                 if f.get("method") == "flow_windows":
                     parts.append("<p>" + esc(flow_text(f, True)) + "</p>")
+                elif f.get("method") in ("western_lane", "western_windows"):
+                    parts.append("<p>" + esc(western_text(f, True)) + "</p>")
                 elif f.get("method") in ("cross_geometry", "cross_focus"):
                     parts.append("<p>" + esc(geometry_text(f, True)) + "</p>")
                 else:

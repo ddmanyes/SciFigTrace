@@ -32,7 +32,7 @@ from pdf_parts import pdf_source, trace_pairs
 from PIL import Image
 from render import html_report
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 EXT = {".jpg", ".jpeg", ".tif", ".tiff", ".png", ".bmp", ".webp", ".pdf"}
 MAX_FINDINGS = 500
 MAX_TRACES = 500
@@ -346,6 +346,7 @@ def run(args):
         or c.get("geometry_ineligible")
         or c.get("focus_ineligible")
         or c.get("review_ineligible")
+        or c.get("review_western_ineligible")
     ):
         c["scope"] = "limited"
     else:
