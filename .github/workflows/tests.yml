@@ -3,7 +3,10 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  offline:
+  install-and-test:
+    env:
+      PYTHONUTF8: "1"
+      UV_OFFLINE: "1"
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     strategy:
@@ -14,6 +17,8 @@ jobs:
             python: '3.11'
           - os: macos-latest
             python: '3.12'
+          - os: windows-latest
+            python: '3.12'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -23,3 +28,13 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m pip install -r requirements.txt
       - run: python -B -m unittest discover -s tests -v
+      - name: Install public CLI builds in the runner workspace
+        run: npm install --no-fund --no-audit --prefix .host-cli @openai/codex@0.179.0 @anthropic-ai/claude-code@2.1.353
+      - name: Use the temporary CLI directory
+        run: python -c "import os, pathlib; print(pathlib.Path('.host-cli/node_modules/.bin').resolve(), file=open(os.environ['GITHUB_PATH'],'a',encoding='utf-8'))"
+      - run: codex --version
+      - run: claude --version
+      - run: claude plugin validate --strict .
+      - run: claude plugin validate --strict plugins/figure-audit
+      - name: Install, run the PDF sample from both plugin caches and reinstall
+        run: python -B tests/host_smoke.py

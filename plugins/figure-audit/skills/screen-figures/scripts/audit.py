@@ -27,7 +27,7 @@ from pdf_parts import pdf_source, trace_pairs
 from PIL import Image
 from render import html_report
 
-VERSION = "0.4.0"
+VERSION = "0.4.1"
 EXT = {".jpg", ".jpeg", ".tif", ".tiff", ".png", ".bmp", ".webp", ".pdf"}
 MAX_FINDINGS = 500
 MAX_TRACES = 500

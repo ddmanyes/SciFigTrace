@@ -1,0 +1,119 @@
+"""Exercise both real CLIs in temporary profiles. No chat requests or API keys needed."""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CLIENTS = ("codex", "claude")
+
+
+def smoke(folder):
+    source = folder / "圖像 review"
+    source.mkdir()
+    for name in ("plugins", ".claude-plugin", ".agents"):
+        shutil.copytree(
+            ROOT / name, source / name, ignore=shutil.ignore_patterns("__pycache__")
+        )
+    shutil.copyfile(ROOT / "install.py", source / "install.py")
+    plugin = source / "plugins/figure-audit"
+    version = json.loads(
+        (plugin / ".codex-plugin/plugin.json").read_text(encoding="utf-8")
+    )["version"]
+    for path in ("home", *CLIENTS):
+        (folder / path).mkdir()
+    env = dict(
+        os.environ,
+        HOME=str(folder / "home"),
+        PYTHONUTF8="1",
+        CODEX_HOME=str(folder / "codex"),
+        CLAUDE_CONFIG_DIR=str(folder / "claude"),
+        CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1",
+    )
+    for key in (
+        "ANTHROPIC_API_KEY",
+        "OPENAI_API_KEY",
+        "CLAUDE_CODE_OAUTH_TOKEN",
+        "CODEX_API_KEY",
+    ):
+        env.pop(key, None)
+
+    def run(*args):
+        subprocess.run(list(args), cwd=folder, env=env, check=True, timeout=150)
+
+    python = [sys.executable, "-B"]
+    installer = [*python, source / "install.py"]
+    run(*installer, "both", "--check")
+    for client in CLIENTS:
+        cache = folder / client / "plugins/cache/lab-figure-tools/figure-audit"
+        if cache.exists():
+            raise RuntimeError("--check must not install a plugin")
+        run(*installer, client)
+        installed = cache / version
+        for file in plugin.rglob("*"):
+            if (
+                file.is_file()
+                and file.suffix != ".pyc"
+                and (installed / file.relative_to(plugin)).read_bytes()
+                != file.read_bytes()
+            ):
+                raise RuntimeError(f"Wrong cached plugin file: {file.name}")
+        scripts = installed / "skills/screen-figures/scripts"
+        report = folder / f"{client} 報告"
+        run(
+            *python,
+            scripts / "audit.py",
+            ROOT / "samples/mice.pdf",
+            "--mode",
+            "enhanced",
+            "--mouse",
+            "--out",
+            report,
+        )
+        subprocess.run(
+            [*python, scripts / "history.py", "--help"],
+            cwd=folder,
+            env=env,
+            check=True,
+            stdout=subprocess.DEVNULL,
+            timeout=60,
+        )
+        data = json.loads((report / "report.json").read_text(encoding="utf-8"))
+        if (
+            not (report / "index.html").is_file()
+            or data["version"] != version
+            or data["coverage"]["assets"] != 3
+            or not any(
+                hit["a"] == "I001" and hit["b"] == "I002" and hit.get("mirror")
+                for hit in data["findings"]
+            )
+        ):
+            raise RuntimeError(f"{client}: missing mirrored A/B sample finding")
+        print(
+            f"{client} {version}: cached files, history CLI, HTML and A/B mirror verified",
+            flush=True,
+        )
+
+    run(*installer, "both")
+    other = folder / "other"
+    shutil.copytree(source, other)
+    blocked = subprocess.run(
+        [*python, other / "install.py", "claude"],
+        cwd=folder,
+        env=env,
+        capture_output=True,
+        check=False,
+        timeout=60,
+    )
+    if not blocked.returncode or b"source conflict" not in blocked.stderr:
+        raise RuntimeError("A second checkout must not replace the original source")
+    run(*installer, "both", "--check")
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory(prefix="fa-") as tmp:
+        smoke(Path(tmp).resolve())

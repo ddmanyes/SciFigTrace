@@ -1,8 +1,8 @@
 {
   "schema": "figure-audit/1",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "environment": {
-    "python": "3.12.13",
+    "python": "3.12.8",
     "numpy": "2.5.5",
     "opencv": "5.1.0",
     "pillow": "12.3.0",

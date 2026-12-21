@@ -1,5 +1,18 @@
 # Figure Audit 驗證紀錄
 
+## 0.4.1　安裝與雙語文件
+
+2026-12-21，macOS Apple Silicon。以空快取及獨立設定檔測試 Python 3.12.8、uv 0.11.24、Codex CLI 0.179.0 和 Claude Code 2.1.353。驗證以 CLI 註冊外掛、兩個技能檔及安裝內容、文獻引擎 --help、小鼠 PDF 的鏡像配對和 HTML 報告。未發送付費模型請求。判圖演算法沿用 0.4.0。HTML 主要為繁體中文。
+
+| 檢查項目 | 結果 |
+|---|---|
+| 依賴 | 乾淨的 pip 虛擬環境和 uv 分別產生一致的示範報告。離線空快取且缺少套件時，安裝器會提早停止。 |
+| 本機安裝 | 兩個主機各自安裝、同來源重裝、含中文和空格的來源與報告路徑均已測試。不同來源會在註冊前停止。缺少隱藏市集檔、CLI 顯示停用等情境另以模擬指令測試。 |
+| 範例 | [中文](samples/README.md)和[英文](samples/README.en.md)都有小鼠參考解答、合成折線圖與膠片接縫指令。 |
+| 未涵蓋範圍 | 未驗證 AI 服務登入、自然語言路由、組織管制環境、所有作業系統或套件版本。Claude Code 本機安裝驗證通過。官方目錄另有 LICENSE 缺漏與圖示提醒，本次未提交上架。 |
+
+在安裝 Python 依賴與兩個 CLI 後，執行 `python -B tests/host_smoke.py` 可用暫存設定重跑。各平台狀態見 [GitHub Actions](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml)。[離線測試](tests/)另涵蓋 CLI 失敗及 README 本地連結。範例中的匹配點數會因環境變化，驗收只要求預先安排的鏡像配對和可讀報告。
+
 ## 0.4.0　多尺度檢查與重跑驗證
 
 [完整測試紀錄](benchmarks/v04.md)包含第一輪未通過的結果、最終 600 張對照、定位核對、運行時間與預設模式的選擇。另見[使用選項](docs/modes.md)和[改善計畫](PLAN.md)。

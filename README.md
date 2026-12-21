@@ -1,8 +1,10 @@
 # Figure Audit
 
-[![Tests](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml/badge.svg)](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml)　**v0.4.0**　·　Codex CLI　·　Claude Code　·　Python 3.11+
+**繁體中文** · [English](README.en.md)
 
-檢查研究論文與原始圖片裡的重複區域，將線索連回頁碼、圖說與對照圖。可以直接在本機跑，也可以安裝為 Codex 或 Claude Code 外掛。**無需 lcdda、API 金鑰或私人文獻庫。**
+[![Tests](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml/badge.svg)](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml)　**v0.4.1**　·　Codex CLI　·　Claude Code　·　Python 3.11+
+
+檢查研究論文與原始圖片裡的重複區域，將線索連回頁碼、圖說與對照圖。可以直接在本機跑，也可以安裝為 Codex 或 Claude Code 外掛。**本機引擎無需 lcdda、API 金鑰或私人文獻庫。**
 
 [試跑範例](#試跑範例)　·　[安裝外掛](#安裝外掛)　·　[使用手冊](docs/guide.md)　·　[新版驗收](benchmarks/v04.md)　·　[改善計畫](PLAN.md)　·　[歷次驗證](VALIDATION.md)
 
@@ -10,16 +12,35 @@
 
 上圖取自[小鼠練習](samples/README.md)。A 和 B 是刻意安排的鏡像裁切。A 和 C 也出現警示，但相符處僅是底部碎屑。**請核對框內內容與實驗紀錄。沒有警示仍可能漏掉重複。**
 
+## 從 GitHub 直接安裝
+
+先準備 [uv](https://docs.astral.sh/uv/)、Git 及你要用的 [Codex CLI](https://developers.openai.com/codex/cli/) 或 [Claude Code](https://code.claude.com/docs/en/setup)。分析引擎需要 Python 3.11 以上與四個套件，可由 uv 自動準備。CLI 的登入與使用條件由各主機管理。
+
+**Codex** 在終端機執行兩行。
+
+```sh
+codex plugin marketplace add https://github.com/ddmanyes/figure-audit.git
+codex plugin add figure-audit@lab-figure-tools
+```
+
+**Claude Code** 在終端機執行一行。
+
+```sh
+claude plugin install figure-audit --marketplace https://github.com/ddmanyes/figure-audit.git
+```
+
+重新開啟工作階段，試用[範例提示](#範例提示)。[下載小鼠 PDF](https://raw.githubusercontent.com/ddmanyes/figure-audit/main/samples/mice.pdf) 後提供實際路徑。外掛不含練習資料。**每個主機只需選一種安裝來源**。已從 GitHub 安裝者可跳過 `install.py`。若需要安裝前檢查、同時裝兩個主機或已下載 ZIP，可選擇下方[本機安裝](#安裝外掛)。
+
 ## 試跑範例
 
-先下載 [ZIP](https://github.com/ddmanyes/figure-audit/archive/refs/heads/main.zip) 並解壓，或使用 Git 取得專案。
+不需安裝外掛或登入 AI 服務。先下載 [ZIP](https://github.com/ddmanyes/figure-audit/archive/refs/heads/main.zip) 並解壓，或使用 Git 取得專案。
 
 ```sh
 git clone https://github.com/ddmanyes/figure-audit.git
 cd figure-audit
 ```
 
-在專案根目錄執行。已安裝 [uv](https://docs.astral.sh/uv/) 時只需一行，首次下載依賴需要網路。
+若使用 ZIP，先進入解壓後含 `install.py` 的 `figure-audit-main` 目錄。所有指令在專案根目錄執行。已安裝 [uv](https://docs.astral.sh/uv/) 時只需一行，首次下載依賴需要網路。
 
 ```sh
 uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/mice.pdf --mouse --mode enhanced --out demo
@@ -34,11 +55,21 @@ python -m pip install -r requirements.txt
 python plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/mice.pdf --mouse --mode enhanced --out demo
 ```
 
-兩種方式擇一。這個練習使用增強模式和小鼠前景提示。開啟 `demo/index.html` 查看框選，或讀取 `demo/report.json`。預期會找到 A 與 B，亦可能出現 A 與 C 的背景誤報。重跑請改用新目錄，例如 `--out demo-02`。可先看[原始 PDF](samples/mice.pdf) 和[範例輸出](samples/expected.json)。
+Windows PowerShell 若已安裝 Python 3.12，可使用下列指令，無需啟用環境。
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/mice.pdf --mouse --mode enhanced --out demo
+```
+
+以上方式擇一。這個練習使用增強模式和小鼠前景提示。開啟 `demo/index.html` 查看框選，或讀取 `demo/report.json`。預期會找到 A 與 B，亦可能出現 A 與 C 的背景誤報。重跑請改用新目錄，例如 `--out demo-02`。可先看[原始 PDF](samples/mice.pdf) 和[範例輸出](samples/expected.json)。
 
 ## 安裝外掛
 
-先準備好對應 CLI，以及前述 Python 依賴或 uv。請將整個專案保留在固定位置。只需執行下列其中一行。
+此方式以本機資料夾作為市集。請保留整個專案和隱藏的 `.agents`、`.claude-plugin` 目錄。先準備對應 CLI 和上面的環境。安裝前可執行 `python3 install.py both --check`，只裝一邊就把 `both` 改成 `codex` 或 `claude`。檢查不會註冊或安裝外掛，必要時 uv 會下載套件。
+
+以下三行擇一。Windows 使用 `.\.venv\Scripts\python.exe` 取代 `python3`。
 
 ```sh
 python3 install.py codex
@@ -46,7 +77,18 @@ python3 install.py claude
 python3 install.py both
 ```
 
-安裝器會註冊本機市集 `lab-figure-tools` 並安裝外掛。重新開啟工作階段後，在專案目錄貼上適合的指令。其他目錄請提供檔案的完整路徑。
+看到 `Verified / 已安裝並核對` 表示主機回報外掛已啟用且版本符合。重新開啟工作階段。若只安裝在虛擬環境，請從該環境開啟 CLI 或指定虛擬環境的 Python 完整路徑。
+
+### 常見問題
+
+- **找不到 CLI**　先用 `codex --version` 或 `claude --version` 確認指令可用。安裝器需要支援 `plugin marketplace list --json` 和 `plugin list --json` 的版本。驗證版本為 Codex CLI 0.179.0 和 Claude Code 2.1.353。
+- **同名市集**　執行 `codex plugin marketplace list` 或 `claude plugin marketplace list`。本機安裝請在原資料夾更新後重跑，安裝器會保留不同來源。Claude Code 若仍顯示舊版，可在確認來源後執行 `claude plugin update figure-audit@lab-figure-tools`。
+- **找不到依賴或版本不符**　執行上方試跑，再跑 `--check`。若主機仍未啟用，查看 `codex plugin list --json` 或 `claude plugin list --json`。安裝兩邊時若後者失敗，先前成功的安裝會保留。詳見[手冊與移除方法](docs/guide.md)。
+- **找不到範例**　`samples/mice.pdf` 在專案內。若只安裝外掛，請另下載 PDF，將提示中的相對路徑改為實際位置。[更多範例](samples/README.md)包含合成圖表和膠片。
+
+## 範例提示
+
+在專案目錄貼上適合的指令，或提供檔案的完整路徑。
 
 | 任務 | Codex | Claude Code |
 |---|---|---|

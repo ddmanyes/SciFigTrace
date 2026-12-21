@@ -1,6 +1,6 @@
 # 練習判讀小鼠照片
 
-[專案首頁](../README.md) · [下載練習 PDF](mice.pdf) · [已知輸出 JSON](expected.json)
+[English](README.en.md) · [專案首頁](../README.md) · [下載練習 PDF](mice.pdf) · [已知輸出 JSON](expected.json)
 
 試著判斷哪些區域使用同一張照片，哪些只是兩次拍攝時看起來相似的背景。這是教學用排版，沒有實驗分組、處理效果或動物數目的含義。
 
@@ -26,6 +26,19 @@ uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/
 `I001`、`I002`、`I003` 依序對應 A、B、C。圖上的框來自 [expected.json](expected.json)，框占面積只描述特徵範圍。實際報告按候選逐對展示，這張解答圖將兩組合併，按判讀結果重新配色。JSON 中的相對檔案路徑指向執行後的報告資料夾。
 
 </details>
+
+## 合成圖表與膠片
+
+在專案根目錄使用已安裝依賴的 Python。請先確認 `synthetic` 是新資料夾，產生器會用固定檔名寫入合成資料。
+
+```sh
+python -B tests/fixtures.py synthetic
+python -B plugins/figure-audit/skills/screen-figures/scripts/audit.py synthetic/fixture.pdf --out reports/charts
+python -B plugins/figure-audit/skills/screen-figures/scripts/audit.py synthetic/edge.png synthetic/grain.png --blot --out reports/seams
+```
+
+- 六頁 PDF 有兩張嵌入圖、三條向量折線。第 2、3 頁的曲線同形，第 4 頁橫軸方向相反。第 5 頁的表格需人工核對。
+- 膠片接縫測試只有 `grain.png` 應在 x = 160 出現垂直接縫。合成案例無法評估真實實驗膠片的準確率。
 
 ## 進一步測試
 

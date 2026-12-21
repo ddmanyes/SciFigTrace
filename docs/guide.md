@@ -9,15 +9,11 @@ Codex 和 Claude Code 共用兩個技能。`screen-figures` 只讀本機檔案�
 解壓整包，保留隱藏的兩個市集目錄。把解壓後的 `figure-audit` 放在固定的本機位置，在該資料夾開啟終端機。
 
 ```sh
+python3 install.py both --check
 python3 install.py both
 ```
 
-只裝一邊可將 `both` 改為 `codex` 或 `claude`。請使用支援 plugin 命令的 Codex CLI 或 Claude Code。安裝器會向選定主機註冊本機市集並安裝外掛，請勿移走來源資料夾。若已有相同名稱的市集，先以 `codex plugin marketplace list` 或 `claude plugin marketplace list` 核對來源，確認為本資料夾後可單獨執行下列安裝命令。
-
-```sh
-codex plugin add figure-audit@lab-figure-tools
-claude plugin install figure-audit@lab-figure-tools
-```
+只裝一邊可將 `both` 改為 `codex` 或 `claude`。請使用支援 plugin 命令的 Codex CLI 或 Claude Code。安裝器會向選定主機註冊本機市集並安裝外掛，請勿移走來源資料夾。只使用一個來源。若已從 GitHub 直接安裝，無需執行此本機安裝器。執行 `--check` 時會驗證兩個引擎能啟動，並查詢市集來源。首次執行 uv 可能下載依賴。若同名市集來自另一個路徑，先以 `codex plugin marketplace list` 或 `claude plugin marketplace list` 確認，回原資料夾更新。詳見[首頁](../README.md#安裝外掛)。
 
 執行引擎需 Python 3.11 以上、NumPy、Pillow、opencv-python-headless 及 PyMuPDF。已有依賴就能直接執行。若缺套件，可用 [uv](https://docs.astral.sh/uv/) 依腳本內的版本範圍準備隔離環境。先在無研究資料的情況執行一次，初次下載需要網路。
 
