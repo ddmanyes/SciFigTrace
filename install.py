@@ -118,11 +118,17 @@ def registered(app):
             )
         else:
             local = row.get("path") if row.get("source") == "directory" else None
-        if (
-            not isinstance(local, str)
-            or not Path(local).is_absolute()
-            or Path(local).resolve() != ROOT
-        ):
+        # Windows hosts may return the extended-length spelling of the
+        # same directory. Compare actual directory identities, not strings.
+        try:
+            same = (
+                isinstance(local, str)
+                and Path(local).is_absolute()
+                and ROOT.samefile(local)
+            )
+        except (OSError, ValueError):
+            same = False
+        if not same:
             sys.exit(
                 f"{app}: {MARKET} source conflict / 同名市集來源不同。"
                 f"Run {app} plugin marketplace list and use the original folder. 請沿用原資料夾。"

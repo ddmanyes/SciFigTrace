@@ -98,7 +98,13 @@ def smoke(folder):
             flush=True,
         )
 
-    run(*installer, "both")
+    try:
+        run(*installer, "both")
+    except subprocess.CalledProcessError:
+        # Record only the isolated, test-created marketplaces on a failed reinstall.
+        for app in CLIENTS:
+            run(shutil.which(app), "plugin", "marketplace", "list", "--json")
+        raise
     other = folder / "other"
     shutil.copytree(source, other)
     blocked = subprocess.run(

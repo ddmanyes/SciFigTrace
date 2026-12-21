@@ -1,17 +1,33 @@
-"""Black-box checks for the installer. Real hosts run in tests/host_smoke.py."""
+"""Black-box installer failures. Real hosts run separately in tests/host_smoke.py."""
 
+import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+import venv
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
+# Record calls independently of whether a CLI returned success or was usable.
+STUB = """import json, sys
+from pathlib import Path
+base = Path(__file__).parent
+name = Path(__file__).stem
+cmd = ' '.join(sys.argv[1:])
+with (base / (name + '.log')).open('a', encoding='utf-8') as log:
+    print(cmd, file=log)
+if name == 'uv':
+    sys.exit(1)
+responses = json.loads((base / (name + '.json')).read_text(encoding='utf-8'))
+if cmd in responses:
+    print(json.dumps(responses[cmd]))
+"""
 
-@unittest.skipUnless(os.name == "posix", "shell command stubs use /bin/sh")
+
 class Installation(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -20,29 +36,49 @@ class Installation(unittest.TestCase):
         self.env = dict(
             os.environ,
             HOME=str(self.home),
-            CODEX_HOME=str(self.home / "codex"),
-            CLAUDE_CONFIG_DIR=str(self.home / "claude"),
+            CODEX_HOME=str(self.home / "codex-home"),
+            CLAUDE_CONFIG_DIR=str(self.home / "claude-home"),
             PYTHONUTF8="1",
             UV_OFFLINE="1",
-            UV_CACHE_DIR=str(self.home / "uv"),
+            UV_CACHE_DIR=str(self.home / "uv-cache"),
             UV_PYTHON_DOWNLOADS="never",
             PATH=str(self.home),
+            TEST_PYTHON=sys.executable,
         )
-        # A CLI stub with a side effect lets us detect even a partial installation.
         for name in ("codex", "claude", "uv"):
-            stub = self.home / name
-            stub.write_text(
-                '#!/bin/sh\necho "$@" >> "$HOME/' + name + '.log"\nexit 0\n'
-            )
-            stub.chmod(0o755)
+            (self.home / (name + ".py")).write_text(STUB, encoding="utf-8")
+            if os.name == "nt":
+                (self.home / (name + ".cmd")).write_text(
+                    '@echo off\n"%TEST_PYTHON%" -B "%~dpn0.py" %*\n', encoding="ascii"
+                )
+            else:
+                launcher = self.home / name
+                launcher.write_text('#!/bin/sh\nexec "$TEST_PYTHON" -B "$0.py" "$@"\n')
+                launcher.chmod(0o755)
+            self.responses(name)
+
+    def responses(self, name, *, markets=None, plugins=None):
+        listing = markets or []
+        installed = plugins or []
+        data = {
+            "plugin marketplace list --json": {"marketplaces": listing}
+            if name == "codex"
+            else listing,
+            "plugin list --json": {"installed": installed}
+            if name == "codex"
+            else installed,
+        }
+        (self.home / (name + ".json")).write_text(json.dumps(data), encoding="utf-8")
 
     def invoke(self, *args, root=ROOT, bare=False):
         python = sys.executable
         if bare:
-            import venv
-
             venv.create(self.home / "bare", with_pip=False)
-            python = self.home / "bare/bin/python"
+            python = (
+                self.home
+                / "bare"
+                / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+            )
         return subprocess.run(
             [python, "-B", str(root / "install.py"), *args],
             env=self.env,
@@ -54,29 +90,31 @@ class Installation(unittest.TestCase):
         )
 
     def test_broken_uv_with_missing_modules_stops_before_host_changes(self):
-        (self.home / "uv").write_text("#!/bin/sh\nexit 1\n")
         run = self.invoke("both", bare=True)
         self.assertNotEqual(run.returncode, 0, run.stdout)
         self.assertIn("requirements.txt", run.stderr)
-        self.assertFalse(list(self.home.glob("*.log")))
+        self.assertTrue((self.home / "uv.log").is_file())
+        for app in ("codex", "claude"):
+            self.assertFalse((self.home / (app + ".log")).exists())
 
     def test_conflicting_second_host_source_leaves_both_unchanged(self):
-        for app, payload in [
-            ("codex", '{"marketplaces":[]}'),
-            (
-                "claude",
-                '[{"name":"lab-figure-tools","source":"directory","path":"/elsewhere"}]',
-            ),
-        ]:
-            (self.home / app).write_text(
-                '#!/bin/sh\nif [ "$*" = "plugin marketplace list --json" ]; then\n'
-                f"echo '{payload}'\nelse\necho changed >> \"$HOME/changes\"\nfi\n"
-            )
+        self.responses(
+            "claude",
+            markets=[
+                {
+                    "name": "lab-figure-tools",
+                    "source": "directory",
+                    "path": str(self.home),
+                }
+            ],
+        )
         run = self.invoke("both")
-        self.assertFalse((self.home / "changes").exists())
         self.assertNotEqual(run.returncode, 0)
         self.assertIn("claude", run.stderr)
         self.assertIn("lab-figure-tools", run.stderr)
+        for app in ("codex", "claude"):
+            calls = (self.home / (app + ".log")).read_text(encoding="utf-8")
+            self.assertEqual(calls.splitlines(), ["plugin marketplace list --json"])
 
     def test_missing_second_manifest_stops_both_before_any_host_change(self):
         partial = self.home / "partial"
@@ -90,12 +128,20 @@ class Installation(unittest.TestCase):
         self.assertFalse(list(self.home.glob("*.log")))
 
     def test_cli_success_with_disabled_plugin_is_not_a_verified_install(self):
-        (self.home / "codex").write_text("""#!/bin/sh
-case "$*" in
-"plugin marketplace list --json") echo '{"marketplaces":[]}' ;;
-"plugin list --json") echo '{"installed":[{"pluginId":"figure-audit@lab-figure-tools","version":"0.4.1","enabled":false}]}' ;;
-esac
-""")
+        manifest = ROOT / "plugins/figure-audit/.codex-plugin/plugin.json"
+        version = json.loads(manifest.read_text(encoding="utf-8"))["version"]
+        self.responses(
+            "codex",
+            plugins=[
+                {
+                    "pluginId": "figure-audit@lab-figure-tools",
+                    "version": version,
+                    "enabled": False,
+                }
+            ],
+        )
         run = self.invoke("codex")
         self.assertNotEqual(run.returncode, 0)
         self.assertIn("codex plugin list", run.stderr)
+        calls = (self.home / "codex.log").read_text(encoding="utf-8")
+        self.assertIn("plugin add figure-audit@lab-figure-tools", calls)
