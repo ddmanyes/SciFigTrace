@@ -1,8 +1,12 @@
-# Figure Audit
+# SciFigTrace
 
 [繁體中文](README.md) · **English**
 
-[![Tests](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml/badge.svg)](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml)　**v0.4.1** · Codex CLI · Claude Code · Python 3.11+
+[![Tests](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml/badge.svg)](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml)　**v0.5.0** · Codex CLI · Claude Code · Python 3.11+
+
+**Scientific image reuse screening within and across papers**
+
+Previously Figure Audit. The GitHub repository, marketplace and plugin ID `figure-audit@lab-figure-tools` remain unchanged. [New modes and commands](docs/v05.md) · [Benchmark results](benchmarks/v05.md)
 
 Screen research figures for repeated regions and trace matches back to PDF pages, captions and side-by-side evidence. The local engine runs without lcdda, API keys or a private literature database. It also works as a plugin for Codex and Claude Code.
 
@@ -45,7 +49,7 @@ Run **one** of these options in the folder containing `install.py`.
 **With uv**
 
 ```sh
-uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/mice.pdf --mouse --mode enhanced --out demo
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/mice.pdf --mouse --mode detailed --out demo
 ```
 
 **macOS or Linux with Python 3.11+**
@@ -54,7 +58,7 @@ uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/mice.pdf --mouse --mode enhanced --out demo
+python plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/mice.pdf --mouse --mode detailed --out demo
 ```
 
 **Windows PowerShell with Python 3.12**
@@ -62,10 +66,10 @@ python plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/mice.
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/mice.pdf --mouse --mode enhanced --out demo
+.\.venv\Scripts\python.exe plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/mice.pdf --mouse --mode detailed --out demo
 ```
 
-Open `demo/index.html` or read `demo/report.json`. Look for a mirrored match between A and B. A and C may produce a background false positive. Use a new output directory, such as `--out demo-02`, for every run. The HTML interface is in Traditional Chinese. JSON field names are in English. See the [reference JSON](samples/expected.json) and [worked examples for charts and blot seams](samples/README.en.md).
+Open `demo/index.html` or read `demo/report.json`. Look for a mirrored match between A and B. A and C may produce a background false positive. Use a new output directory, such as `--out demo-02`, for every run. Switch to English with `demo/index.en.html`. Filter matches by type or enlarge the evidence. Captions and original diagnostic messages are preserved. JSON field names are in English. See the [reference JSON](samples/expected.json) and [worked examples for charts and blot seams](samples/README.en.md).
 
 ## Install from a local folder
 
@@ -89,7 +93,7 @@ Supply an absolute path when working outside the project folder.
 
 | Task | Codex | Claude Code |
 |---|---|---|
-| Local review | `$screen-figures Run an enhanced review of the mouse photos in samples/mice.pdf. Explain each match in English.` | `/figure-audit:screen-figures Review samples/mice.pdf in enhanced mouse mode. Explain likely background matches in English.` |
+| Local review | `$screen-figures Run a detailed multi-region review of the mouse photos in samples/mice.pdf. Explain each match in English.` | `/figure-audit:screen-figures Review samples/mice.pdf in detailed mouse mode. Explain likely background matches in English.` |
 | Public search | `$compare-publications Find prior papers by the author and institution of DOI 10.1371/journal.pbio.3001783 and compare figures.` | `/figure-audit:compare-publications Compare DOI 10.1371/journal.pbio.3001783 to prior papers. State how many were compared.` |
 
 ## Checks and limitations
@@ -98,25 +102,30 @@ Supply an absolute path when working outside the project folder.
 |---|---|
 | `--mode classic` | Default. Screens whole images, overlap and within-image reuse. Can miss small regions. |
 | `--mode enhanced` | Adds multiscale, quarter-turn and mirrored patches within an image. Repeated dots can cause false positives. |
+| `--mode detailed` | Up to eight distinct within-image candidates and up to eight band pairs with `--blot`. Additional findings increase manual workload. |
+| `--panels` | Split separated raster panels and keep page coordinates. Check detected boundaries. |
+| `--ocr-dir DIR --ocr-lang eng` | Read scanned pages using a local Tesseract language file. Verify numbers manually. |
+| `--mouse --mouse-dark` | One dark mouse on lighter bedding. Only tested in a specific arena setting. |
+| `catalog.py` | Add reports to a local image catalog and search across papers without network access. |
 | `--mouse` | Adds tentative foreground masks. Inspect bedding, equipment and labels. Cannot identify an animal or count subjects. |
 | `--blot` | Screens standalone blots for similar bands and vertical seams. Real-world accuracy remains unverified. |
 | `--index-dir private-index` | Reuses local SIFT features and still checks all requested pairs. Keep the folder private. |
 | `--mode enhanced --xfeat-dir models/xfeat` | Optional local ONNX weights. No added localization benefit in development tests. |
 
-PDF, PNG, JPEG, TIFF, BMP and WebP are supported. Review tables and raster chart values visually. Only some vector traces are compared. Scans have no OCR. A report with exit code 2 requires a coverage or warning review. Keep reports private because they contain image data and extracted text.
+PDF, PNG, JPEG, TIFF, BMP and WebP are supported. Review tables and raster chart values visually. Only some vector traces are compared. Scan OCR requires explicitly supplied local language data. A report with exit code 2 requires a coverage or warning review. Keep reports private because they contain image data and extracted text.
 
 Local screening does not upload images. Explicit online searches use [Europe PMC](https://europepmc.org/) and [PMC Open Data](https://pmc.ncbi.nlm.nih.gov/tools/pmcaws/). Name ambiguity, indexing and article permissions limit coverage. Files shared with an AI host are subject to its data policies. Use standalone Python for sensitive material.
 
 ## Evaluation
 
-In the [v0.4 evaluation](benchmarks/v04.md) of within-image reuse, both modes used the same 300 positive images and 300 controls. Version 0.4.1 changes installation and documentation. The detection rules are unchanged.
+In a new paired [400-image evaluation](benchmarks/v05.md), detailed screening found eight more positive images. Both modes flagged the same two controls. Detailed screening produced 240 findings versus 138, so `classic` remains the default.
 
-| Mode | Detected | Missed | False positives | Both boxes met the location check |
+| Within-image mode | Detected | Two boxes passed location check | False positives | Small areas under 5% |
 |---|---:|---:|---:|---:|
-| Classic | 56/300 (18.7%) | 244 | 1/300 (0.33%) | 55 |
-| Enhanced | 193/300 (64.3%) | 107 | 4/300 (1.33%) | 182 |
+| Enhanced | 136/200 | 131/200 | 2/200 | 60/117 |
+| Detailed | 144/200 | 139/200 | 2/200 | 67/117 |
 
-The evaluation held out files within a single dataset. Independence by source paper was unverified. Enhanced mode also raised false alarms on two synthetic microscopy fields with repeated dots, so it remains opt-in. These results do not measure cross-paper performance, animal identification or blot accuracy. No match establishes misconduct or authenticity.
+On 102 positive BioFors panels from 54 papers, detailed mode flagged 51 and localized 46 by a separate box-center test. On 769 reserved KOMP frames, 700 dark-mouse masks reached IoU ≥ 0.5. This measures segmentation in one environment. None of these numbers measure fraud detection, animal identity or overall publication integrity. [Earlier evaluation](benchmarks/v04.md).
 
 ## Troubleshooting
 

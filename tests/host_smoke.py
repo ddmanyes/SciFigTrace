@@ -69,7 +69,7 @@ def smoke(folder):
             scripts / "audit.py",
             ROOT / "samples/mice.pdf",
             "--mode",
-            "enhanced",
+            "detailed",
             "--mouse",
             "--out",
             report,
@@ -82,9 +82,22 @@ def smoke(folder):
             stdout=subprocess.DEVNULL,
             timeout=60,
         )
+        database = folder / (client + "-catalog.sqlite")
+        run(*python, scripts / "catalog.py", "--db", database, "add", report)
+        run(
+            *python,
+            scripts / "catalog.py",
+            "--db",
+            database,
+            "find",
+            report,
+            "--out",
+            folder / (client + "-query"),
+        )
         data = json.loads((report / "report.json").read_text(encoding="utf-8"))
         if (
             not (report / "index.html").is_file()
+            or not (report / "index.en.html").is_file()
             or data["version"] != version
             or data["coverage"]["assets"] != 3
             or not any(

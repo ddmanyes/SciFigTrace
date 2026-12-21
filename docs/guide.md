@@ -1,4 +1,6 @@
-# Figure Audit 使用手冊
+# SciFigTrace 使用手冊
+
+[新版功能與範例](v05.md)
 
 [回到專案首頁](../README.md) · [小鼠照片練習](../samples/README.md) · [新版模式](modes.md) · [基準測試](../benchmarks/v04.md)
 
@@ -13,7 +15,7 @@ python3 install.py both --check
 python3 install.py both
 ```
 
-只裝一邊可將 `both` 改為 `codex` 或 `claude`。請使用支援 plugin 命令的 Codex CLI 或 Claude Code。安裝器會向選定主機註冊本機市集並安裝外掛，請勿移走來源資料夾。只使用一個來源。若已從 GitHub 直接安裝，無需執行此本機安裝器。執行 `--check` 時會驗證兩個引擎能啟動，並查詢市集來源。首次執行 uv 可能下載依賴。若同名市集來自另一個路徑，先以 `codex plugin marketplace list` 或 `claude plugin marketplace list` 確認，回原資料夾更新。詳見[首頁](../README.md#安裝外掛)。
+只裝一邊可將 `both` 改為 `codex` 或 `claude`。請使用支援 plugin 命令的 Codex CLI 或 Claude Code。安裝器會向選定主機註冊本機市集並安裝外掛，請勿移走來源資料夾。只使用一個來源。若已從 GitHub 直接安裝，無需執行此本機安裝器。執行 `--check` 時會驗證查圖、文獻比對與本機圖庫三個程式能啟動，並查詢市集來源。首次執行 uv 可能下載依賴。若同名市集來自另一個路徑，先以 `codex plugin marketplace list` 或 `claude plugin marketplace list` 確認，回原資料夾更新。詳見[首頁](../README.md#安裝外掛)。
 
 執行引擎需 Python 3.11 以上、NumPy、Pillow、opencv-python-headless 及 PyMuPDF。已有依賴就能直接執行。若缺套件，可用 [uv](https://docs.astral.sh/uv/) 依腳本內的版本範圍準備隔離環境。先在無研究資料的情況執行一次，初次下載需要網路。
 
@@ -84,9 +86,9 @@ python3 -B "$history_engine" --replay history-run --out replay
 
 | 層次 | 實作與注意事項 |
 |---|---|
-| 論文版面 | 取自 lcdda geom-9 的幾何解析，整合頁面圖像、向量和文字，加入圖說靠下緣與跨頁候選規則。每頁保留預覽。掃描頁沒有 OCR，合成單張的多子圖不保證能逐格切出。 |
+| 論文版面 | 取自 lcdda geom-9 的幾何解析，整合頁面圖像、向量和文字，加入圖說靠下緣與跨頁候選規則。每頁保留預覽。掃描頁可指定本機 OCR，合成單張的多子圖不保證能逐格切出。 |
 | 整體重複 | 原檔、解碼像素、八種方向的 dHash 與 pHash。高位深灰階的預覽按各自最小最大值顯示，不能跨圖比較強度。 |
-| 局部比對 | 自製 OpenCV SIFT、RANSAC 和灰階對齊相關。每對取一個通過門檻的區域。使用 `--mode enhanced` 可額外檢查同圖多尺度區塊。整圖相似命中優先顯示。圖內先找一般方向，沒有命中再檢查鏡像，最多列一個圖內候選，低紋理和小面積變更會漏報。 |
+| 局部比對 | 自製 OpenCV SIFT、RANSAC 和灰階對齊相關。每對跨圖取一個通過門檻的區域，圖內以 detailed 最多列八個候選。使用 `--mode enhanced` 可額外檢查同圖多尺度區塊。整圖相似命中優先顯示。classic 與 enhanced 每張最多列一個圖內候選。低紋理和小面積變更仍可能漏報。 |
 | 膠片 | 僅在指定 --blot 時，對獨立單幀 8-bit 灰階或 RGB 類檔案執行亮度跳變與背景顆粒檢查。另在預覽圖檢查橫向條帶重複。無標記不排除拼接。 |
 | 圖表 | 比對 PDF 中連續、單調向右、至少 12 個頂點且至少 4 次轉折的向量折線，要求頂點數相同，檢查同向與橫軸反向。座標形狀相近無法證明數值重用。長條圖、點陣圖與表格可讀圖文，數值需人工確認。 |
 | 使用範圍 | 只比較指定的輸入或查詢取得的全文，沒有全球反向搜圖索引或 AI 生成分類器。請特別排除共同對照、同一視野的放大、比例尺與圖表模板。 |

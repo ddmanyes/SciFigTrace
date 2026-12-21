@@ -80,6 +80,9 @@ def entries(folder, adding):
             "rect_pt": a.get("rect_pt"),
             "doi": item.get("doi"),
             "pmcid": item.get("pmcid"),
+            "date": item.get("date"),
+            "partial": bool(data.get("warnings"))
+            or bool(meta and history.get("notices")),
             "sha256": a["sha256"],
             "pixel_digest": a["pixel_digest"],
             "flat": flat[1] - flat[0] < 6,
@@ -108,10 +111,12 @@ def find(db, folder, out):
         raise ValueError("No query images")
     matches = []
     pairs = 0
+    limited = any(q["partial"] for q in queries)
     for doc, raw in db.execute(
         "SELECT document,record FROM panels ORDER BY document,asset"
     ):
         prior = json.loads(raw)
+        limited = limited or prior.get("partial", False)
         for q in queries:
             if q["document"] == doc:
                 continue
@@ -133,12 +138,13 @@ def find(db, folder, out):
                 matches.sort(key=rank)
                 del matches[MAX:]
     matches.sort(key=rank)
-    summary = dict(
-        pairs=pairs,
-        queries=len(queries),
-        returned=min(MAX, len(matches)),
-        truncated=len(matches) > MAX,
-    )
+    summary = {
+        "pairs": pairs,
+        "partial": limited,
+        "queries": len(queries),
+        "returned": min(MAX, len(matches)),
+        "truncated": len(matches) > MAX,
+    }
     out.mkdir(mode=0o700, parents=True, exist_ok=False)
     results = dict(summary, matches=matches[:MAX], schema="scifigtrace-catalog/1")
     (out / "catalog.json").write_text(
@@ -151,6 +157,10 @@ def find(db, folder, out):
         f"<p>{pairs} pairs / 比對組數 · {summary['returned']} candidates / 待核對 · truncated / 截斷 {summary['truncated']}</p>",
         "<p>Whole images only. Verify against the original reports. 僅篩選整圖，請回原報告核對。局部重用仍可能漏判。</p>",
     ]
+    if limited:
+        lines.append(
+            "<p>Partial source coverage. Review source warnings. 部分來源涵蓋不完整，請核對原始報告。</p>"
+        )
     for m in matches[:MAX]:
         label = " ↔ ".join(
             f"{x['file']} · p.{x['page'] or '–'} · {x['asset']}"
@@ -214,12 +224,12 @@ def main():
                     "INSERT INTO panels VALUES (?,?,?)",
                     [(r["document"], r["asset"], json.dumps(r)) for r in rows],
                 )
-            result = dict(
-                assets=db.execute("SELECT count(*) FROM panels").fetchone()[0],
-                documents=db.execute(
+            result = {
+                "assets": db.execute("SELECT count(*) FROM panels").fetchone()[0],
+                "documents": db.execute(
                     "SELECT count(DISTINCT document) FROM panels"
                 ).fetchone()[0],
-            )
+            }
         else:
             result = find(db, args.folder, args.out)
     print(json.dumps(result))

@@ -1,0 +1,91 @@
+{
+  "version": "0.5.0",
+  "source": "BioFors IDD",
+  "papers": 54,
+  "panels": 102,
+  "excluded_papers": 0,
+  "enhanced": {
+    "all": {
+      "panels": 102,
+      "papers": 54,
+      "papers_flagged": 31,
+      "detected": 50,
+      "located": 46,
+      "band": 14,
+      "seam": 6,
+      "alerts": 58
+    },
+    "Blot/Gel": {
+      "panels": 74,
+      "papers": 45,
+      "papers_flagged": 23,
+      "detected": 32,
+      "located": 29,
+      "band": 14,
+      "seam": 6,
+      "alerts": 40
+    },
+    "Macroscopy": {
+      "panels": 11,
+      "papers": 5,
+      "papers_flagged": 4,
+      "detected": 6,
+      "located": 6,
+      "band": 0,
+      "seam": 0,
+      "alerts": 6
+    },
+    "Microscopy": {
+      "panels": 17,
+      "papers": 7,
+      "papers_flagged": 5,
+      "detected": 12,
+      "located": 11,
+      "band": 0,
+      "seam": 0,
+      "alerts": 12
+    }
+  },
+  "detailed": {
+    "all": {
+      "panels": 102,
+      "papers": 54,
+      "papers_flagged": 31,
+      "detected": 51,
+      "located": 46,
+      "band": 14,
+      "seam": 6,
+      "alerts": 113
+    },
+    "Blot/Gel": {
+      "panels": 74,
+      "papers": 45,
+      "papers_flagged": 23,
+      "detected": 32,
+      "located": 29,
+      "band": 14,
+      "seam": 6,
+      "alerts": 90
+    },
+    "Macroscopy": {
+      "panels": 11,
+      "papers": 5,
+      "papers_flagged": 4,
+      "detected": 6,
+      "located": 6,
+      "band": 0,
+      "seam": 0,
+      "alerts": 9
+    },
+    "Microscopy": {
+      "panels": 17,
+      "papers": 7,
+      "papers_flagged": 5,
+      "detected": 13,
+      "located": 11,
+      "band": 0,
+      "seam": 0,
+      "alerts": 14
+    }
+  }
+}

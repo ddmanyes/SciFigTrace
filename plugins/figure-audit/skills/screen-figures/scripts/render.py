@@ -126,6 +126,14 @@ def html_report(r, english=False):
             + links
             + "</aside>"
         )
+    if r["settings"].get("reference_sha256"):
+        items.append(
+            "<aside>參考背景相減仍屬實驗功能。KOMP 測試表現不佳，請核對相機、照明和實際前景。</aside>"
+        )
+    if r["settings"].get("mouse_dark"):
+        items.append(
+            "<p>深色小鼠模式僅適合較淺背景中的單隻深色鼠。遮罩相符不代表同一隻動物或照片重用。</p>"
+        )
     if r["warnings"]:
         items.append(
             "<aside><b>涵蓋範圍受限</b>"
@@ -179,7 +187,9 @@ def html_report(r, english=False):
     items.append(reader.controls(r["findings"], False))
     for i, f in enumerate(r["findings"]):
         k = f["kind"]
-        items.append(f"<article><h3><mark>{i + 1:02d}</mark>　{TITLES[k]}</h3>")
+        items.append(
+            f'<article class="finding {reader.family(k)}"><h3><mark>{i + 1:02d}</mark>　{TITLES[k]}</h3>'
+        )
         if k == "trace":
             order = "橫軸反向後相似" if f["direction"] == "reverse_x" else "橫軸同向"
             text = f"{order}。每條 {f['points']} 個頂點，正規化最大座標差 {f['max_delta']}。請核對圖例、刻度與原始數值。下圖依各自範圍重繪。"

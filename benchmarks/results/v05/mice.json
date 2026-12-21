@@ -1,0 +1,275 @@
+{
+  "baseline": false,
+  "mode": "detailed",
+  "version": "0.5.0",
+  "environment": {
+    "python": "3.12.8",
+    "numpy": "2.5.5",
+    "opencv": "5.1.0",
+    "pillow": "12.3.0",
+    "pymupdf": "1.28.2",
+    "geometry": "bundled geom-9",
+    "whole": "ReproImage 0.1.0",
+    "seam": "Audit Science 6d42d38"
+  },
+  "cases": [
+    {
+      "id": "photo-1-rotate",
+      "task": "pair",
+      "positive": true,
+      "area": [],
+      "detected": true,
+      "hits": [
+        "similar"
+      ]
+    },
+    {
+      "id": "photo-1-mirrored-crop",
+      "task": "pair",
+      "positive": true,
+      "area": [
+        "foreground"
+      ],
+      "detected": true,
+      "hits": [
+        "region"
+      ]
+    },
+    {
+      "id": "photo-1-small-crop",
+      "task": "pair",
+      "positive": true,
+      "area": [
+        "unknown"
+      ],
+      "detected": true,
+      "hits": [
+        "region"
+      ]
+    },
+    {
+      "id": "photo-1-resize-jpeg",
+      "task": "pair",
+      "positive": true,
+      "area": [],
+      "detected": true,
+      "hits": [
+        "similar"
+      ]
+    },
+    {
+      "id": "photo-1-clone",
+      "task": "within",
+      "positive": true,
+      "area": [
+        "foreground"
+      ],
+      "detected": true,
+      "hits": [
+        "within"
+      ]
+    },
+    {
+      "id": "photo-1-mirrored-clone",
+      "task": "within",
+      "positive": true,
+      "area": [
+        "foreground"
+      ],
+      "detected": true,
+      "hits": [
+        "within"
+      ]
+    },
+    {
+      "id": "photo-1-clean",
+      "task": "within",
+      "positive": false,
+      "area": [],
+      "detected": false,
+      "hits": []
+    },
+    {
+      "id": "photo-2-rotate",
+      "task": "pair",
+      "positive": true,
+      "area": [],
+      "detected": true,
+      "hits": [
+        "similar"
+      ]
+    },
+    {
+      "id": "photo-2-mirrored-crop",
+      "task": "pair",
+      "positive": true,
+      "area": [
+        "unknown"
+      ],
+      "detected": true,
+      "hits": [
+        "region"
+      ]
+    },
+    {
+      "id": "photo-2-small-crop",
+      "task": "pair",
+      "positive": true,
+      "area": [],
+      "detected": false,
+      "hits": []
+    },
+    {
+      "id": "photo-2-resize-jpeg",
+      "task": "pair",
+      "positive": true,
+      "area": [],
+      "detected": true,
+      "hits": [
+        "similar"
+      ]
+    },
+    {
+      "id": "photo-2-clone",
+      "task": "within",
+      "positive": true,
+      "area": [
+        "foreground",
+        "foreground",
+        "foreground",
+        "foreground"
+      ],
+      "detected": true,
+      "hits": [
+        "within",
+        "within",
+        "within",
+        "within"
+      ]
+    },
+    {
+      "id": "photo-2-mirrored-clone",
+      "task": "within",
+      "positive": true,
+      "area": [
+        "foreground"
+      ],
+      "detected": true,
+      "hits": [
+        "within"
+      ]
+    },
+    {
+      "id": "photo-2-clean",
+      "task": "within",
+      "positive": false,
+      "area": [],
+      "detected": false,
+      "hits": []
+    },
+    {
+      "id": "photo-3-rotate",
+      "task": "pair",
+      "positive": true,
+      "area": [],
+      "detected": true,
+      "hits": [
+        "similar"
+      ]
+    },
+    {
+      "id": "photo-3-mirrored-crop",
+      "task": "pair",
+      "positive": true,
+      "area": [
+        "unknown"
+      ],
+      "detected": true,
+      "hits": [
+        "region"
+      ]
+    },
+    {
+      "id": "photo-3-small-crop",
+      "task": "pair",
+      "positive": true,
+      "area": [
+        "unknown"
+      ],
+      "detected": true,
+      "hits": [
+        "region"
+      ]
+    },
+    {
+      "id": "photo-3-resize-jpeg",
+      "task": "pair",
+      "positive": true,
+      "area": [],
+      "detected": true,
+      "hits": [
+        "similar"
+      ]
+    },
+    {
+      "id": "photo-3-clone",
+      "task": "within",
+      "positive": true,
+      "area": [
+        "foreground"
+      ],
+      "detected": true,
+      "hits": [
+        "within"
+      ]
+    },
+    {
+      "id": "photo-3-mirrored-clone",
+      "task": "within",
+      "positive": true,
+      "area": [
+        "foreground"
+      ],
+      "detected": true,
+      "hits": [
+        "within"
+      ]
+    },
+    {
+      "id": "photo-3-clean",
+      "task": "within",
+      "positive": false,
+      "area": [],
+      "detected": false,
+      "hits": []
+    },
+    {
+      "id": "distinct-1-2",
+      "task": "pair",
+      "positive": false,
+      "area": [
+        "background"
+      ],
+      "detected": true,
+      "hits": [
+        "region"
+      ]
+    },
+    {
+      "id": "distinct-1-3",
+      "task": "pair",
+      "positive": false,
+      "area": [],
+      "detected": false,
+      "hits": []
+    },
+    {
+      "id": "distinct-2-3",
+      "task": "pair",
+      "positive": false,
+      "area": [],
+      "detected": false,
+      "hits": []
+    }
+  ]
+}

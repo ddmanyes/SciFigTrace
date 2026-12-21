@@ -132,6 +132,14 @@ def english(r, head, image, line):
             parts.append(
                 "<aside>White masks estimate foreground only. Check bedding and equipment. These results cannot identify animals.</aside>"
             )
+    if settings.get("reference_sha256"):
+        parts.append(
+            "<aside>Experimental background subtraction. Confirm identical camera and lighting. It performed poorly on the KOMP challenge.</aside>"
+        )
+    if settings.get("mouse_dark"):
+        parts.append(
+            "<p>Dark-subject mode is intended for one dark mouse against a lighter background. Mask coverage does not establish animal identity or image reuse.</p>"
+        )
     if r["warnings"]:
         parts.append(
             "<aside><b>Limited coverage</b> · Check skipped pages, unsupported data and OCR against the originals. Diagnostic messages are preserved verbatim."

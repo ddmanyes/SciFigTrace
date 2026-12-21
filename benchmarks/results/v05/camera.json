@@ -1,0 +1,19 @@
+{
+  "version": "0.5.0",
+  "source": "KOMP Training 32\u2013231",
+  "references": 31,
+  "frames": 200,
+  "duplicates_excluded": 0,
+  "single": {
+    "returned": 10,
+    "abstain": 190,
+    "mean_iou_all": 0.001348174311557531,
+    "iou_at_least_half": 0
+  },
+  "background": {
+    "returned": 26,
+    "abstain": 174,
+    "mean_iou_all": 0.0019250178289394666,
+    "iou_at_least_half": 0
+  }
+}

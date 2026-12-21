@@ -9,10 +9,10 @@ Which panels share part of a photo? Which share only similar background details?
 Run from the repository root. With [uv](https://docs.astral.sh/uv/) the first run may download Python and dependencies. Once installed, the image checks can run offline.
 
 ```sh
-uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/mice.pdf --mode enhanced --mouse --out demo
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/mice.pdf --mode detailed --mouse --out demo
 ```
 
-Open `demo/index.html`. If `demo` exists, choose a fresh folder. In Codex use `$screen-figures` or in Claude Code use `/figure-audit:screen-figures` and supply the PDF path. Ask for an enhanced mouse photo review in English. The standalone HTML uses Traditional Chinese.
+Open `demo/index.html`. If `demo` exists, choose a fresh folder. In Codex use `$screen-figures` or in Claude Code use `/figure-audit:screen-figures` and supply the PDF path. Ask for an detailed mouse photo review in English. Open `demo/index.en.html` for English.
 
 <details>
 <summary><b>Answer key and false positives</b></summary>
@@ -39,7 +39,7 @@ python -B plugins/figure-audit/skills/screen-figures/scripts/audit.py synthetic/
 
 - **PDF and charts**. The six-page PDF has two embedded images and three vector traces. Pages 2 and 3 share the same shape. Page 4 reverses the horizontal direction. Check the table on page 5 manually.
 - **Seams**. Only `grain.png` should trigger a vertical seam at x = 160. This checks the software on synthetic data. It cannot validate real blot interpretation.
-- **24 mouse cases**. Run `python -B -m benchmarks.mouse --mode enhanced --out reports/mice`. Inspect the HTML for each case, for example `reports/mice/photo-1-mirrored-clone/index.html`. The [results](../benchmarks/results/v04/mice04.json) come from just three photos, with simulated reuse and controls.
+- **24 mouse cases**. Run `python -B -m benchmarks.mouse --mode detailed --out reports/mice`. Inspect the HTML for each case, for example `reports/mice/photo-1-mirrored-clone/index.html`. The [results](../benchmarks/results/v05/mice.json) come from just three photos, with simulated reuse and controls.
 
 ## Image credits
 
@@ -52,3 +52,12 @@ The source pages list these images as public domain. The original files are in [
 | [Knockout Mice5006-300](https://commons.wikimedia.org/wiki/File:Knockout_Mice5006-300.jpg) | Maggie Bartlett, NHGRI | Third test photo |
 
 [build.py](build.py) crops x = 8–64% and y = 24–80%, mirrors horizontally and exports the PDF images with a 1,000 px longest side and JPEG quality 91. [answer.py](answer.py) renders the answer using the reference JSON. Both rebuild scripts overwrite demo files. They are unnecessary for normal use.
+
+## Flattened PDF exercise
+
+The original training sheet retains the Figure Audit name to keep its bytes stable. With the Python dependencies installed, run the commands below. Check crops A–C against the page. Exit 2 flags the scan for review. [OCR and catalogs](../docs/v05.md).
+
+```sh
+python -B samples/scan.py scanned.pdf
+python -B plugins/figure-audit/skills/screen-figures/scripts/audit.py scanned.pdf --panels --out reports/scan
+```

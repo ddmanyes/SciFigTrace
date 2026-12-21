@@ -25,3 +25,7 @@ __pycache__/
 *.features
 *.onnx
 *.onnx.data
+*.sqlite
+*.sqlite-*
+*.traineddata
+/private-catalog/

@@ -1,12 +1,16 @@
-# Figure Audit
+# SciFigTrace
 
 **繁體中文** · [English](README.en.md)
 
-[![Tests](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml/badge.svg)](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml)　**v0.4.1**　·　Codex CLI　·　Claude Code　·　Python 3.11+
+[![Tests](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml/badge.svg)](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml)　**v0.5.0**　·　Codex CLI　·　Claude Code　·　Python 3.11+
+
+**科研圖像查重與跨論文比對**
+
+原名 Figure Audit。沿用 GitHub 網址、技能和 `figure-audit@lab-figure-tools` 外掛識別碼。[新版操作](docs/v05.md) · [0.5 驗收結果](benchmarks/v05.md)
 
 檢查研究論文與原始圖片裡的重複區域，將線索連回頁碼、圖說與對照圖。可以直接在本機跑，也可以安裝為 Codex 或 Claude Code 外掛。**本機引擎無需 lcdda、API 金鑰或私人文獻庫。**
 
-[試跑範例](#試跑範例)　·　[安裝外掛](#安裝外掛)　·　[使用手冊](docs/guide.md)　·　[新版驗收](benchmarks/v04.md)　·　[改善計畫](PLAN.md)　·　[歷次驗證](VALIDATION.md)
+[試跑範例](#試跑範例)　·　[安裝外掛](#安裝外掛)　·　[使用手冊](docs/guide.md)　·　[新版驗收](benchmarks/v05.md)　·　[改善計畫](PLAN.md)　·　[歷次驗證](VALIDATION.md)
 
 ![小鼠照片示範。A 與 B 的藍綠框對應同一張照片的鏡像裁切，A 與 C 的橙框只對到背景。](samples/answer.jpg)
 
@@ -43,7 +47,7 @@ cd figure-audit
 若使用 ZIP，先進入解壓後含 `install.py` 的 `figure-audit-main` 目錄。所有指令在專案根目錄執行。已安裝 [uv](https://docs.astral.sh/uv/) 時只需一行，首次下載依賴需要網路。
 
 ```sh
-uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/mice.pdf --mouse --mode enhanced --out demo
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/mice.pdf --mouse --mode detailed --out demo
 ```
 
 也可用 Python 虛擬環境。以下指令適用 macOS 和 Linux。
@@ -52,7 +56,7 @@ uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/mice.pdf --mouse --mode enhanced --out demo
+python plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/mice.pdf --mouse --mode detailed --out demo
 ```
 
 Windows PowerShell 若已安裝 Python 3.12，可使用下列指令，無需啟用環境。
@@ -60,10 +64,10 @@ Windows PowerShell 若已安裝 Python 3.12，可使用下列指令，無需啟�
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/mice.pdf --mouse --mode enhanced --out demo
+.\.venv\Scripts\python.exe plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/mice.pdf --mouse --mode detailed --out demo
 ```
 
-以上方式擇一。這個練習使用增強模式和小鼠前景提示。開啟 `demo/index.html` 查看框選，或讀取 `demo/report.json`。預期會找到 A 與 B，亦可能出現 A 與 C 的背景誤報。重跑請改用新目錄，例如 `--out demo-02`。可先看[原始 PDF](samples/mice.pdf) 和[範例輸出](samples/expected.json)。
+以上方式擇一。這個練習使用細查模式和小鼠前景提示。開啟 `demo/index.html` 或英文版 `demo/index.en.html`，可依類型篩選和放大核對，或讀取 `demo/report.json`。預期會找到 A 與 B，亦可能出現 A 與 C 的背景誤報。重跑請改用新目錄，例如 `--out demo-02`。可先看[原始 PDF](samples/mice.pdf) 和[範例輸出](samples/expected.json)。
 
 ## 安裝外掛
 
@@ -92,15 +96,20 @@ python3 install.py both
 
 | 任務 | Codex | Claude Code |
 |---|---|---|
-| 離線查圖 | `$screen-figures 增強查重 samples/mice.pdf 的小鼠照片，分別解釋 A、B、C 的比對結果。` | `/figure-audit:screen-figures 增強查重 samples/mice.pdf 的小鼠照片，列出重疊位置與可能誤報。` |
+| 離線查圖 | `$screen-figures 對 samples/mice.pdf 的小鼠照片做多區域細查，分別解釋 A、B、C 的比對結果。` | `/figure-audit:screen-figures 對 samples/mice.pdf 的小鼠照片做多區域細查，列出重疊位置與可能誤報。` |
 | 搜尋既往文章 | `$compare-publications 以 DOI 10.1371/journal.pbio.3001783 查找同作者與機構的既往論文並對圖。` | `/figure-audit:compare-publications 查 DOI 10.1371/journal.pbio.3001783 的既往論文，列出實際比較的篇數。` |
 
-## v0.4 的檢查選項
+## v0.5 的檢查選項
 
 | 想要檢查的內容 | 指令選項 | 注意事項 |
 |---|---|---|
 | 日常初篩 | `--mode classic`（預設） | 保留 0.3 的檢查方式，圖內小區域容易漏判。 |
 | 同圖內的微小複製、旋轉或鏡像 | `--mode enhanced` | 增加多尺度區塊及部分原始尺寸檢查，規律圓點或標記可能誤報。 |
+| 同一張圖的多個區域 | `--mode detailed` | 每張最多八組圖內線索。加 `--blot` 可另列最多八組條帶。 |
+| PDF 子圖 | `--panels` | 在合成點陣圖找留白或分離區塊，保留頁碼和座標。 |
+| 掃描文字 | `--ocr-dir DIR --ocr-lang eng` | 使用指定的本機語言檔，數字與符號仍須人工複核。 |
+| 淺底單隻深色小鼠 | `--mouse --mouse-dark` | 只適用符合條件的影像，不能辨識個體。 |
+| 跨論文歷史圖庫 | `catalog.py` | 可將已完成的報告加入私人 SQLite 圖庫，離線搜尋整圖。 |
 | 小鼠照片 | `--mouse` | 提供可查看的前景遮罩，另標記可能只對到背景的警示。 |
 | 原始 Western blot | `--blot` | 同張膠片的條帶紋理與垂直接縫分開列出。 |
 | 多次論文比對 | `--index-dir private-index` | 在私人目錄重用 SIFT 特徵，仍會重算所有指定配對。 |
@@ -111,23 +120,21 @@ python3 install.py both
 ## 讀取範圍與限制
 
 - **本機影像**　支援 PDF、PNG、JPEG、TIFF、BMP、WebP。可找整圖、旋轉、鏡像、局部重疊及同圖複製，另可用 `--blot` 檢查獨立膠片的條帶及垂直接縫。
-- **論文圖表**　保留頁面與圖說，檢查部分向量折線。掃描頁沒有 OCR，表格與點陣圖數值需人工查核。
+- **論文圖表**　保留頁面與圖說，檢查部分向量折線。掃描頁可選用本機 OCR，表格與點陣圖數值需人工查核。
 - **公開檢索**　只有指定搜尋才會向 [Europe PMC](https://europepmc.org/) 與 [PMC Open Data](https://pmc.ncbi.nlm.nih.gov/tools/pmcaws/) 查詢。作者與機構可能有同名或別名，索引缺漏和全文授權都會影響涵蓋率。
 - **隱私**　本機比對引擎不傳送影像。報告包含原圖與文字，交由 AI 主機讀取的內容受該主機資料政策約束。機敏稿件可直接使用本機 Python 和瀏覽器。
 - **判讀**　工具找的是影像關係，不能判定研究造假、是否為同一隻鼠、動物數量或 AI 生成。請索取原檔、拍攝紀錄、樣本對照表及圖說，排除合理的共同對照與放大展示。
 
 ## 實測表現
 
-在未參與調整的 [600 張研究圖](benchmarks/v04.md) 上，以相同的 300 張標註正例和 300 張對照比較單圖內複製。增強模式多找到 137 張正例，增加 3 張誤報。
+新一批 [400 張配對實測](benchmarks/v05.md)中，細查多找到 8 張正例，誤報仍是同兩張對照。警示總數從 138 增至 240 筆，需更多人工複核。預設仍使用 `classic`。
 
-| 模式 | 找到重複 | 漏判 | 誤報 | 通過兩框位置核對 |
+| 單圖內複製模式 | 正例命中 | 兩框通過定位 | 誤報 | 標註區域小於全圖 5% |
 |---|---:|---:|---:|---:|
-| classic | 56/300（18.7%） | 244 | 1/300（0.33%） | 55 |
-| enhanced | 193/300（64.3%） | 107 | 4/300（1.33%） | 182 |
+| enhanced | 136/200 | 131/200 | 2/200 | 60/117 |
+| detailed | 144/200 | 139/200 | 2/200 | 67/117 |
 
-標註區域小於全圖 5% 時，找回數從 15/189 提升到 92/189。增強模式仍會漏判，而且兩張獨立的合成顯微圖都因相似圓點出現警示，因此保留為選配。這些數字只涵蓋單圖內重複，不能用來評價跨篇查重、膠片或動物辨識。
-
-[完整驗收與重跑指令](benchmarks/v04.md) 包含前一輪未通過的紀錄、分母與環境。[小鼠練習](samples/README.md)使用三張公開照片，供練習判讀。
+另外在 BioFors 54 篇論文的 102 張已標記圖上，細查命中 51 張，46 張通過另一套框中心定位核對。KOMP 保留的 769 張影格中，深色小鼠模式有 700 張的前景 IoU 達 0.5。這是單一環境的分割表現，無法代表造假辨識或動物身分判定。[前版結果](benchmarks/v04.md)。
 
 ## 開發與來源
 

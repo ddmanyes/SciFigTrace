@@ -1,4 +1,10 @@
-# Figure Audit 驗證紀錄
+# SciFigTrace 驗證紀錄
+
+## 0.5.0　細查、雙語報告與本機圖庫
+
+2026-12-21，macOS 本機 62 項測試通過，包含以本機 eng.traineddata 處理掃描 PDF。未提供 SCIFIGTRACE_TEST_TESSDATA 的環境略過該項辨識測試，仍測試缺少語言檔時是否明確停止。使用獨立設定分別在 Codex CLI 0.179.0 與 Claude Code 2.1.353 安裝外掛、從安裝目錄執行小鼠範例與圖庫、再檢查重裝。未驗證付費對話。各平台以 [GitHub Actions](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml) 的實際結果為準。
+
+[0.5 細查、獨立資料與失敗案例](benchmarks/v05.md)
 
 ## 0.4.1　安裝與雙語文件
 

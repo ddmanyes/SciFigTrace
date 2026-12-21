@@ -233,6 +233,7 @@ class Review(unittest.TestCase):
                 'id="expand"',
             ]:
                 self.assertIn(expected, text)
+            self.assertIn('class="finding parts"', text)
             self.assertNotIn("<script", text)
             self.assertNotIn("mouse & 2.pdf", text)
 
@@ -278,3 +279,43 @@ class Review(unittest.TestCase):
         Image.fromarray(a).save(self.photo)
         clean = self.scan(self.photo, "--mouse", "--mouse-dark", name="no-subject")
         self.assertEqual(clean["assets"][0]["mouse_method"], "abstain")
+
+    def test_catalog_rejects_changed_evidence(self):
+        a = self.rng.integers(0, 255, (110, 100), dtype="uint8")
+        Image.fromarray(a).save(self.photo)
+        row = self.scan(self.photo)
+        (self.root / "report" / row["assets"][0]["raw"]).write_bytes(b"edited")
+        run = subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                ENGINE.with_name("catalog.py"),
+                "--db",
+                self.root / "test.sqlite",
+                "add",
+                self.root / "report",
+            ],
+            check=False,
+            capture_output=True,
+        )
+        self.assertNotEqual(run.returncode, 0)
+        self.assertIn(b"asset changed", run.stderr)
+
+    def test_optional_ocr_on_local_scan(self):
+        import os
+
+        folder = os.environ.get("SCIFIGTRACE_TEST_TESSDATA")
+        if not folder:
+            self.skipTest("Optional eng.traineddata not supplied")
+        path = self.root / "scan.pdf"
+        with pymupdf.open(ROOT / "samples/mice.pdf") as sample, pymupdf.open() as doc:
+            src = sample[0]
+            p = doc.new_page(width=src.rect.width, height=src.rect.height)
+            p.insert_image(p.rect, stream=src.get_pixmap(dpi=180).tobytes("png"))
+            doc.save(path)
+        r = self.scan(path, "--ocr-dir", folder, "--panels", status=2)
+        self.assertEqual(r["coverage"]["ocr_pages"], 1)
+        text = (self.root / "report" / r["pages"][0]["ocr_text"]).read_text(
+            encoding="utf8"
+        )
+        self.assertIn("Which panels share", text)

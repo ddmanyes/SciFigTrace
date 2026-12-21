@@ -9,7 +9,7 @@
 在專案根目錄執行，第一次準備 Python 套件時可能需要網路。安裝好依賴後，整個練習可以離線進行。
 
 ```sh
-uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/mice.pdf --mode enhanced --mouse --out demo
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/mice.pdf --mode detailed --mouse --out demo
 ```
 
 也可以在裝好外掛後，將 PDF 交給 `$screen-figures` 或 `/figure-audit:screen-figures`。開啟 `demo/index.html` 查看候選。若目錄已存在，請改用新名稱。
@@ -42,7 +42,7 @@ python -B plugins/figure-audit/skills/screen-figures/scripts/audit.py synthetic/
 
 ## 進一步測試
 
-在已安裝依賴的環境執行 `python -B -m benchmarks.mouse --mode enhanced --out reports/mice`。可在各子目錄打開 `index.html`，例如 `reports/mice/photo-1-mirrored-clone/index.html`。共 24 項，[測試條件與結果](../benchmarks/README.md)分開列出。程式在暫存目錄合成測試案例，三張來源檔案保持不變。
+在已安裝依賴的環境執行 `python -B -m benchmarks.mouse --mode detailed --out reports/mice`。可在各子目錄打開 `index.html`，例如 `reports/mice/photo-1-mirrored-clone/index.html`。共 24 項，[測試條件與結果](../benchmarks/README.md)分開列出。程式在暫存目錄合成測試案例，三張來源檔案保持不變。
 
 ## 照片出處
 
@@ -55,3 +55,12 @@ python -B plugins/figure-audit/skills/screen-figures/scripts/audit.py synthetic/
 | 3 | [Knockout Mice5006-300](https://commons.wikimedia.org/wiki/File:Knockout_Mice5006-300.jpg) | Maggie Bartlett, NHGRI | 測試用第三張來源 |
 
 [build.py](build.py) 重建示範 PDF，裁切座標為原圖寬度 8% 至 64%、高度 24% 至 80%，再左右翻轉。展示時最長邊 1,000 像素，JPEG 品質 91。[answer.py](answer.py) 依本版 PDF 和參考輸出繪製解答。兩支建置程式會重寫對應示範檔，不需為一般試跑執行。
+
+## 掃描頁練習
+
+原教學 PDF 保留 Figure Audit 字樣以維持檔案一致。在已安裝依賴的環境執行以下指令，對照原頁和三張裁切。回傳 2 提醒核對掃描頁。[OCR 與圖庫](../docs/v05.md)。
+
+```sh
+python -B samples/scan.py scanned.pdf
+python -B plugins/figure-audit/skills/screen-figures/scripts/audit.py scanned.pdf --panels --out reports/scan
+```

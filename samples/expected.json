@@ -1,6 +1,6 @@
 {
   "schema": "figure-audit/1",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "environment": {
     "python": "3.12.8",
     "numpy": "2.5.5",
@@ -12,11 +12,14 @@
     "seam": "Audit Science 6d42d38"
   },
   "settings": {
+    "panels": false,
+    "ocr_language": null,
     "extract_only": false,
     "target_only": false,
     "blot": false,
+    "mouse_dark": false,
     "mouse": true,
-    "mode": "enhanced",
+    "mode": "detailed",
     "xfeat": null,
     "within_mirror": true,
     "max_assets": 80,
@@ -31,6 +34,7 @@
     },
     "max_trace_paths": 500,
     "max_findings": 500,
+    "matching_limit": 8,
     "preview_edge": 1200
   },
   "sources": [
@@ -183,6 +187,8 @@
       },
       "features": 1100,
       "patch_checked": true,
+      "detail_checked": true,
+      "mouse_method": "contrast",
       "mouse_region": "preview/I001-foreground.png"
     },
     {
@@ -226,6 +232,8 @@
       },
       "features": 1101,
       "patch_checked": true,
+      "detail_checked": true,
+      "mouse_method": "contrast",
       "mouse_region": "preview/I002-foreground.png"
     },
     {
@@ -269,6 +277,8 @@
       },
       "features": 1100,
       "patch_checked": true,
+      "detail_checked": true,
+      "mouse_method": "contrast",
       "mouse_region": "preview/I003-foreground.png"
     }
   ],
@@ -365,6 +375,9 @@
     "patch_checked": 3,
     "native_checked": 0,
     "xfeat_checked": 0,
+    "panels": 0,
+    "ocr_pages": 0,
+    "truncated_assets": 0,
     "sources": 1,
     "pages": 1,
     "regions": 1,
