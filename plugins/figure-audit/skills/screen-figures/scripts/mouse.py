@@ -72,16 +72,25 @@ def foreground(gray):
     return mask if mask is not None else arena(gray)
 
 
-def annotate(out, report):
+def annotate(out, report, background=None, warn=None):
     masks = {}
     for a in report["assets"]:
         with Image.open(out / a["preview"]) as im:
             gray = np.array(im.convert("L"))
-            mask = broad_foreground(gray)
-            a["mouse_method"] = "contrast"
-            if mask is None:
-                mask = arena(gray)
-                a["mouse_method"] = "arena" if mask is not None else "abstain"
+            if background is not None:
+                size, ref = background
+                mask = None
+                if tuple(a["size"]) != size or gray.shape != ref.shape:
+                    warn(a["id"], "Reference dimensions differ / 參考背景尺寸不一致")
+                else:
+                    mask = reference(gray, ref)
+                a["mouse_method"] = "reference" if mask is not None else "abstain"
+            else:
+                mask = broad_foreground(gray)
+                a["mouse_method"] = "contrast"
+                if mask is None:
+                    mask = arena(gray)
+                    a["mouse_method"] = "arena" if mask is not None else "abstain"
         masks[a["id"]] = mask
         a["mouse_region"] = "unknown"
         if mask is not None:
@@ -107,3 +116,54 @@ def annotate(out, report):
             else:
                 label = "mixed"
         f["mouse_hint"] = {"area": label, "foreground_fractions": fractions}
+
+
+def reference(gray, background):
+    """Fixed camera only. Reject broad scene changes and ambiguous subjects."""
+    delta = gray.astype("float32") - background.astype("float32")
+    delta -= np.median(delta)
+    distance = cv.GaussianBlur(np.abs(delta), (5, 5), 1.1)
+    noise = float(np.median(distance))
+    if noise > 20:
+        return
+    otsu, _ = cv.threshold(
+        np.uint8(np.clip(distance, 0, 255)), 0, 1, cv.THRESH_BINARY + cv.THRESH_OTSU
+    )
+    binary = np.uint8(distance >= max(16.0, noise * 3, otsu * 0.82))
+    kernel = cv.getStructuringElement(cv.MORPH_ELLIPSE, (5, 5))
+    binary = cv.morphologyEx(binary, cv.MORPH_CLOSE, kernel)
+    _, labels, stats, _ = cv.connectedComponentsWithStats(binary)
+    options = []
+    for idx, (_, _, w, h, area) in enumerate(stats.tolist()[1:], 1):
+        if (
+            0.0008 * gray.size < area < 0.28 * gray.size
+            and min(w, h) >= 6
+            and max(w, h) < 7 * min(w, h)
+            and area > 0.12 * w * h
+        ):
+            options.append((area, idx))
+    options.sort(reverse=True)
+    if not options or len(options) > 1 and options[1][0] > 0.48 * options[0][0]:
+        return
+    return labels == options[0][1]
+
+
+def load_background(paths):
+    images = []
+    size = None
+    for path in paths:
+        if path.stat().st_size > 100 * 1024**2:
+            raise ValueError("Reference exceeds 100 MiB")
+        with Image.open(path) as raw:
+            if (
+                raw.width * raw.height > 40_000_000
+                or getattr(raw, "n_frames", 1) != 1
+                or size
+                and size != raw.size
+            ):
+                raise ValueError("Use same-sized single-frame references up to 40 MP")
+            size = raw.size
+            rgb = raw.convert("RGB")
+            rgb.thumbnail((1200, 1200), Image.Resampling.LANCZOS)
+            images.append(np.array(rgb.convert("L")))
+    return size, np.median(np.stack(images), axis=0).astype("uint8")

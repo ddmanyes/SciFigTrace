@@ -1,0 +1,291 @@
+"""Two report languages with offline, script-free navigation and evidence controls."""
+
+from html import escape as esc
+
+STYLES = """
+html{scroll-padding-top:16px}body{border-top:5px solid #087b79}
+nav{align-items:center}b.brand{letter-spacing:-.03em;font-size:22px;color:#076c69}
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0}
+.filters label{padding:6px 12px;border-radius:6px;cursor:pointer;background:#e0ebec;font-size:14px}
+.filters input{position:absolute;opacity:0;width:1px;height:1px}
+.filters input:focus-visible+label{outline:3px solid #bc6a00;outline-offset:2px}
+.filters input:checked+label{color:#fff;background:#106760}
+.filters label:last-child{margin-left:auto}
+.filters:has(#expand:checked)~article .row{grid-template-columns:1fr}
+.filters:has(#expand:checked)~article .row .zoom{max-width:none!important}
+.filters:has(#expand:checked)~article .row svg{max-height:90vh}
+.stats{padding:12px 16px;background:#e4f2ef;border-radius:6px}
+@media print{.filters{display:none}article.finding{display:block!important}a{color:inherit}}
+"""
+
+
+def controls(rows, english):
+    families = {
+        "whole": ("整圖", "Whole images"),
+        "parts": ("局部", "Regions"),
+        "blot": ("膠片", "Blots"),
+        "plot": ("折線", "Traces"),
+    }
+    groups = [family(r["kind"]) for r in rows]
+    if not rows:
+        return ""
+    start = ['<div class="filters">']
+    for key, labels in {"all": ("全部", "All"), **families}.items():
+        total = groups.count(key) if key != "all" else len(groups)
+        if total:
+            start.append(
+                f'<input type="radio" id="show-{key}" name="view" {"checked" if key == "all" else ""}><label for="show-{key}">{labels[int(english)]} · {total}</label>'
+            )
+    start.append(
+        '<input type="checkbox" id="expand"><label for="expand">'
+        + ("Enlarge evidence" if english else "放大核對")
+        + "</label></div>"
+    )
+    return "".join(start)
+
+
+def family(k):
+    return {
+        "band": "blot",
+        "seam": "blot",
+        "region": "parts",
+        "within": "parts",
+        "trace": "plot",
+    }.get(k, "whole")
+
+
+for category in ("whole", "parts", "blot", "plot"):
+    STYLES += f"@media screen{{.filters:has(#show-{category}:checked)~article.finding:not(.{category}){{display:none}}}}"
+
+
+def english_header(head, title="Image review"):
+    return (
+        head.split("<main>")[0]
+        .replace('lang="zh-Hant"', 'lang="en"')
+        .replace("影像核對報告", title)
+        + '<main><nav><b class="brand">SciFigTrace</b><a href="index.html" lang="zh-Hant">繁體中文</a>'
+    )
+
+
+def links(p, english):
+    text = []
+    if p.get("ocr_text"):
+        text.append(
+            f'<a href="{p["ocr_text"]}">OCR · '
+            + ("Verify against page" if english else "請對照原頁")
+            + "</a>"
+        )
+    for a in p.get("panels", []):
+        text.append(
+            f'<a href="originals/{a["asset"]}.png">'
+            + ("Panel " if english else "子圖 ")
+            + a["asset"]
+            + "</a>"
+        )
+    return (" · " + " · ".join(text)) if text else ""
+
+
+def english(r, head, image, line):
+    c = r["coverage"]
+    settings = r["settings"]
+    names = {s["id"]: esc(s["file"]) for s in r["sources"]}
+    assets = {a["id"]: a for a in r["assets"]}
+    traces = {t["id"]: t for t in r["traces"]}
+    title = (
+        "Prior publication comparison"
+        if settings["target_only"]
+        else "Document extraction"
+        if settings["extract_only"]
+        else "Research image review"
+    )
+    parts = [
+        english_header(head),
+        '<a href="#pairs">Findings</a><a href="#pages">Pages</a><a href="#assets">Images</a><a href="report.json">JSON</a></nav>',
+        f"<header><small>LOCAL REPORT · {r['version']}</small><h1>{title}</h1>",
+        "<p>Check captions, common controls, magnified views and original data. No result proves misconduct or authenticity. This report contains source material. Keep it private.</p></header><section>",
+    ]
+    for field, label in [
+        ("sources", "Files"),
+        ("pages", "Pages"),
+        ("regions", "Figure or table regions"),
+        ("assets", "Images"),
+        ("traces", "Traces"),
+        ("candidates", "Findings"),
+    ]:
+        parts.append(f"<div><b>{c[field]}</b>{label}</div>")
+    parts.append(
+        f"</section><p>{c['panels']} panel crops · {c['ocr_pages']} OCR pages · {c['small_skipped']} small placements skipped. Read the original page to verify OCR and layout.</p>"
+    )
+    if not settings["extract_only"]:
+        parts.append(
+            f'<p class="stats">{c["whole_pairs"]} whole-image pairs · {c["local_pairs"]} local comparisons · {c["within_eligible"]} eligible within-image screens · {c["seam_checked"]} seam checks</p>'
+        )
+        if settings["target_only"]:
+            parts.append(
+                "<p>Only D001 versus prior papers. No within-image checks. Embedded images and composites can show the same event.</p>"
+            )
+        else:
+            parts.append(
+                f"<p>Mode <b>{settings['mode']}</b> · up to {settings['matching_limit']} within-image findings per image. {c['truncated_assets']} images reached a reporting limit. Patches checked on {c['patch_checked']} images, native resolution on {c['native_checked']} and XFeat on {c['xfeat_checked']}. These counts can overlap. Repeated dots and labels may trigger false matches.</p>"
+            )
+        if settings.get("mouse"):
+            parts.append(
+                "<aside>White masks estimate foreground only. Check bedding and equipment. These results cannot identify animals.</aside>"
+            )
+    if r["warnings"]:
+        parts.append(
+            "<aside><b>Limited coverage</b> · Check skipped pages, unsupported data and OCR against the originals. Diagnostic messages are preserved verbatim."
+        )
+        parts.extend(
+            "<div>" + esc(w["id"]) + " · " + esc(w["reason"]) + "</div>"
+            for w in r["warnings"]
+        )
+        parts.append("</aside>")
+    parts.append('<h2 id="pairs">Review findings</h2>')
+    if not r["findings"]:
+        parts.append(
+            "<article>"
+            + (
+                "Extraction only. No comparisons requested."
+                if settings["extract_only"]
+                else "No candidates from completed checks. Small or altered regions can be missed."
+            )
+            + "</article>"
+        )
+    parts.append(controls(r["findings"], True))
+    titles = {
+        "within": "Within-image overlap",
+        "region": "Cross-image overlap",
+        "seam": "Vertical seam",
+        "band": "Similar band texture",
+        "trace": "Similar line shapes",
+        "similar": "Similar appearance",
+        "identical_pixels": "Identical decoded pixels",
+        "identical_file": "Identical image bytes",
+    }
+    for i, f in enumerate(r["findings"], 1):
+        k = f["kind"]
+        parts.append(
+            f'<article class="finding {family(k)}"><h3><mark>{i:02}</mark>　{titles[k]}</h3>'
+        )
+        if k == "trace":
+            direction = (
+                "Reversed horizontal direction"
+                if f["direction"] == "reverse_x"
+                else "Same horizontal direction"
+            )
+            parts.append(
+                f"<p>{direction} · {f['points']} vertices · maximum normalized deviation {f['max_delta']}. Check axes and source values.</p>"
+            )
+            views = line(traces[f["a"]]) + line(traces[f["b"]])
+        elif k == "seam":
+            parts.append(
+                f"<p>x = {f['x']} px on the original. Inspect splice marks and the uncropped blot.</p>"
+            )
+            views = image(assets[f["a"]], seam=f["x"])
+        else:
+            left, right = assets[f["a"]], assets[f["b"]]
+            if "box_a" in f:
+                orientation = (
+                    "Mirror alignment" if f.get("mirror") else "Direct alignment"
+                )
+                if f.get("rotation_steps"):
+                    orientation += (
+                        f" · rotate second patch by {90 * f['rotation_steps']}°"
+                    )
+                parts.append(
+                    f"<p>{orientation} · {esc(f.get('method', 'band' if k == 'band' else 'SIFT'))} · grayscale correlation {f['correlation']:.3f}. Verify background, labels and scale bars.</p>"
+                )
+                if h := f.get("mouse_hint"):
+                    parts.append(
+                        f"<p><mark>Mouse photo · {h['area']}</mark> · foreground fractions {h['foreground_fractions']}</p>"
+                    )
+            elif k == "similar":
+                parts.append(
+                    f"<p>{f['orientation']} · dHash {f['dhash_distance']} · pHash {f['phash_distance']}. Layout alone may match.</p>"
+                )
+            views = image(left, f.get("box_a")) + image(
+                right, f.get("box_b"), colour="#48e0e7"
+            )
+        parts.append('<div class="row">' + views + "</div></article>")
+    parts.append('<h2 id="pages">Pages and captions</h2>')
+    for p in r["pages"]:
+        parts.append(
+            f'<article id="{p["id"]}"><h3>{names[p["source"]]} · Page {p["page"]} · {p["status"]}</h3>'
+        )
+        for key, label in (("text", "Page text"), ("preview", "Full page")):
+            if p.get(key):
+                parts.append(f'<a href="{p[key]}">{label}</a> ')
+        parts.append(links(p, True))
+        parts.append('<div class="row">')
+        for reg in p["regions"]:
+            parts.append(
+                f'<figure><a href="{reg["image"]}"><img class="plate" loading="lazy" alt="{reg["id"]}" src="{reg["image"]}"></a><figcaption>{esc(reg["caption"]) or "No linked caption"} · <a href="{reg["text"]}">Region text</a></figcaption></figure>'
+            )
+        parts.append("</div></article>")
+    parts.append(
+        '<h2 id="assets">Source images</h2><details><summary>Show all images</summary><div class="row">'
+    )
+    for a in assets.values():
+        parts.append(image(a))
+        if a.get("mouse_region") and a["mouse_region"] != "unknown":
+            parts.append(
+                f'<a href="{a["mouse_region"]}">{a["id"]} · Estimated foreground</a>'
+            )
+    parts.append("</div></details><details><summary>Source files and SHA-256</summary>")
+    for src in r["sources"]:
+        parts.append(
+            f"<p>{src['id']} · {names[src['id']]}<br><code>{src.get('sha256', '—')}</code></p>"
+        )
+    return "".join(parts) + "</details></main></html>"
+
+
+def history(r, head):
+    s = r["summary"]
+    scope = r["scope"]
+    parts = [
+        english_header(head, "Prior publications"),
+        '<a href="history.json">JSON</a></nav><h1>Prior publications</h1>',
+        "<h2>"
+        + esc(r["target"].get("title") or "Local manuscript")
+        + "</h2><p>"
+        + esc(" / ".join(scope["units"]))
+        + " · "
+        + esc(scope.get("orcid") or scope.get("author") or "Any author")
+        + " · "
+        + esc(scope["from"])
+        + " to before "
+        + esc(scope["before"])
+        + "</p><section>",
+    ]
+    for k, v in s.items():
+        parts.append(f"<div><b>{v}</b>{esc(k.replace('_', ' '))}</div>")
+    parts.append(
+        "</section><p>Only the target is compared to each prior article. Index coverage, licensing and affiliation ambiguity affect retrieval. Check common controls and citations before interpreting a match.</p>"
+    )
+    if r["notices"]:
+        parts.append(
+            "<aside>Coverage notes · Original messages<br>"
+            + "<br>".join(esc(n) for n in r["notices"])
+            + "</aside>"
+        )
+    if r.get("detail"):
+        parts.append('<p><a href="review/index.en.html">Open image evidence</a></p>')
+    for x in r["records"]:
+        parts.append(
+            "<details><summary>"
+            + esc(x["state"].replace("_", " "))
+            + " · "
+            + esc(x.get("title", ""))
+            + "</summary><p>"
+            + esc(x.get("doi") or x.get("pmcid") or "")
+            + " · "
+            + esc(x.get("date", ""))
+            + "</p>"
+        )
+        if x.get("pairs"):
+            parts.append(
+                "<p>" + esc(str(x["pairs"])) + f" · {x['findings']} findings</p>"
+            )
+        parts.append(esc(x.get("reason") or "") + "</details>")
+    return "".join(parts) + "</main></html>"

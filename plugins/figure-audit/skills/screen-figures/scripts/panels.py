@@ -2,6 +2,7 @@
 
 import re
 
+import cv2 as cv
 import numpy as np
 import pymupdf as pdf
 
@@ -32,6 +33,17 @@ def recognize(page, settings):
 
 def segments(binary):
     """Reject sparse text strips and require substantive content on both sides."""
+
+    # Dense photo blocks often share a page with a full-width heading.
+    # Locate them before splitting across gutters interrupted by caption text.
+    dense=cv.morphologyEx(binary.astype("uint8"),cv.MORPH_CLOSE,np.ones((3,3),np.uint8))
+    _,_,stats,_=cv.connectedComponentsWithStats(dense)
+    blocks=[]
+    for x,y,w,h,n in stats[1:].tolist():
+        if min(w,h)>=70 and n>=.52*w*h and w*h>=.018*binary.size:
+            blocks.append((x,y,x+w,y+h))
+    if 2<=len(blocks)<=16:
+        return sorted(blocks,key=lambda box:(box[1],box[0]))
 
     def divide(x, y, w, h, depth):
         area = binary[y : y + h, x : x + w]

@@ -16,6 +16,7 @@ from pathlib import Path
 from xml.etree.ElementTree import ParseError
 
 import audit
+import reader
 from discover import arguments, collect
 from PIL import Image
 from public_records import LookupFailure
@@ -62,7 +63,7 @@ def summary_html(r):
     target = r["target"]
     html = [
         head,
-        '<main><nav><b class="brand">FIGURE AUDIT　/　先前發表</b><a href="history.json">檢索與證據紀錄</a></nav>',
+        '<main><nav><b class="brand">SciFigTrace　/　先前發表</b><a href="index.en.html">English</a><a href="history.json">檢索與證據紀錄</a></nav>',
         "<header><small>文獻來源　Europe PMC　·　PubMed Central</small><h1>既往文獻圖像比對</h1>",
         "<b>"
         + esc(target.get("title") or "本機稿件")
@@ -243,6 +244,7 @@ def review(d, folder, out, target=None, index_dir=None):
         json.dumps(r, ensure_ascii=False, indent=2), encoding="utf8"
     )
     (out / "index.html").write_text(summary_html(r), encoding="utf8")
+    (out / "index.en.html").write_text(reader.history(r, HEAD), encoding="utf8")
     print(
         json.dumps(
             {"summary": summary, "notices": notices, "index": str(out / "index.html")},

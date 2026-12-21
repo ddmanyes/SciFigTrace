@@ -2,6 +2,8 @@
 
 from html import escape as e
 
+import reader
+
 TITLES = {
     "identical_file": "相同檔案內容",
     "identical_pixels": "解碼像素一致",
@@ -15,7 +17,7 @@ TITLES = {
 HEAD = """<!doctype html><html lang="zh-Hant"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: file:; style-src 'unsafe-inline'">
-<title>Figure Audit · 影像核對報告</title>
+<title>SciFigTrace · 影像核對報告</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f2f5f6;color:#173445;font:16px/1.65 system-ui,sans-serif}
 main{margin:auto;max-width:1080px;padding:24px}nav{display:flex;gap:20px;flex-wrap:wrap;border-bottom:1px solid #bed0d5;padding-bottom:14px}
@@ -32,10 +34,13 @@ aside{border-left:4px solid #bf6c2a;background:#ffeedc;padding:15px;color:#62381
 code{font-size:13px;overflow-wrap:anywhere}p{margin:6px 0 12px}
 mark{background:#d6f1eb;color:#0f5c50;padding:4px 9px;border-radius:4px;font:600 13px system-ui}
 @media print{article,figure{break-inside:avoid}nav{display:none}body{background:white}section{background:white;color:#102a3b}}
-</style><main><nav><b class="brand">FIGURE AUDIT</b><a href="#pairs">核對項目</a><a href="#pages">原文與圖表</a><a href="#assets">影像</a><a href="report.json">JSON</a></nav>"""
+</style><main><nav><b class="brand">SciFigTrace</b><a href="index.en.html" lang="en">English</a><a href="#pairs">核對項目</a><a href="#pages">原文與圖表</a><a href="#assets">影像</a><a href="report.json">JSON</a></nav>"""
 
 
-def html_report(r):
+HEAD = HEAD.replace("</style>", reader.STYLES + "</style>")
+
+
+def html_report(r, english=False):
     c = r["coverage"]
     src = {s["id"]: e(s["file"]) for s in r["sources"]}
     pages = {p["id"]: p for p in r["pages"]}
@@ -47,9 +52,11 @@ def html_report(r):
         page = a.get("page")
         tag = a["source"] + " · " + src[a["source"]]
         if a.get("layer") == "composite":
-            tag += " · 版面合成圖"
+            tag += " · Composite" if english else " · 版面合成圖"
         if page:
-            tag += f' · <a href="#{page}">第 {pages[page]["page"]} 頁</a>'
+            pg = pages[page]["page"]
+            caption = f"Page {pg}" if english else f"第 {pg} 頁"
+            tag += f' · <a href="#{page}">{caption}</a>'
         return tag
 
     def image(a, box=None, seam=None, colour="#ffe36d"):
@@ -60,8 +67,9 @@ def html_report(r):
             marks = f'<span style="position:absolute;left:{100 * x / w}%;top:{100 * y / h}%;width:{100 * (X - x) / w}%;height:{100 * (Y - y) / h}%;outline:3px solid {colour};box-shadow:0 0 0 4px #18253588"></span>'
         if seam:
             marks = f'<span style="position:absolute;left:{100 * seam / a["size"][0]}%;top:0;height:100%;border-left:3px dashed #e04718"></span>'
-        img = f'<div style="position:relative;width:100%;max-width:{400 * w / h:.2f}px;margin:auto"><img alt="{a["id"]}" style="display:block;width:100%;height:auto" src="{a["preview"]}">{marks}</div>'
-        return f'<figure>{img}<figcaption><b>{a["id"]}</b> · {origin(a)}<br>{a["size"][0]} × {a["size"][1]} · <a href="{a["raw"]}">檢視影像檔</a></figcaption></figure>'
+        open_label = "Open image" if english else "檢視影像檔"
+        img = f'<div class="zoom" style="position:relative;width:100%;max-width:{400 * w / h:.2f}px;margin:auto"><img alt="{a["id"]}" style="display:block;width:100%;height:auto" src="{a["preview"]}">{marks}</div>'
+        return f'<figure>{img}<figcaption><b>{a["id"]}</b> · {origin(a)}<br>{a["size"][0]} × {a["size"][1]} · <a href="{a["raw"]}">{open_label}</a></figcaption></figure>'
 
     def box_fraction(asset, box):
         w, h = asset["preview_size"]
@@ -72,9 +80,12 @@ def html_report(r):
         p = pages[t["page"]]
         reg = regions.get(t["region"])
         x, y, X, Y = t["rect_pt"]
+        page_tag = f"Page {p['page']}" if english else f"第 {p['page']} 頁"
         pts = " ".join(f"{a},{b}" for a, b in t["points_pt"])
-        return f"""<figure><svg viewBox="{x - 6} {y - 6} {X - x + 12} {Y - y + 12}"><polyline points="{pts}" fill="none" stroke="#13717a" stroke-width="2"/></svg><figcaption><a href="#{t["page"]}">{src[p["source"]]} · 第 {p["page"]} 頁</a><br>{e(reg["caption"]) if reg else t["id"]}</figcaption></figure>"""
+        return f"""<figure><svg viewBox="{x - 6} {y - 6} {X - x + 12} {Y - y + 12}"><polyline points="{pts}" fill="none" stroke="#13717a" stroke-width="2"/></svg><figcaption><a href="#{t["page"]}">{src[p["source"]]} · {page_tag}</a><br>{e(reg["caption"]) if reg else t["id"]}</figcaption></figure>"""
 
+    if english:
+        return reader.english(r, HEAD, image, line)
     mode = "僅拆圖與讀取" if r["settings"]["extract_only"] else "科研圖像初篩"
     if r["settings"].get("target_only"):
         mode = "目標文獻與先前文章比對"
@@ -95,6 +106,10 @@ def html_report(r):
         ]
     ]
     items.append("</section>")
+    if c["panels"] or c["ocr_pages"]:
+        items.append(
+            f'<p class="stats">分面裁切 {c["panels"]} 張 · OCR {c["ocr_pages"]} 頁。請對照原頁核對邊界與數字。子圖與整圖可能重複呈現同一事件。</p>'
+        )
     if r["settings"].get("target_only"):
         items.append(
             "<p>只比較 D001 和其他來源。同一張圖可能有內嵌影像及版面合成圖，候選數量不代表獨立事件數。未執行單圖內查重。</p>"
@@ -161,6 +176,7 @@ def html_report(r):
             )
             + "</article>"
         )
+    items.append(reader.controls(r["findings"], False))
     for i, f in enumerate(r["findings"]):
         k = f["kind"]
         items.append(f"<article><h3><mark>{i + 1:02d}</mark>　{TITLES[k]}</h3>")
@@ -223,6 +239,7 @@ def html_report(r):
         )
         if p.get("preview"):
             items.append(f' · <a href="{p["preview"]}">查看整頁</a>')
+        items.append(reader.links(p, False))
         if p.get("placements"):
             keys = [
                 v["asset"]
@@ -248,7 +265,7 @@ def html_report(r):
     )
     items.extend(image(a) for a in assets.values())
     items.append(
-        "</div></details><details><summary>比對方式及門檻</summary><p>整圖以預覽圖計算，dHash 和 pHash 的距離各需 ≤ 10。每對影像另核對檔案與解碼像素。高位深灰階預覽會依各自最小與最大值拉伸，請勿用來比較訊號強弱。局部比對需至少 9 個相符位置、22% 幾何內點及 0.84 灰階相關。特徵不足、同圖鏡射或大幅裁切可能漏報。</p><p>向量折線至少 12 點、4 次轉折，正規化最大座標差 ≤ 0.002。支援橫軸反向比對。接縫規則只適用於指定單張凝膠影像。</p></details><details><summary>來源檔案與 SHA-256</summary>"
+        "</div></details><details><summary>比對方式及門檻</summary><p>整圖以預覽圖計算，dHash 和 pHash 的距離各需 ≤ 10。每對影像另核對檔案與解碼像素。高位深灰階預覽會依各自最小與最大值拉伸，請勿用來比較訊號強弱。經典 SIFT 局部比對需至少 9 個相符位置、22% 幾何內點及 0.84 灰階相關。細查的額外 SIFT 採至少 5 個相符位置，另核對紋理與分布。特徵不足、同圖鏡射或大幅裁切可能漏報。</p><p>向量折線至少 12 點、4 次轉折，正規化最大座標差 ≤ 0.002。支援橫軸反向比對。接縫規則只適用於指定單張凝膠影像。</p></details><details><summary>來源檔案與 SHA-256</summary>"
     )
     items.extend(
         f"<p>{s['id']} · {src[s['id']]}<br><code>{s.get('sha256', '—')}</code></p>"

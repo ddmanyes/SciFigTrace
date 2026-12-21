@@ -69,6 +69,19 @@ def run(args):
     paths = list(gather(args.inputs))
     if not paths:
         raise ValueError("無支援的圖片或 PDF")
+    refs = getattr(args, "mouse_background", None)
+    background = None
+    if refs:
+        if not args.mouse or not refs.exists():
+            raise ValueError(
+                "--mouse-background needs --mouse and a local image or folder"
+            )
+        refs = list(gather([refs]))
+        if not 1 <= len(refs) <= 31 or any(
+            f.suffix.lower() == ".pdf" or f in paths for f in refs
+        ):
+            raise ValueError("Use 1–31 separate reference frames outside the input")
+        background = mouse.load_background(refs)
     out = args.out.resolve()
     if out.exists():
         raise ValueError("輸出位置已存在，請指定新的目錄")
@@ -150,6 +163,10 @@ def run(args):
         "warnings": [],
         "coverage": {},
     }
+    if refs:
+        report["settings"]["reference_sha256"] = [
+            digest(path.read_bytes()) for path in refs
+        ]
     assets = report["assets"]
 
     def warn(key, reason):
@@ -238,7 +255,7 @@ def run(args):
     if not args.extract_only:
         screen(out, report, args.blot, emit, warn, model=model, index=index)
         if report["settings"]["mouse"]:
-            mouse.annotate(out, report)
+            mouse.annotate(out, report, background, warn)
         if len(report["traces"]) > MAX_TRACES:
             warn("trace", "折線已超過 500 條，只比對前 500 條")
         for row in itertools.islice(
@@ -282,6 +299,9 @@ def run(args):
         encoding="utf-8",
     )
     (out / "index.html").write_text(html_report(report), encoding="utf-8")
+    (out / "index.en.html").write_text(
+        html_report(report, english=True), encoding="utf8"
+    )
     print(
         json.dumps(
             {
@@ -319,6 +339,11 @@ def main():
     p.add_argument("--out", required=True, type=Path)
     p.add_argument(
         "--max-assets", type=int, default=80, choices=range(1, 301), metavar="1..300"
+    )
+    p.add_argument(
+        "--mouse-background",
+        type=Path,
+        help="A separate local frame or 1–31 frames from the same fixed camera",
     )
     mode = p.add_mutually_exclusive_group()
     mode.add_argument(

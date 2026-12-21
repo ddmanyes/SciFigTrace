@@ -154,3 +154,103 @@ class Review(unittest.TestCase):
         )
         self.assertIn(b"eng.traineddata", result.stderr)
         self.assertFalse((self.root / "missing").exists())
+
+    def test_flattened_mouse_pdf_ignores_title_and_footer(self):
+        path = self.root / "scanned.pdf"
+        with pymupdf.open(ROOT / "samples/mice.pdf") as sample, pymupdf.open() as doc:
+            src = sample[0]
+            p = doc.new_page(width=src.rect.width, height=src.rect.height)
+            p.insert_image(p.rect, stream=src.get_pixmap(dpi=144).tobytes("png"))
+            doc.save(path)
+        r = self.scan(path, "--panels", status=2)
+        rects = [a["rect_pt"] for a in r["pages"][0]["panels"]]
+        self.assertEqual(len(rects), 3)
+        for box, left in zip(sorted(rects), (32, 316, 600)):
+            self.assertAlmostEqual(box[0], left, delta=2)
+            self.assertTrue(127 < box[1] < 150 and 332 < box[3] < 351)
+        self.assertEqual(r["coverage"]["whole_pairs"], 3)
+
+    def test_offline_catalog_roundtrip_excludes_self(self):
+        import sqlite3
+
+        db = self.root / "private.sqlite"
+        pdf = ROOT / "samples/mice.pdf"
+        src = self.scan(pdf, name="source")
+        target = self.root / "second.png"
+        with Image.open(self.root / "source" / src["assets"][0]["raw"]) as photo:
+            photo.save(target)
+        self.scan(target, name="target")
+
+        def command(*args):
+            run = subprocess.run(
+                [
+                    sys.executable,
+                    "-B",
+                    ENGINE.with_name("catalog.py"),
+                    "--db",
+                    db,
+                    *args,
+                ],
+                capture_output=True,
+                check=False,
+            )
+            self.assertEqual(run.returncode, 0, run.stderr)
+            return json.loads(run.stdout)
+
+        command("add", self.root / "source")
+        result = command("add", self.root / "source")
+        self.assertEqual(result["assets"], 3)
+        with sqlite3.connect(db) as conn:
+            self.assertEqual(conn.execute("PRAGMA integrity_check").fetchone()[0], "ok")
+        previous = db.read_bytes()
+        same = command("find", self.root / "source", "--out", self.root / "same")
+        self.assertEqual(same["pairs"], 0)
+        q = command("find", self.root / "target", "--out", self.root / "matches")
+        self.assertEqual(q["pairs"], 3)
+        data = json.loads(
+            (self.root / "matches/catalog.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(data["matches"][0]["prior"]["page"], 1)
+        self.assertEqual(data["matches"][0]["kind"], "identical_pixels")
+        self.assertTrue((self.root / "matches/index.html").is_file())
+        self.assertEqual(db.read_bytes(), previous)
+
+    def test_bilingual_offline_report_controls_and_escaping(self):
+        photo = self.root / "mouse & 2.pdf"
+        photo.write_bytes((ROOT / "samples/mice.pdf").read_bytes())
+        self.scan(photo, "--mouse", "--mode", "detailed")
+        for name, sibling, marker in [
+            ("index.html", "index.en.html", "圖內"),
+            ("index.en.html", "index.html", "Mirror"),
+        ]:
+            text = (self.root / "report" / name).read_text(encoding="utf8")
+            for expected in [
+                sibling,
+                "SciFigTrace",
+                "mouse &amp; 2.pdf",
+                marker,
+                'type="radio"',
+                'id="expand"',
+            ]:
+                self.assertIn(expected, text)
+            self.assertNotIn("<script", text)
+            self.assertNotIn("mouse & 2.pdf", text)
+
+    def test_explicit_static_reference_background(self):
+        a = self.rng.integers(80, 170, (220, 240), dtype="uint8")
+        ref = self.root / "ref.png"
+        Image.fromarray(a).save(ref)
+        a[110:124, 80:110] = 28
+        Image.fromarray(a).save(self.photo)
+        r = self.scan(self.photo, "--mouse", "--mouse-background", ref)
+        self.assertEqual(len(r["sources"]), 1)
+        self.assertEqual(r["assets"][0]["mouse_method"], "reference")
+        self.assertEqual(len(r["settings"]["reference_sha256"]), 1)
+        with Image.open(self.root / "report" / r["assets"][0]["mouse_region"]) as mask:
+            self.assertEqual(mask.getpixel((93, 116)), 255)
+            self.assertEqual(mask.getpixel((11, 160)), 0)
+        Image.fromarray(a[10:, :]).save(ref)
+        r = self.scan(
+            self.photo, "--mouse", "--mouse-background", ref, name="bad", status=2
+        )
+        self.assertEqual(r["assets"][0]["mouse_method"], "abstain")
