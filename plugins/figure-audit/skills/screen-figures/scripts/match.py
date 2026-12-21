@@ -5,6 +5,7 @@ from itertools import combinations
 import bands
 import cv2 as cv
 import deep
+import detail
 import feature_index
 import numpy as np
 from patches import native_patches, patches
@@ -13,12 +14,12 @@ from reproimage.analysis import compare, fingerprint
 from splice import seams
 
 
-def features(gray):
+def features(gray, fine=False):
     if min(gray.shape) < 40:
         return None
-    kp, d = cv.SIFT_create(nfeatures=1100, contrastThreshold=0.035).detectAndCompute(
-        gray, None
-    )
+    kp, d = cv.SIFT_create(
+        nfeatures=3200 if fine else 1100, contrastThreshold=0.012 if fine else 0.035
+    ).detectAndCompute(gray, None)
     if d is None or len(kp) < 10:
         return None
     return np.float32([k.pt for k in kp]), d
@@ -30,7 +31,7 @@ def roi(pts, shape):
     return [int(v) for v in (*p, *q)]
 
 
-def register(a, b, same=False, mirrored_width=None):
+def register(a, b, same=False, mirrored_width=None, fine=False):
     if a is None or b is None:
         return
     p, da = a
@@ -52,7 +53,8 @@ def register(a, b, same=False, mirrored_width=None):
         if same and tuple(p[i]) >= tuple(physical[j]):
             continue
         pairs.append((i, j))
-    if len(pairs) < 9:
+    required = 5 if fine else 9
+    if len(pairs) < required:
         return
     ai, bi = np.array(pairs).T
     x, y = p[ai], q[bi]
@@ -69,23 +71,25 @@ def register(a, b, same=False, mirrored_width=None):
     inside = mask.ravel().astype(bool)
     u, v = x[inside], y[inside]
     n = min(len(np.unique(np.rint(z), axis=0)) for z in (u, v))
-    if n < 9 or n / len(x) < 0.22:
+    if n < required or n / len(x) < (0.12 if fine else 0.22):
         return
-    if min(cv.contourArea(cv.convexHull(z)) for z in (u, v)) < 550:
+    if min(cv.contourArea(cv.convexHull(z)) for z in (u, v)) < (95 if fine else 550):
         return
     if same and np.linalg.norm(np.median(u - physical[bi[inside]], axis=0)) < 25:
         return
     return u, v, m, n, len(x)
 
 
-def local(a, b, same=False, within_mirror=True):
+def local(a, b, same=False, within_mirror=True, fine=False):
     if not a["features"] or not b["features"]:
         return
     trials = [(False, b["features"])]
     if not same or within_mirror:
         trials.append((True, b["mirror"]))
     for flip, fb in trials:
-        ans = register(a["features"], fb, same, b["gray"].shape[1] if flip else None)
+        ans = register(
+            a["features"], fb, same, b["gray"].shape[1] if flip else None, fine
+        )
         if ans is None:
             continue
         u, v, m, n, total = ans
@@ -101,7 +105,7 @@ def local(a, b, same=False, within_mirror=True):
             np.ones_like(a["gray"]), m, sh[::-1], flags=cv.INTER_NEAREST
         )
         keep = (valid * mask) > 0
-        if keep.sum() < 500:
+        if keep.sum() < (95 if fine else 500):
             continue
         s, t = img[keep], target[keep]
         if min(s.std(), t.std()) < 8:
@@ -109,6 +113,22 @@ def local(a, b, same=False, within_mirror=True):
         corr = float(np.corrcoef(s, t)[0, 1])
         if not np.isfinite(corr) or corr < 0.84:
             continue
+        if fine:
+            # Avoid support confined to a thin stroke or straight border.
+            if min(np.ptp(z, axis=0).min() for z in (u, v)) < 14:
+                continue
+            if corr < 0.93 or not 0.55 <= np.linalg.norm(m[0, :2]) <= 1.85:
+                continue
+
+            def fine_detail(z, keep=keep):
+                z = z.astype("float32")
+                return (z - cv.GaussianBlur(z, (5, 5), 1.0))[keep]
+
+            aa, bb = fine_detail(img), fine_detail(target)
+            if min(aa.std(), bb.std()) < 1.25 or detail.stats(aa, bb)[1] < 0.75:
+                continue
+            if min(np.median(abs(t)) / t.std() for t in (aa, bb)) < 0.34:
+                continue
         if flip:
             v = v.copy()
             v[:, 0] = sh[1] - 1 - v[:, 0]
@@ -162,7 +182,7 @@ def screen(out, report, blot, emit, warn, model=None, index=None):
             items.append(obj)
             if not cross:
                 hit = local(obj, obj, True, report["settings"]["within_mirror"])
-                if not hit and report["settings"]["mode"] == "enhanced":
+                if not hit and report["settings"]["mode"] in ("enhanced", "detailed"):
                     if min(img.shape) >= 20 and np.ptp(img):
                         a["patch_checked"] = True
                         hit = patches(img, a["id"])
@@ -180,7 +200,25 @@ def screen(out, report, blot, emit, warn, model=None, index=None):
                 if not hit and model and min(img.shape) >= 32:
                     a["xfeat_checked"] = True
                     hit = deep.match(img, a["id"], model)
-                if hit:
+                if report["settings"]["mode"] == "detailed":
+                    more = detail.extra(img, a["id"], hit)
+                    if len(more) <= detail.LIMIT and min(img.shape) >= 40:
+                        dense = dict(
+                            obj,
+                            features=features(img, True),
+                            mirror=features(img[:, ::-1], True),
+                        )
+                        if refined := local(dense, dense, True, True, True):
+                            refined["method"] = "fine_sift"
+                            more = detail.independent(
+                                [*more, refined], detail.LIMIT + 1
+                            )
+                    a["detail_checked"] = bool(min(img.shape) >= 12 and np.ptp(img))
+                    if len(more) > detail.LIMIT:
+                        a["detail_truncated"] = True
+                    for region in more[: detail.LIMIT]:
+                        emit(region)
+                elif hit:
                     emit(hit)
             if blot and not a.get("page"):
                 with Image.open(out / a["raw"]) as raw:
@@ -194,7 +232,12 @@ def screen(out, report, blot, emit, warn, model=None, index=None):
                         a["band_candidates"] = len(regions)
                         if len(regions) > 100:
                             warn(a["id"], "條帶超過上限，只比較面積最大的 100 個候選。")
-                        if pair := bands.best_pair(img, a["id"], regions):
+                        limit = report["settings"]["matching_limit"]
+                        found = detail.independent(
+                            bands.pairs(img, a["id"], regions), limit + 1
+                        )
+                        a["band_truncated"] = len(found) > limit
+                        for pair in found[:limit]:
                             emit(pair)
                         a["seam_checked"] = True
                         for s in seams(np.asarray(raw.convert("L"))):
@@ -212,6 +255,7 @@ def screen(out, report, blot, emit, warn, model=None, index=None):
             bool(
                 a.get("features")
                 or a.get("patch_checked")
+                or a.get("detail_checked")
                 or a.get("native_checked")
                 or a.get("xfeat_checked")
             )
@@ -245,6 +289,8 @@ def screen(out, report, blot, emit, warn, model=None, index=None):
         emit(hit)
 
     for a, b in combinations(items, 2):
+        if a["id"] in members[b["id"]] or b["id"] in members[a["id"]]:
+            continue
         if cross and (a["source"] != "D001" or b["source"] == "D001"):
             continue
         try:

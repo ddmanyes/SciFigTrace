@@ -121,13 +121,21 @@ def html_report(r):
         )
     if not r["settings"]["extract_only"]:
         if not r["settings"].get("target_only"):
-            if r["settings"]["mode"] == "enhanced":
+            if r["settings"]["mode"] in ("enhanced", "detailed"):
                 items.append(
                     "<aside>增強模式可能將相似圓點、重複標記或規律紋理誤判為複製。請同時核對周圍紋理、原始視野與圖說。</aside>"
                 )
-            choice = "多尺度補查" if r["settings"]["mode"] == "enhanced" else "經典比對"
+            limit = r["settings"].get("matching_limit", 1)
+            truncated = c.get("truncated_assets", 0)
+            choice = (
+                "多區域細查"
+                if r["settings"]["mode"] == "detailed"
+                else "多尺度補查"
+                if r["settings"]["mode"] in ("enhanced", "detailed")
+                else "經典比對"
+            )
             items.append(
-                f"<p>圖內模式　{choice}。每張至多列出一組圖內重複線索。未命中仍可能有重複，請人工檢查小區域。</p>"
+                f"<p>圖內模式　{choice}。每張至多列出 {limit} 組圖內重複線索，達上限而截斷的影像共 {truncated} 張。未命中仍可能有重複，請人工檢查小區域。</p>"
             )
             items.append(
                 f'<p class="sub">多尺度區塊檢查 {c["patch_checked"]} 張，原始尺寸複查 {c["native_checked"]} 張，XFeat 檢查 {c["xfeat_checked"]} 張。各階段可能涵蓋同一張圖。</p>'
@@ -176,6 +184,9 @@ def html_report(r):
                     method = {
                         "exact_texture": "等像素區塊",
                         "patch": "多尺度區塊",
+                        "micro": "微區塊等差紋理",
+                        "fine": "微區塊局部相關",
+                        "fine_sift": "高密度 SIFT",
                         "xfeat": "XFeat 深度特徵",
                     }.get(f.get("method"), "SIFT")
                     if f.get("native_size"):

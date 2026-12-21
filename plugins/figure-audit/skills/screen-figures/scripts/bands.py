@@ -24,13 +24,13 @@ def candidates(gray):
     return sorted(regions, key=lambda r: r[2] * r[3], reverse=True)
 
 
-def best_pair(gray, key, regions):
+def pairs(gray, key, regions):
     """Require aligned short-range texture, since lane profiles often look alike."""
     residual = gray.astype("float32") - cv.GaussianBlur(
         gray.astype("float32"), (5, 5), 0.9
     )
     h, w = gray.shape
-    best = None
+    found = []
     for (x, y, aw, ah, op), (u, v, bw, bh, mode) in combinations(regions[:100], 2):
         if (
             op != mode
@@ -55,8 +55,8 @@ def best_pair(gray, key, regions):
         noise, corr = stats(residual[a], residual[b])
         if noise < 1 or corr < 0.88:
             continue
-        if best is None or corr > best["texture_correlation"]:
-            best = {
+        found.append(
+            {
                 "kind": "band",
                 "a": key,
                 "b": key,
@@ -65,4 +65,5 @@ def best_pair(gray, key, regions):
                 "correlation": round(float(score), 5),
                 "texture_correlation": round(corr, 5),
             }
-    return best
+        )
+    return sorted(found, key=lambda pair: -pair["texture_correlation"])

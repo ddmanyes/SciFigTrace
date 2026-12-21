@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image
 
 
-def foreground(gray):
+def broad_foreground(gray):
     if min(gray.shape) < 48:
         return
     h, w = gray.shape
@@ -33,11 +33,55 @@ def foreground(gray):
     return body
 
 
+def arena(gray):
+    """A single small, compact high-contrast silhouette away from arena walls."""
+    if min(gray.shape) < 96:
+        return
+    h, w = gray.shape
+    mode = gray.astype("float32")
+    center = float(np.median(mode))
+    mad = float(np.median(abs(mode - center)))
+    if mad > 24:
+        return
+    distance = abs(cv.GaussianBlur(mode, (5, 5), 1) - center)
+    binary = np.uint8(distance > max(37, 4 * mad))
+    kernel = cv.getStructuringElement(cv.MORPH_ELLIPSE, (5, 5))
+    binary = cv.morphologyEx(binary, cv.MORPH_CLOSE, kernel)
+    _, labels, stats, _ = cv.connectedComponentsWithStats(binary)
+    options = []
+    for idx, (x, y, bw, bh, area) in enumerate(stats.tolist()[1:], 1):
+        if not 0.0015 * h * w <= area <= 0.16 * h * w:
+            continue
+        if (
+            min(x, y, w - x - bw, h - y - bh) < 2
+            or min(bw, bh) < 7
+            or area < 0.13 * bw * bh
+        ):
+            continue
+        if max(bw, bh) > 6 * min(bw, bh):
+            continue
+        options.append((area, idx))
+    options.sort(reverse=True)
+    if not options or len(options) > 1 and options[1][0] > 0.38 * options[0][0]:
+        return
+    return labels == options[0][1]
+
+
+def foreground(gray):
+    mask = broad_foreground(gray)
+    return mask if mask is not None else arena(gray)
+
+
 def annotate(out, report):
     masks = {}
     for a in report["assets"]:
         with Image.open(out / a["preview"]) as im:
-            mask = foreground(np.array(im.convert("L")))
+            gray = np.array(im.convert("L"))
+            mask = broad_foreground(gray)
+            a["mouse_method"] = "contrast"
+            if mask is None:
+                mask = arena(gray)
+                a["mouse_method"] = "arena" if mask is not None else "abstain"
         masks[a["id"]] = mask
         a["mouse_region"] = "unknown"
         if mask is not None:

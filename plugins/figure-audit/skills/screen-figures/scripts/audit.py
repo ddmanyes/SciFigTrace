@@ -18,8 +18,10 @@ from pathlib import Path
 
 import cv2
 import deep
+import detail
 import mouse
 import numpy
+import panels
 import PIL
 import pymupdf
 from match import screen
@@ -27,7 +29,7 @@ from pdf_parts import pdf_source, trace_pairs
 from PIL import Image
 from render import html_report
 
-VERSION = "0.4.1"
+VERSION = "0.5.0"
 EXT = {".jpg", ".jpeg", ".tif", ".tiff", ".png", ".bmp", ".webp", ".pdf"}
 MAX_FINDINGS = 500
 MAX_TRACES = 500
@@ -63,6 +65,7 @@ def gather(paths):
 
 
 def run(args):
+    ocr = panels.ocr_settings(args)
     paths = list(gather(args.inputs))
     if not paths:
         raise ValueError("無支援的圖片或 PDF")
@@ -109,6 +112,8 @@ def run(args):
             "seam": "Audit Science 6d42d38",
         },
         "settings": {
+            "panels": getattr(args, "panels", False),
+            "ocr_language": ocr[1] if ocr else None,
             "extract_only": args.extract_only,
             "target_only": getattr(args, "target_only", False),
             "blot": args.blot,
@@ -132,6 +137,9 @@ def run(args):
             },
             "max_trace_paths": MAX_TRACES,
             "max_findings": MAX_FINDINGS,
+            "matching_limit": detail.LIMIT
+            if getattr(args, "mode", "classic") == "detailed"
+            else 1,
             "preview_edge": 1200,
         },
         "sources": [],
@@ -222,7 +230,7 @@ def run(args):
             with path.open("rb") as f:
                 src["sha256"] = hashlib.file_digest(f, "sha256").hexdigest()
             if path.suffix.lower() == ".pdf":
-                pdf_source(path, src, out, report, add, warn)
+                pdf_source(path, src, out, report, add, warn, ocr)
             else:
                 add(path.read_bytes(), path.suffix[1:], src)
         except Exception as e:  # noqa: BLE001 - Preserve all other inputs and report per-item failures.
@@ -245,6 +253,11 @@ def run(args):
         if args.blot and not any(a.get("seam_checked") for a in assets):
             warn("blot", "沒有適合接縫分析的獨立原圖")
     report["coverage"].update(
+        panels=sum(len(p.get("panels", [])) for p in report["pages"]),
+        ocr_pages=sum(bool(p.get("ocr_text")) for p in report["pages"]),
+        truncated_assets=sum(
+            bool(a.get("detail_truncated") or a.get("band_truncated")) for a in assets
+        ),
         sources=len(paths),
         pages=len(report["pages"]),
         regions=sum(len(p["regions"]) for p in report["pages"]),
@@ -285,8 +298,17 @@ def run(args):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument(
+        "--panels", action="store_true", help="Split PDF rasters on white gutters"
+    )
+    p.add_argument(
+        "--ocr-dir", type=Path, help="Local Tesseract tessdata folder for scanned pages"
+    )
+    p.add_argument("--ocr-lang", help="e.g. eng or eng+chi_tra")
     p.add_argument("--version", action="version", version=VERSION)
-    p.add_argument("--mode", choices=("classic", "enhanced"), default="classic")
+    p.add_argument(
+        "--mode", choices=("classic", "enhanced", "detailed"), default="classic"
+    )
     p.add_argument(
         "--xfeat-dir",
         type=Path,

@@ -4,6 +4,7 @@ import math
 import re
 
 import numpy as np
+import panels
 import pymupdf as fitz
 from layout import _detect_figures_geometric, _page_is_scan
 
@@ -149,7 +150,7 @@ def composite_assets(page, row, src, add):
         reg["composite"] = add(pix.tobytes("png"), "png", src, entry)
 
 
-def pdf_source(path, src, out, report, add, warn):
+def pdf_source(path, src, out, report, add, warn, ocr=None):
     with fitz.open(str(path)) as doc:
         if doc.needs_pass or not doc.is_pdf:
             raise ValueError("加密或非 PDF 文件，無法讀取")
@@ -294,10 +295,22 @@ def pdf_source(path, src, out, report, add, warn):
                         warn(label, "讀取內嵌影像失敗 " + str(e))
                 if report["settings"].get("target_only"):
                     composite_assets(page, row, src, add)
+                if report["settings"].get("panels"):
+                    panels.subdivide(page, row, src, add)
                 row["preview"] = "pages/" + label + ".png"
                 snapshot(page, pr, out / row["preview"], 105)
                 if scan:
-                    warn(label, "疑似掃描頁，保留頁面供人工檢視，未做 OCR 或子圖切割")
+                    if ocr:
+                        try:
+                            text = panels.recognize(page, ocr)
+                            if not text:
+                                raise ValueError("No text recognized")
+                            row["ocr_text"] = text_file(out, label + "-ocr", text)
+                            warn(label, "OCR 文字僅供參考，請核對掃描原頁及所有數字")
+                        except Exception as exc:  # noqa: BLE001 - OCR failure must preserve the page.
+                            warn(label, "OCR 未完成 / OCR incomplete: " + str(exc))
+                    else:
+                        warn(label, "疑似掃描頁，保留頁面供人工檢視，未做 OCR")
                 elif not det and (
                     row["placements"]
                     or any(t["page"] == label for t in report["traces"])

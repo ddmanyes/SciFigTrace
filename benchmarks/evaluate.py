@@ -125,14 +125,24 @@ def score(path, row, baseline=False, mode="classic", model=None):
     if asset["size"][::-1] != shape:
         raise ValueError(f"Label size mismatch for {path.name}")
     found = report["findings"]
-    if len(found) > 1 or (found and found[0]["kind"] != "within"):
+    if any(f["kind"] != "within" for f in found) or (
+        len(found) > 1 and mode != "detailed"
+    ):
         raise ValueError("Unexpected single-image prediction")
     positive = row["annotation"] != "authentic"
     category = ("tp" if positive else "fp") if found else ("fn" if positive else "tn")
     boxes = [found[0]["box_a"], found[0]["box_b"]] if found else []
     overlap = None
     if positive and found:
-        overlap = overlaps(row["annotation"], shape, asset["preview_size"], boxes)
+        overlap = max(
+            overlaps(
+                row["annotation"],
+                shape,
+                asset["preview_size"],
+                [f["box_a"], f["box_b"]],
+            )
+            for f in found
+        )
     return {
         "case_id": row["case_id"],
         "area_group": area_group(row["annotation"], shape) if positive else None,
@@ -147,6 +157,7 @@ def score(path, row, baseline=False, mode="classic", model=None):
         "category": category,
         "preview": asset["preview_size"],
         "boxes": boxes,
+        "all_boxes": [[f["box_a"], f["box_b"]] for f in found],
         "joint_coverage": overlap,
         "localized": overlap is not None and overlap >= 0.5,
         "environment": report["environment"],
@@ -164,7 +175,9 @@ def main():
         action="store_true",
         help="Disable the new within-image mirror pass",
     )
-    parser.add_argument("--mode", choices=["classic", "enhanced"], default="classic")
+    parser.add_argument(
+        "--mode", choices=["classic", "enhanced", "detailed"], default="classic"
+    )
     parser.add_argument("--xfeat-dir", type=Path)
     parser.add_argument("--jobs", type=int, choices=range(1, 9), default=2)
     parser.add_argument("--out", required=True, type=Path)
@@ -214,6 +227,7 @@ def main():
             for group in ("tp", "fp")
         },
         "jobs": args.jobs,
+        "alerts": sum(len(row["all_boxes"]) for row in cases),
         "seconds": round(time.monotonic() - started, 2),
     }
     for name, data in [("cases", cases), ("summary", result)]:

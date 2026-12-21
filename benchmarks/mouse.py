@@ -77,7 +77,9 @@ def cases(tmp):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", action="store_true")
-    parser.add_argument("--mode", choices=["enhanced", "classic"], default="classic")
+    parser.add_argument(
+        "--mode", choices=["enhanced", "classic", "detailed"], default="classic"
+    )
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
     if args.baseline and args.mode != "classic":

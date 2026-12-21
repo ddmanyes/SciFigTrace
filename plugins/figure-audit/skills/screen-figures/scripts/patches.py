@@ -128,7 +128,7 @@ def stats(a, b):
     return float(min(sa, sb)), float((x * y).mean() / max(sa * sb, 1e-8))
 
 
-def verify(gray, proposed, key, method="patch", code=0):
+def verify(gray, proposed, key, method="patch", code=0, collect=None):
     h, w = gray.shape
     g = gray.astype("float32")
     high = g - cv.GaussianBlur(g, (0, 0), 1.25)
@@ -207,29 +207,33 @@ def verify(gray, proposed, key, method="patch", code=0):
             if code and (d < 0.86 or c < 0.965):
                 continue
             rank = min(r, 16) * 0.005 + min(n, 20) * 0.005 + 0.4 * c + 0.6 * d
-            if best is None or rank > best[0]:
+            if collect is not None or best is None or rank > best[0]:
                 ends = np.array([[x - r, y - r], [x + r - 1, y + r - 1]]) @ rot + delta
                 lo, hi = ends.min(0), ends.max(0) + 1
                 best = (
                     rank,
-                    dict(
-                        kind="within",
-                        method=method,
-                        a=key,
-                        b=key,
-                        box_a=[x - r, y - r, x + r, y + r],
-                        box_b=[*lo.tolist(), *hi.tolist()],
-                        correlation=round(c, 5),
-                        texture_correlation=round(d, 5),
-                        lap=lap,
-                        detail=detail,
-                        spread=spread,
-                        unique_inliers=n,
-                        mirror=bool(code >= 4),
-                        rotation_steps=code % 4,
-                        matrix_preview_a_to_b=np.column_stack((rot.T, delta)).tolist(),
-                    ),
+                    {
+                        "kind": "within",
+                        "method": method,
+                        "a": key,
+                        "b": key,
+                        "box_a": [x - r, y - r, x + r, y + r],
+                        "box_b": [*lo.tolist(), *hi.tolist()],
+                        "correlation": round(c, 5),
+                        "texture_correlation": round(d, 5),
+                        "lap": lap,
+                        "detail": detail,
+                        "spread": spread,
+                        "unique_inliers": n,
+                        "mirror": bool(code >= 4),
+                        "rotation_steps": code % 4,
+                        "matrix_preview_a_to_b": np.column_stack(
+                            (rot.T, delta)
+                        ).tolist(),
+                    },
                 )
+                if collect is not None:
+                    collect.append(best[1])
     return best[1] if best else None
 
 
@@ -318,18 +322,18 @@ def exact_texture(gray, key):
                     continue
                 if min(np.mean(np.diff(l, axis=z) != 0) for z in (0, 1)) < 0.23:
                     continue
-                return dict(
-                    kind="within",
-                    method="exact_texture",
-                    a=key,
-                    b=key,
-                    box_a=[x - r, y - r, x + r, y + r],
-                    box_b=[x + u - r, y + v - r, x + u + r, y + v + r],
-                    matrix_preview_a_to_b=[[1, 0, u], [0, 1, v]],
-                    mirror=False,
-                    correlation=1.0,
-                    unique_inliers=int(counts[k]),
-                )
+                return {
+                    "kind": "within",
+                    "method": "exact_texture",
+                    "a": key,
+                    "b": key,
+                    "box_a": [x - r, y - r, x + r, y + r],
+                    "box_b": [x + u - r, y + v - r, x + u + r, y + v + r],
+                    "matrix_preview_a_to_b": [[1, 0, u], [0, 1, v]],
+                    "mirror": False,
+                    "correlation": 1.0,
+                    "unique_inliers": int(counts[k]),
+                }
 
 
 def native_patches(raw, asset):
