@@ -140,8 +140,12 @@ def bio(folder, dev):
     return result
 
 
-def fixed_camera(path):
-    from mouse import foreground, reference
+def fixed_camera(path, dark=False):
+    from mouse import dark_subject, foreground, reference
+
+    end = 1000 if dark else 231
+    start = 232 if dark else 32
+    chosen = "dark" if dark else "background"
 
     checked(path, "9ce2fea1ea095f3b526574a19b96a95ccbf704465801d1ce59c594395581c66b")
 
@@ -149,7 +153,7 @@ def fixed_camera(path):
         if re.fullmatch("Ref/Validation_[0-9]+.png", name):
             return True
         m = re.fullmatch("(Ref|Seg)/Training_([0-9]+).png", name)
-        return m and 1 <= int(m[2]) <= 231
+        return m and 1 <= int(m[2]) <= end
 
     samples = dict(entries(path, wanted))
     seen = {
@@ -158,9 +162,9 @@ def fixed_camera(path):
         if k.startswith("Ref/Validation_")
     }
     rows = []
-    scores = {"single": [], "background": []}
-    counts = {"single": 0, "background": 0}
-    for i in range(1, 232):
+    scores = {"single": [], chosen: []}
+    counts = {"single": 0, chosen: 0}
+    for i in range(1, end + 1):
         key = f"Training_{i}.png"
         data = samples["Ref/" + key]
         signature = digest(io.BytesIO(data))
@@ -168,6 +172,9 @@ def fixed_camera(path):
             rgb = img.convert("RGB")
             rgb.thumbnail((1200, 1200), Image.Resampling.LANCZOS)
             gray = np.asarray(rgb.convert("L"))
+        if dark and i < start:
+            seen.add(signature)
+            continue
         if i <= 31:
             rows.append(gray)
             seen.add(signature)
@@ -183,7 +190,7 @@ def fixed_camera(path):
                 truth = truth[:, :, :3].any(axis=2)
         for label, mask in (
             ("single", foreground(gray)),
-            ("background", reference(gray, bg)),
+            (chosen, dark_subject(gray) if dark else reference(gray, bg)),
         ):
             counts[label] += int(mask is not None)
             scores[label].append(
@@ -193,10 +200,10 @@ def fixed_camera(path):
             )
     amount = len(scores["single"])
     return {
-        "source": "KOMP Training 32–231",
-        "references": 31,
+        "source": f"KOMP Training {start}–{end}",
+        "references": 0 if dark else 31,
         "frames": amount,
-        "duplicates_excluded": 200 - amount,
+        "duplicates_excluded": end - start + 1 - amount,
         **{
             k: {
                 "returned": counts[k],
@@ -252,7 +259,7 @@ def komp(path):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("dataset", choices=["bio", "komp", "camera"])
+    parser.add_argument("dataset", choices=["bio", "komp", "camera", "dark"])
     parser.add_argument("path", type=Path)
     parser.add_argument("--dev", type=Path)
     a = parser.parse_args()
@@ -263,6 +270,6 @@ if __name__ == "__main__":
         if a.dataset == "bio"
         else komp(a.path)
         if a.dataset == "komp"
-        else fixed_camera(a.path)
+        else fixed_camera(a.path, a.dataset == "dark")
     )
     print(json.dumps({"version": audit.VERSION, **result}, indent=2, allow_nan=False))

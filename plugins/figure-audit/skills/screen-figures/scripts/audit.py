@@ -70,6 +70,9 @@ def run(args):
     if not paths:
         raise ValueError("無支援的圖片或 PDF")
     refs = getattr(args, "mouse_background", None)
+    dark = getattr(args, "mouse_dark", False)
+    if dark and (not args.mouse or refs):
+        raise ValueError("--mouse-dark requires --mouse without --mouse-background")
     background = None
     if refs:
         if not args.mouse or not refs.exists():
@@ -130,6 +133,7 @@ def run(args):
             "extract_only": args.extract_only,
             "target_only": getattr(args, "target_only", False),
             "blot": args.blot,
+            "mouse_dark": dark,
             "mouse": getattr(args, "mouse", False),
             "mode": getattr(args, "mode", "classic"),
             "xfeat": deep.REVISION if model else None,
@@ -344,6 +348,11 @@ def main():
         "--mouse-background",
         type=Path,
         help="A separate local frame or 1–31 frames from the same fixed camera",
+    )
+    p.add_argument(
+        "--mouse-dark",
+        action="store_true",
+        help="Single dark subject against lighter background",
     )
     mode = p.add_mutually_exclusive_group()
     mode.add_argument(

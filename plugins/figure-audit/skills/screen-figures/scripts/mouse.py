@@ -77,7 +77,10 @@ def annotate(out, report, background=None, warn=None):
     for a in report["assets"]:
         with Image.open(out / a["preview"]) as im:
             gray = np.array(im.convert("L"))
-            if background is not None:
+            if report["settings"].get("mouse_dark"):
+                mask = dark_subject(gray)
+                a["mouse_method"] = "dark" if mask is not None else "abstain"
+            elif background is not None:
                 size, ref = background
                 mask = None
                 if tuple(a["size"]) != size or gray.shape != ref.shape:
@@ -167,3 +170,68 @@ def load_background(paths):
             rgb.thumbnail((1200, 1200), Image.Resampling.LANCZOS)
             images.append(np.array(rgb.convert("L")))
     return size, np.median(np.stack(images), axis=0).astype("uint8")
+
+
+def dark_subject(gray):
+    """A compact dark body on lighter bedding, with a thin attached tail allowed."""
+    h, w = gray.shape
+    if min(h, w) < 96:
+        return
+    smooth = cv.GaussianBlur(gray, (3, 3), 0.75)
+    level = float(np.median(smooth))
+    if level < 60:
+        return
+    # A multilevel dark component must have a thick core, local contrast and
+    # spatial separation from the outer frame. A tail need not fill its box.
+    proposals = []
+    for threshold in sorted(
+        {min(cap, round(level * f)) for f, cap in ((0.35, 55), (0.50, 78), (0.65, 98))}
+    ):
+        binary = np.uint8(smooth < threshold)
+        binary = cv.morphologyEx(binary, cv.MORPH_CLOSE, np.ones((3, 3), dtype="uint8"))
+        _, labels, stats, _ = cv.connectedComponentsWithStats(binary)
+        for i, (x, y, bw, bh, area) in enumerate(stats.tolist()[1:], 1):
+            if (
+                not 0.0012 * h * w < area < 0.19 * h * w
+                or min(x, y, w - x - bw, h - y - bh) < 1
+            ):
+                continue
+            if min(bw, bh) < 7 or max(bw, bh) > min(h, w) * 0.64:
+                continue
+            padding = max(4, int(area**0.5 * 0.45))
+            roi = np.s_[
+                max(0, y - padding) : y + bh + padding,
+                max(0, x - padding) : x + bw + padding,
+            ]
+            mask = labels[roi] == i
+            rad = float(cv.distanceTransform(mask.astype("uint8"), cv.DIST_L2, 5).max())
+            core = np.pi * rad**2 / area
+            if rad < max(3.5, min(h, w) * 0.009) or core < 0.18:
+                continue
+            ring = (
+                cv.dilate(
+                    mask.astype("uint8"),
+                    cv.getStructuringElement(
+                        cv.MORPH_ELLIPSE, (padding * 2 + 1, padding * 2 + 1)
+                    ),
+                )
+                > 0
+            ) & ~mask
+            sample = smooth[roi]
+            if not ring.any():
+                continue
+            contrast = float(np.median(sample[ring])) - float(np.median(sample[mask]))
+            if contrast < 38:
+                continue
+            score = rad * contrast * min(1.0, core / 0.45)
+            proposals.append((score, roi, mask))
+    if not proposals:
+        return
+    proposals.sort(key=lambda item: -item[0])
+    strength, roi, mask = proposals[0]
+    result = np.zeros_like(gray, dtype=bool)
+    result[roi] = mask
+    for score, r, m in proposals[1:]:
+        if score > 0.75 * strength and not np.any(result[r] & m):
+            return
+    return result

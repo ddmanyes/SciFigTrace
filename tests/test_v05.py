@@ -254,3 +254,27 @@ class Review(unittest.TestCase):
             self.photo, "--mouse", "--mouse-background", ref, name="bad", status=2
         )
         self.assertEqual(r["assets"][0]["mouse_method"], "abstain")
+
+    def test_dark_arena_subject_rejects_cage_edges(self):
+        import cv2 as cv
+
+        a = np.tile(np.linspace(85, 221, 410).astype("uint8"), (370, 1))
+        a[141:171] = 253
+        a[:, 15:19] = 18
+        a[335:361, :] = 38
+        body = np.zeros_like(a)
+        cv.ellipse(body, (321, 160), (27, 15), 19, 0, 360, 1, -1)
+        a[body == 1] = 27
+        Image.fromarray(a).save(self.photo)
+        r = self.scan(self.photo, "--mouse", "--mouse-dark")
+        m = r["assets"][0]
+        self.assertEqual(m["mouse_method"], "dark")
+        with Image.open(self.root / "report" / m["mouse_region"]) as f:
+            found = np.array(f) > 0
+        self.assertGreater(
+            (found & (body > 0)).sum() / (found | (body > 0)).sum(), 0.88
+        )
+        a[body == 1] = 160
+        Image.fromarray(a).save(self.photo)
+        clean = self.scan(self.photo, "--mouse", "--mouse-dark", name="no-subject")
+        self.assertEqual(clean["assets"][0]["mouse_method"], "abstain")
