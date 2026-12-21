@@ -93,24 +93,49 @@ def geometry(search, a, b, proposal):
     return max(candidates, key=lambda h: h["alignment_score"], default=None)
 
 
+def normalized_fields(a, b):
+    """Search interior patches after local gain correction, verify in four quadrants."""
+
+    def normalize(g):
+        g = g.astype("float32")
+        center = g - cv.GaussianBlur(g, (0, 0), 6)
+        rms = np.sqrt(cv.GaussianBlur(center * center, (0, 0), 6))
+        return center / np.maximum(rms, 6)
+
+    left, right = normalize(a), normalize(b)
+    k = min(48, min(*a.shape, *b.shape) // 2)
+    half = k // 2
+    # Include the center and don't let high-gradient fields disappear as axes.
+    for y in np.linspace(6, len(a) - k - 6, 5, dtype=int).tolist():
+        for x in np.linspace(6, a.shape[1] - k - 6, 5, dtype=int).tolist():
+            tile = left[y : y + k, x : x + k]
+            if tile.std() < 0.55:
+                continue
+            for flip in (False, True):
+                query = tile[:, ::-1] if flip else tile
+                _, peak, _, (u, v) = cv.minMaxLoc(
+                    cv.matchTemplate(right, query, cv.TM_CCORR_NORMED)
+                )
+                if peak < 0.9 or min(u, v, b.shape[1] - u - k, b.shape[0] - v - k) < 5:
+                    continue
+                other = right[v : v + k, u : u + k]
+                good = 0
+                for i in (0, half):
+                    for j in (0, half):
+                        part = np.s_[i : i + half, j : j + half]
+                        if (
+                            min(query[part].std(), other[part].std()) >= 0.5
+                            and geo.normcorr(query[part], other[part]) >= 0.8
+                        ):
+                            good += 1
+                if good == 4:
+                    yield [x, y, x + k, y + k], [u, v, u + k, v + k], flip, peak
+
+
 def specialized(a, b, mode):
     """Check lane profiles or locally normalized fields only for a named type."""
-    if mode == "blot":
-        proposals = cross_focus.lanes(a["gray"], b["gray"])
-    else:
-
-        def normalize(g):
-            # Local gain and offset normalize uneven illumination before matching.
-            g = g.astype("float32")
-            center = g - cv.GaussianBlur(g, (0, 0), 6)
-            rms = np.sqrt(cv.GaussianBlur(center * center, (0, 0), 6))
-            return np.clip(128 + 35 * center / np.maximum(rms, 6), 0, 255).astype(
-                "uint8"
-            )
-
-        proposals = cross_focus.windows(
-            normalize(a["gray"]), normalize(b["gray"]), mode
-        )
+    detector = cross_focus.lanes if mode == "blot" else normalized_fields
+    proposals = detector(a["gray"], b["gray"])
 
     def crop(g, box):
         x, y, u, v = box

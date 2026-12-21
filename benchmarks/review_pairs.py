@@ -50,10 +50,10 @@ def check(hit, assets, truth):
     )
 
 
-def run(case):
+def run(case, flow_mode="facs"):
     group, kind, p, a, b, truth = case
-    mode = "facs" if kind == "FACS" else "general"
-    row = dict(group=group, kind=kind, paper=p)
+    mode = flow_mode if kind == "FACS" else "general"
+    row = {"group": group, "kind": kind, "paper": p}
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         paths = [root / "a.png", root / "b.png"]
@@ -119,15 +119,15 @@ def extended(case):
     dims = (*images[0].shape, *images[1].shape)
     eligible = min(dims) >= 48 and min(dims) * flow_review.MAX_EDGE / max(dims) >= 24
     hit = flow_review.locate(*images) if eligible else None
-    row = dict(
-        group=group,
-        kind=kind,
-        paper=p,
-        proposals=int(bool(hit)),
-        ineligible=int(not eligible),
-        added=0,
-        refined=0,
-    )
+    row = {
+        "group": group,
+        "kind": kind,
+        "paper": p,
+        "proposals": int(bool(hit)),
+        "ineligible": int(not eligible),
+        "added": 0,
+        "refined": 0,
+    }
     if hit:
         data = run(case)
         row.update(added=data["added"], refined=data["refined"])

@@ -234,6 +234,15 @@ class HistoryTests(unittest.TestCase):
                 old.mkdir()
                 history.review(d, root, old, target, cross_detail=True)
                 history.review(d, root, out, target, cross_geometry="guarded")
+                extra = root / "flow-review"
+                extra.mkdir()
+                history.review(d, root, extra, target, cross_review="facs")
+                result = json.loads((extra / "history.json").read_bytes())
+                self.assertEqual(result["summary"]["review_type"], "facs")
+                self.assertIn(
+                    "既有警示補定位", (extra / "index.html").read_text(encoding="utf-8")
+                )
+                self.assertEqual(result["summary"]["geometry_mode"], "guarded")
                 previous = json.loads((old / "review/report.json").read_bytes())
                 self.assertTrue(previous["settings"]["cross_detail"])
                 self.assertNotIn("geometry_pairs", previous["coverage"])

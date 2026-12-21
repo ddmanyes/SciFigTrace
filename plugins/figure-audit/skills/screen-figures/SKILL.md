@@ -1,6 +1,6 @@
 ---
 name: screen-figures
-description: Screen local research PDFs, charts, mouse photographs, microscopy, gel and Western blot images for repeated figures or regions. Use for figure extraction, graph inspection, publication integrity review or 圖片查重、小鼠照片比對、論文拆圖、圖表查核. Produces a local evidence report.
+description: Screen local research PDFs, charts, mouse photographs, flow cytometry plots (FACS), microscopy, gel and Western blot images for repeated figures or regions. Use for figure extraction, graph inspection, publication integrity review or 流式圖查重、圖片查重、小鼠照片比對、論文拆圖、圖表查核. Produces a local evidence report.
 ---
 
 # Screen research figures
@@ -19,6 +19,14 @@ For mouse photographs, add `--mouse` to a dedicated run. Inspect the estimated f
 The offline default is `--mode classic`. For a thorough screen, high recall, small repeated regions, or 增強查重, run `--mode enhanced`. It checks a single image for repeated texture at several patch sizes after the classic pass. Explicitly warn that similar isolated dots or repeated motifs may trigger false positives. The additional checks only apply to within-image reuse. Distinguish exact gray texture, aligned patch, XFeat and SIFT evidence. One image can trigger both a band warning and a general reuse finding for the same event. Do not count these as independent events.
 
 Use `--xfeat-dir` only with explicitly requested local ONNX weights and an environment with onnxruntime. Do not download models in a scan. Use `--index-dir` only with a private, user-selected, project-specific local folder. These features are optional. Report skipped checks and never share images, reports or feature caches.
+
+## SciFigTrace 1.2
+
+- When asked to compare flow cytometry plots (流式圖 or FACS), run `--cross-review facs` on selected plots of that type. It includes guarded geometry. For a mixed paper, identify or extract the relevant panels first, keep the page mapping, and compare those plots separately. The program does not infer panel type. Do not combine `--cross-review` with `--cross-focus`, another geometry tier or extraction-only mode.
+- Distinguish `review_hits` (new alerts) from `review_refined` (existing whole-image alerts with a nested `local_evidence` object). Read `review_pairs`, `review_ineligible`, `review_over_limit` and `review_failed`. A solid box shows one matching patch. Dashed `support` boxes corroborate displacement. Neither marks a complete event boundary. Verify annotations, gates, similar templates, axis labels and shared controls. Earlier alerts can still be caused by labels.
+- For explicit higher sensitivity or suspected small or rescaled patches use `--cross-review facs-deep` in small batches. It adds a 12 px search and four additional scale hypotheses when the 16 px search finds no location. Check its 16-pair budget and extra review burden. Regular review searches up to 128 pairs after earlier passes.
+- For additional general cross-image checks use `--cross-review general`. For one known type, `blot` and `microscopy` add lane-profile and locally normalized field checks, respectively. Treat these as exploratory. Preserve page, source, orientation and evidence links in the report.
+- If asked to compare two supplied raw FCS files separately, run `python3 -B "/absolute/skill/path/scripts/fcs_check.py" A.fcs B.fcs` with FlowIO 1.4.0 installed or the script's uv environment if dependency downloads are permitted. Do not send data to a service. Record matching stored DATA, channel order and available compensation text separately. No gating, event reordering, sample identity or image attribution is established. Ask for source data and gating records when necessary to interpret a review.
 
 ## SciFigTrace 1.1
 

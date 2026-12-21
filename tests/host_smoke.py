@@ -77,6 +77,26 @@ def smoke(folder):
         if candidate.get("method") != "cross_geometry" or not candidate["mirror"]:
             raise RuntimeError(f"{client}: geometric overlap missing")
         run(*python, scripts / "review.py", "verify", extra)
+        flow = folder / (client + "-flow")
+        run(
+            *python,
+            scripts / "audit.py",
+            ROOT / "samples/flow",
+            "--cross-review",
+            "facs",
+            "--out",
+            flow,
+        )
+        data = json.loads((flow / "report.json").read_bytes())
+        (hit,) = data["findings"]
+        if (hit.get("method"), hit["a"], hit["b"]) != (
+            "flow_windows",
+            "I001",
+            "I002",
+        ) or not hit["support"]:
+            raise RuntimeError(f"{client}: unexpected flow cytometry evidence")
+        run(*python, scripts / "review.py", "verify", flow)
+        print(f"{client}: FACS A/B with support, independent C clear")
         report = folder / f"{client} 報告"
         run(
             *python,

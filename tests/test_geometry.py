@@ -163,6 +163,12 @@ class Geometry(unittest.TestCase):
             "Experimental blot", (self.out / "index.en.html").read_text(encoding="utf8")
         )
         self.assertEqual(list(cross_focus.lanes(a, np.zeros_like(a))), [])
+        import cross_review
+
+        self.assertTrue(cross_review.specialized({"gray": a}, {"gray": b}, "blot"))
+        self.assertIsNone(
+            cross_review.specialized({"gray": a}, {"gray": np.zeros_like(a)}, "blot")
+        )
 
     def test_repeated_axis_is_not_repeated_data(self):
         rng = np.random.default_rng(711)

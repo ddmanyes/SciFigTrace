@@ -99,6 +99,16 @@ def summary_html(r):
         ("candidates", "核對項目"),
     ]:
         html.append(f"<div><b>{s[key]}</b>{title}</div>")
+    if "review_type" in s:
+        for field, title in (
+            ("review_pairs", "追加複核對數"),
+            ("review_hits", "新增警示"),
+            ("review_refined", "既有警示補定位"),
+            ("review_over_limit", "超過複核上限"),
+            ("review_ineligible", "複核條件不足"),
+            ("review_failed", "複核失敗"),
+        ):
+            html.append(f"<div><b>{s[field]}</b>{title}</div>")
     html.append(
         "</section><p>逐篇只與目標文獻比較。局部檢查是整圖對數的子集。授權、索引、署名拼法與日期可能限制涵蓋範圍。共同署名無法確認同一實驗室或同一批樣本。</p>"
     )
