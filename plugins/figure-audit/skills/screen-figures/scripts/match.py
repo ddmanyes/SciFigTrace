@@ -3,6 +3,7 @@
 from itertools import combinations
 
 import bands
+import cross_texture
 import cv2 as cv
 import deep
 import detail
@@ -288,6 +289,13 @@ def screen(out, report, blot, emit, warn, model=None, index=None):
         primary[(left, right)] = hit
         emit(hit)
 
+    fallback = report["settings"].get("cross_detail")
+    if fallback:
+        c.update(
+            texture_pairs=0, texture_ineligible=0, texture_over_limit=0, texture_hits=0
+        )
+        for obj in items:
+            obj["can_search"] = cross_texture.eligible(obj["gray"])
     for a, b in combinations(items, 2):
         if a["id"] in members[b["id"]] or b["id"] in members[a["id"]]:
             continue
@@ -318,5 +326,24 @@ def screen(out, report, blot, emit, warn, model=None, index=None):
                     bucket["local"] += 1
                 if region and not hit:
                     record_pair(region)
+                    continue
+            if fallback and not hit:
+                h, w = (min(x, y, 24) for x, y in zip(a["gray"].shape, b["gray"].shape))
+                if not (a["can_search"] and b["can_search"]) or h * w < 320:
+                    c["texture_ineligible"] += 1
+                elif c["texture_pairs"] >= cross_texture.PAIR_LIMIT:
+                    c["texture_over_limit"] += 1
+                    warn(
+                        "cross-detail",
+                        "Cross-image texture check limited to 512 eligible pairs / 跨圖紋理補查限前 512 組合格配對",
+                    )
+                else:
+                    result = cross_texture.locate(a, b)
+                    c["texture_pairs"] += 1
+                    if cross:
+                        bucket["texture"] = bucket.get("texture", 0) + 1
+                    if result:
+                        c["texture_hits"] += 1
+                        record_pair(result)
         except Exception as e:  # noqa: BLE001 - Preserve all other inputs and report per-item failures.
             warn(a["id"] + " / " + b["id"], str(e))

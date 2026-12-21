@@ -133,7 +133,7 @@ def summary_html(r):
     return "".join(html) + "</main></html>"
 
 
-def review(d, folder, out, target=None, index_dir=None):
+def review(d, folder, out, target=None, index_dir=None, cross_detail=False):
     # Only process records verified at fetch time. Recheck each file at replay.
     if d.get("schema") != "figure-audit-search/1" or d.get("state") not in (
         "complete",
@@ -208,11 +208,14 @@ def review(d, folder, out, target=None, index_dir=None):
                 blot=False,
                 extract_only=False,
                 target_only=True,
+                cross_detail=cross_detail,
                 index_dir=index_dir,
             )
             audit.run(cfg)
             result = json.loads((detail / "report.json").read_text(encoding="utf8"))
             r["detail"] = "review/report.json"
+            if cross_detail:
+                summary["texture_pairs"] = result["coverage"]["texture_pairs"]
             if result["warnings"]:
                 notices.append(
                     f"拆圖與涵蓋範圍有 {len(result['warnings'])} 項提醒，請開啟詳細報告。"
@@ -261,7 +264,14 @@ def main():
         "--replay", type=Path, help="Run offline using a completed result folder"
     )
     p.add_argument("--index-dir", type=Path, help="Optional private local SIFT index")
+    p.add_argument(
+        "--cross-detail",
+        action="store_true",
+        help="Sample unmatched pairs for same-scale texture overlap",
+    )
     a = p.parse_args()
+    if a.search_only and a.cross_detail:
+        raise ValueError("--cross-detail requires comparison")
     os.umask(0o077)
     warnings.simplefilter("error", Image.DecompressionBombWarning)
     out = a.out.resolve()
@@ -278,7 +288,9 @@ def main():
     else:
         folder = out
         d = collect(a)
-    return review(d, folder, out, a.target, index_dir=a.index_dir)
+    return review(
+        d, folder, out, a.target, index_dir=a.index_dir, cross_detail=a.cross_detail
+    )
 
 
 if __name__ == "__main__":

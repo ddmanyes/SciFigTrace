@@ -85,6 +85,18 @@ def links(p, english):
     return (" · " + " · ".join(text)) if text else ""
 
 
+def texture_status(c, english):
+    if "texture_pairs" not in c:
+        return ""
+    n, hits = c["texture_pairs"], c["texture_hits"]
+    small, limit = c["texture_ineligible"], c["texture_over_limit"]
+    if english:
+        body = f"Cross-image texture · {n} pairs checked, {hits} flagged. {small} too small or flat, {limit} beyond budget. Only unmatched pairs and sampled same-scale patches, including horizontal reflections."
+    else:
+        body = f"跨圖紋理補查 {n} 組，命中 {hits} 組。尺寸或對比不足 {small} 組，超出上限 {limit} 組。僅抽查先前未命中配對的同尺度區塊，包含水平鏡像。"
+    return f'<p class="stats">{body}</p>'
+
+
 def english(r, head, image, line):
     c = r["coverage"]
     settings = r["settings"]
@@ -116,6 +128,7 @@ def english(r, head, image, line):
     parts.append(
         f"</section><p>{c['panels']} panel crops · {c['ocr_pages']} OCR pages · {c['small_skipped']} small placements skipped. Read the original page to verify OCR and layout.</p>"
     )
+    parts.append(texture_status(c, True))
     if not settings["extract_only"]:
         parts.append(
             f'<p class="stats">{c["whole_pairs"]} whole-image pairs · {c["local_pairs"]} local comparisons · {c["within_eligible"]} eligible within-image screens · {c["seam_checked"]} seam checks</p>'

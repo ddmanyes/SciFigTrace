@@ -230,8 +230,13 @@ class HistoryTests(unittest.TestCase):
                 ),
                 contextlib.redirect_stdout(io.StringIO()),
             ):
-                history.review(d, root, out, target)
+                history.review(d, root, out, target, cross_detail=True)
             h = json.loads((out / "history.json").read_text())
+            detail = json.loads((out / "review/report.json").read_bytes())
+            self.assertTrue(detail["settings"]["cross_detail"])
+            self.assertEqual(
+                h["summary"]["texture_pairs"], detail["coverage"]["texture_pairs"]
+            )
             self.assertEqual(h["summary"]["compared"], 2)
             self.assertEqual(h["summary"]["candidates"], 2)
             self.assertTrue(all(r["findings"] == 1 for r in h["records"]))

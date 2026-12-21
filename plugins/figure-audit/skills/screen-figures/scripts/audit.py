@@ -65,6 +65,8 @@ def gather(paths):
 
 
 def run(args):
+    if getattr(args, "cross_detail", False) and args.extract_only:
+        raise ValueError("--cross-detail requires comparison")
     ocr = panels.ocr_settings(args)
     paths = list(gather(args.inputs))
     if not paths:
@@ -131,6 +133,7 @@ def run(args):
             "panels": getattr(args, "panels", False),
             "ocr_language": ocr[1] if ocr else None,
             "extract_only": args.extract_only,
+            "cross_detail": getattr(args, "cross_detail", False),
             "target_only": getattr(args, "target_only", False),
             "blot": args.blot,
             "mouse_dark": dark,
@@ -329,6 +332,11 @@ def main():
         "--ocr-dir", type=Path, help="Local Tesseract tessdata folder for scanned pages"
     )
     p.add_argument("--ocr-lang", help="e.g. eng or eng+chi_tra")
+    p.add_argument(
+        "--cross-detail",
+        action="store_true",
+        help="Check remaining pairs for same-scale overlapping texture",
+    )
     p.add_argument("--version", action="version", version=VERSION)
     p.add_argument(
         "--mode", choices=("classic", "enhanced", "detailed"), default="classic"
