@@ -109,13 +109,16 @@ def registered(app):
     for row in host_list(app, markets=True):
         if row.get("name") != MARKET:
             continue
-        source = row.get("marketplaceSource", {})
         if app == "codex":
-            local = (
-                source.get("source")
-                if isinstance(source, dict) and source.get("sourceType") == "local"
-                else None
-            )
+            # Codex 0.179 on Windows sometimes lists only name and root.
+            # An explicit remote source must never be treated as a local one.
+            source = row.get("marketplaceSource")
+            if "marketplaceSource" not in row:
+                local = row.get("root")
+            elif isinstance(source, dict) and source.get("sourceType") == "local":
+                local = source.get("source")
+            else:
+                local = None
         else:
             local = row.get("path") if row.get("source") == "directory" else None
         # Windows hosts may return the extended-length spelling of the

@@ -145,3 +145,28 @@ class Installation(unittest.TestCase):
         self.assertIn("codex plugin list", run.stderr)
         calls = (self.home / "codex.log").read_text(encoding="utf-8")
         self.assertIn("plugin add figure-audit@lab-figure-tools", calls)
+
+    def test_codex_root_only_registration_is_reusable_only_for_the_same_folder(self):
+        for folder, expected in [(ROOT, 0), (self.home, 1)]:
+            with self.subTest(folder=folder):
+                self.responses(
+                    "codex", markets=[{"name": "lab-figure-tools", "root": str(folder)}]
+                )
+                result = self.invoke("codex", "--check")
+                self.assertEqual(result.returncode, expected, result.stderr)
+        self.responses(
+            "codex",
+            markets=[
+                {
+                    "name": "lab-figure-tools",
+                    "root": str(ROOT),
+                    "marketplaceSource": {
+                        "sourceType": "git",
+                        "source": "https://example.org/repo.git",
+                    },
+                }
+            ],
+        )
+        result = self.invoke("codex", "--check")
+        self.assertIn("source conflict", result.stderr)
+        self.assertNotEqual(result.returncode, 0)
