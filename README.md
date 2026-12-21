@@ -10,7 +10,7 @@ GitHub 專案已更名為 [ddmanyes/SciFigTrace](https://github.com/ddmanyes/Sci
 
 檢查研究論文與原始圖片裡的重複區域，將線索連回頁碼、圖說與對照圖。可以直接在本機跑，也可以安裝為 Codex 或 Claude Code 外掛。**本機引擎無需 lcdda、API 金鑰或私人文獻庫。**
 
-[試跑範例](#試跑範例)　·　[安裝外掛](#從-github-直接安裝)　·　[使用手冊](docs/guide.md)　·　[新版驗收](benchmarks/v12.md)　·　[改善計畫](PLAN.md)　·　[歷次驗證](VALIDATION.md)
+[試跑範例](#試跑範例)　·　[Western blot](#western-blot-查重範例)　·　[安裝外掛](#從-github-直接安裝)　·　[使用手冊](docs/guide.md)　·　[新版驗收](benchmarks/v12.md)　·　[改善計畫](PLAN.md)　·　[歷次驗證](VALIDATION.md)
 
 ![小鼠照片示範。A 與 B 的藍綠框對應同一張照片的鏡像裁切，A 與 C 的橙框只對到背景。](samples/answer.jpg)
 
@@ -38,6 +38,22 @@ uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/
 | 同類膠片或顯微圖 | `--cross-review blot` 或 `--cross-review microscopy`，含探索性專項 |
 
 以上擇一，均含 1.1 的保守幾何與紋理補查。未指定時沿用原流程。兩個外掛和離線文獻重放均可用。[操作與原始 FCS 比對](docs/v12.md) · [結果與限制](benchmarks/v12.md) · [產生範例](samples/flow.py) · [原有幾何模式](docs/v11.md)
+
+## Western blot 查重範例
+
+請下載[最新版 main ZIP](https://github.com/ddmanyes/SciFigTrace/archive/refs/heads/main.zip)，解壓後在專案根目錄執行。這批合成圖是 v1.2.0 發布後新增的範例。
+
+```sh
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/across --cross-review blot --out demo-blot
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/within.png --blot --out demo-within
+```
+
+![跨圖報告以黃框標出 A 第 2 道，以藍綠框標出 B 第 5 道](samples/blot-across.png)
+
+- **跨圖比對**　開啟 `demo-blot/index.html`，預期只有 A 第 2 道與 B 第 5 道一組警示。C 的條帶外形相似，紋理獨立生成。
+- **單圖比對**　開啟 `demo-within/index.html`，預期標出第 1 道與第 4 道。`--blot` 也會檢查垂直接縫。[查看單圖結果](samples/blot-within.png)
+
+跨圖泳道比對仍屬實驗功能。相似條帶或共用對照都可能觸發警示，請核對原始曝光圖、泳道標示與實驗紀錄。[輸入圖與預期位置](samples/README.md#western-blot-查重範例) · [產生程式](samples/western_blot.py)
 
 ## 從 GitHub 直接安裝
 

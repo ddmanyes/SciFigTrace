@@ -89,3 +89,29 @@ uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/
 ```
 
 Open `demo-flow/index.en.html`. Expect a single A/B alert, F001. Solid boxes mark one matching patch and dashed boxes show support for the same shift. C should remain clear. [Screenshot](flow-evidence.png) · [Options and limits](../docs/v12.md)
+
+## Western blot examples
+
+Both exercises use [synthetic strips](western-blot/) with six lanes counted from the left. Run from the project root and choose new output directories for reruns. To regenerate the images with the project dependencies, run `python samples/western_blot.py my-blots`. [Generator](western_blot.py)
+
+### Across images
+
+```sh
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/across --cross-review blot --out demo-blot
+```
+
+[A](western-blot/across/A.png) contributes a 40 × 22 px patch at (58, 12) to [B](western-blot/across/B.png) at (202, 12), with added noise. Expect a single F001 match between lanes 2 and 5 in `demo-blot/index.en.html`. [C](western-blot/across/C.png) is an independent control. The boxes mark matching texture and may cover only part of the patch.
+
+![Cross-image report for A and B](blot-across.en.png)
+
+### Within one image
+
+```sh
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/within.png --blot --out demo-within
+```
+
+In [within.png](western-blot/within.png), the same 40 × 22 px area appears at (10, 12) and (154, 12). Open `demo-within/index.en.html`. F001 shows the same strip twice to compare lanes 1 and 4. The expected finding is a band match. No seam was inserted for this exercise.
+
+![Single-strip report comparing lanes 1 and 4](blot-within.en.png)
+
+Coordinates start at the upper left, with zero-based pixel offsets. These examples check software behavior. They do not measure sensitivity on real blots or establish misconduct.

@@ -10,7 +10,7 @@ The repository is now [ddmanyes/SciFigTrace](https://github.com/ddmanyes/SciFigT
 
 Screen research figures for repeated regions and trace matches back to PDF pages, captions and side-by-side evidence. The local engine runs without lcdda, API keys or a private literature database. It also works as a plugin for Codex and Claude Code.
 
-[Install](#install-from-github) · [Run the sample](#run-the-sample) · [Examples](samples/README.en.md) · [Troubleshooting](#troubleshooting) · [Evaluation](#evaluation)
+[Install](#install-from-github) · [Run the sample](#run-the-sample) · [Western blot](#western-blot-examples) · [Examples](samples/README.en.md) · [Troubleshooting](#troubleshooting) · [Evaluation](#evaluation)
 
 ![The blue-green boxes match a mirrored crop. The orange boxes match only bedding.](samples/answer.jpg)
 
@@ -38,6 +38,22 @@ Open `demo-flow/index.en.html`. Expect one A/B alert. C shares the frame and gat
 | A single panel type | `--cross-review blot` or `--cross-review microscopy` adds experimental checks |
 
 Pick one. Each includes the 1.1 guarded geometry and texture passes. Default behavior is unchanged. Both plugins and offline publication replay support review. [Usage and raw FCS check](docs/v12.md) · [Results and limits](benchmarks/v12.md) · [Sample generator](samples/flow.py) · [Earlier geometry options](docs/v11.md)
+
+## Western blot examples
+
+Use the [current main ZIP](https://github.com/ddmanyes/SciFigTrace/archive/refs/heads/main.zip) for these synthetic images. They were added after the v1.2.0 release. Run from the extracted project root.
+
+```sh
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/across --cross-review blot --out demo-blot
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/within.png --blot --out demo-within
+```
+
+![Across images, the report marks lane 2 in A and lane 5 in B](samples/blot-across.en.png)
+
+- **Across images** — Open `demo-blot/index.en.html`. Expect one alert for lane 2 in A and lane 5 in B. C has similar bands with independent texture.
+- **Within one image** — Open `demo-within/index.en.html`. Expect a match between lanes 1 and 4. `--blot` also checks vertical seams. [View the result](samples/blot-within.en.png).
+
+The cross-image lane check is experimental. Similar bands and shared controls can trigger alerts. Check the original exposure, lane labels and experimental records before drawing conclusions. [Inputs and expected locations](samples/README.en.md#western-blot-examples) · [Generator](samples/western_blot.py)
 
 ## Install from GitHub
 

@@ -92,3 +92,29 @@ uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/
 ```
 
 預期 `demo-flow/index.html` 的 F001 指向 A/B，實線為主框，紫色虛線為支持同一位移的其他位置。C 不應新增候選。[報告截圖](flow-evidence.png) · [參數與限制](../docs/v12.md)
+
+## Western blot 查重範例
+
+兩個練習都使用[合成膠片](western-blot/)，每張由左至右共六道。請在專案根目錄執行，重跑時改用新的輸出目錄。安裝專案依賴後可用 `python samples/western_blot.py my-blots` 重建範例。[產生程式](western_blot.py)
+
+### 跨圖比對
+
+```sh
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/across --cross-review blot --out demo-blot
+```
+
+[A](western-blot/across/A.png) 的 40 × 22 px 區塊從 (58, 12) 複製至 [B](western-blot/across/B.png) 的 (202, 12)，再加入雜訊。預期 `demo-blot/index.html` 只出現一組 F001，對應 A 第 2 道與 B 第 5 道。[C](western-blot/across/C.png) 為獨立對照。框線只標示吻合的紋理，可能小於複製範圍。
+
+![A 和 B 的跨圖比對結果](blot-across.png)
+
+### 單圖比對
+
+```sh
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/within.png --blot --out demo-within
+```
+
+[within.png](western-blot/within.png) 在 (10, 12) 和 (154, 12) 有相同的 40 × 22 px 區域。開啟 `demo-within/index.html`，F001 會並排顯示同一張圖，方便核對第 1 道與第 4 道。預期找到條帶重複，本例沒有刻意製造接縫。
+
+![單圖第 1 道與第 4 道的比對結果](blot-within.png)
+
+座標以左上角為原點，從 0 起算。合成範例可確認程式行為，無法估計真實膠片的檢出率，也不能據此認定造假。
