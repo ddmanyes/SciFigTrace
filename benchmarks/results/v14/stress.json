@@ -1,0 +1,56 @@
+{
+  "same_shape": {
+    "cases": 300,
+    "western": 0,
+    "lane_added": 0,
+    "wide_rejected": 0,
+    "reverse_added": 0
+  },
+  "rulers": {
+    "cases": 300,
+    "western": 0,
+    "lane_added": 0,
+    "wide_rejected": 13,
+    "reverse_added": 0
+  },
+  "two": {
+    "cases": 300,
+    "western": 300,
+    "lane_added": 0,
+    "wide_rejected": 0,
+    "reverse_added": 0,
+    "western_located": 300,
+    "lane_located": 0,
+    "reverse_located": 0
+  },
+  "reversed": {
+    "cases": 300,
+    "western": 300,
+    "lane_added": 0,
+    "wide_rejected": 0,
+    "reverse_added": 0,
+    "western_located": 300,
+    "lane_located": 0,
+    "reverse_located": 0
+  },
+  "rescaled": {
+    "cases": 300,
+    "western": 292,
+    "lane_added": 6,
+    "wide_rejected": 0,
+    "reverse_added": 0,
+    "western_located": 292,
+    "lane_located": 6,
+    "reverse_located": 0
+  },
+  "single": {
+    "cases": 300,
+    "western": 285,
+    "lane_added": 13,
+    "wide_rejected": 0,
+    "reverse_added": 0,
+    "western_located": 285,
+    "lane_located": 13,
+    "reverse_located": 0
+  }
+}

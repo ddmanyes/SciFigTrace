@@ -22,8 +22,13 @@ class Readme(unittest.TestCase):
                     text = (directory / filename).read_text(encoding="utf-8")
                     self.assertIn("](" + other + ")", text)
                     self.assertIn("samples/mice.pdf", text)
-                    for sample_name in ("mirrored", "scaled"):
-                        command = f"samples/western-blot/{sample_name} --cross-review western --out demo-{sample_name}"
+                    for sample_name in ("mirrored", "scaled", "edge", "reverse"):
+                        mode = (
+                            "western-deep"
+                            if sample_name in ("edge", "reverse")
+                            else "western"
+                        )
+                        command = f"samples/western-blot/{sample_name} --cross-review {mode} --out demo-{sample_name}"
                         self.assertIn(command, text)
                         self.assertTrue(
                             (ROOT / "samples/western-blot" / sample_name).is_dir()

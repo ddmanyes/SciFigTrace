@@ -1,0 +1,54 @@
+{
+  "mismatched": {
+    "Blot/Gel": {
+      "added": 0,
+      "added_papers": 0,
+      "alerts": 5,
+      "pairs": 666,
+      "papers": 666,
+      "reverse_checked": 661,
+      "stages": {},
+      "wide_excluded": 0
+    },
+    "all": {
+      "added": 0,
+      "added_papers": 0,
+      "alerts": 5,
+      "pairs": 666,
+      "papers": 666,
+      "reverse_checked": 661,
+      "stages": {},
+      "wide_excluded": 0
+    }
+  },
+  "same": {
+    "Blot/Gel": {
+      "added": 6,
+      "added_papers": 6,
+      "alerts": 52,
+      "pairs": 666,
+      "papers": 666,
+      "reverse_checked": 617,
+      "stages": {
+        "b_to_a": 3,
+        "edge": 2,
+        "profile": 1
+      },
+      "wide_excluded": 0
+    },
+    "all": {
+      "added": 6,
+      "added_papers": 6,
+      "alerts": 52,
+      "pairs": 666,
+      "papers": 666,
+      "reverse_checked": 617,
+      "stages": {
+        "b_to_a": 3,
+        "edge": 2,
+        "profile": 1
+      },
+      "wide_excluded": 0
+    }
+  }
+}

@@ -1,0 +1,217 @@
+{
+  "edd": {
+    "Blot/Gel": {
+      "added": 24,
+      "added_located": 23,
+      "added_papers": 18,
+      "alerts": 406,
+      "located": 243,
+      "pairs": 463,
+      "papers": 145,
+      "reverse_checked": 62,
+      "stages": {
+        "b_to_a": 5,
+        "component": 9,
+        "edge": 9,
+        "profile": 1
+      },
+      "wide_excluded": 0
+    },
+    "FACS": {
+      "added": 3,
+      "added_located": 2,
+      "added_papers": 1,
+      "alerts": 80,
+      "located": 55,
+      "pairs": 82,
+      "papers": 23,
+      "reverse_checked": 0,
+      "stages": {
+        "flow": 3
+      },
+      "wide_excluded": 0
+    },
+    "Macroscopy": {
+      "added": 3,
+      "added_located": 3,
+      "added_papers": 1,
+      "alerts": 28,
+      "located": 14,
+      "pairs": 31,
+      "papers": 14,
+      "reverse_checked": 6,
+      "stages": {
+        "b_to_a": 3
+      },
+      "wide_excluded": 0
+    },
+    "Microscopy": {
+      "added": 4,
+      "added_located": 3,
+      "added_papers": 4,
+      "alerts": 308,
+      "located": 241,
+      "pairs": 340,
+      "papers": 140,
+      "reverse_checked": 36,
+      "stages": {
+        "b_to_a": 4
+      },
+      "wide_excluded": 0
+    },
+    "all": {
+      "added": 34,
+      "added_located": 31,
+      "added_papers": 24,
+      "alerts": 822,
+      "located": 553,
+      "pairs": 916,
+      "papers": 279,
+      "reverse_checked": 104,
+      "stages": {
+        "b_to_a": 12,
+        "component": 9,
+        "edge": 9,
+        "flow": 3,
+        "profile": 1
+      },
+      "wide_excluded": 0
+    },
+    "without_961": {
+      "added": 20,
+      "added_located": 19,
+      "added_papers": 17,
+      "alerts": 367,
+      "located": 209,
+      "pairs": 414,
+      "papers": 144,
+      "reverse_checked": 52,
+      "stages": {
+        "b_to_a": 5,
+        "component": 7,
+        "edge": 7,
+        "profile": 1
+      },
+      "wide_excluded": 0
+    }
+  },
+  "mismatched": {
+    "Blot/Gel": {
+      "added": 0,
+      "added_papers": 0,
+      "alerts": 0,
+      "pairs": 463,
+      "papers": 145,
+      "reverse_checked": 463,
+      "stages": {},
+      "wide_excluded": 0
+    },
+    "FACS": {
+      "added": 0,
+      "added_papers": 0,
+      "alerts": 0,
+      "pairs": 82,
+      "papers": 23,
+      "reverse_checked": 0,
+      "stages": {},
+      "wide_excluded": 0
+    },
+    "Macroscopy": {
+      "added": 0,
+      "added_papers": 0,
+      "alerts": 0,
+      "pairs": 31,
+      "papers": 14,
+      "reverse_checked": 31,
+      "stages": {},
+      "wide_excluded": 0
+    },
+    "Microscopy": {
+      "added": 0,
+      "added_papers": 0,
+      "alerts": 0,
+      "pairs": 340,
+      "papers": 140,
+      "reverse_checked": 340,
+      "stages": {},
+      "wide_excluded": 0
+    },
+    "all": {
+      "added": 0,
+      "added_papers": 0,
+      "alerts": 0,
+      "pairs": 916,
+      "papers": 279,
+      "reverse_checked": 834,
+      "stages": {},
+      "wide_excluded": 0
+    }
+  },
+  "same": {
+    "Blot/Gel": {
+      "added": 11,
+      "added_papers": 9,
+      "alerts": 47,
+      "pairs": 924,
+      "papers": 144,
+      "reverse_checked": 878,
+      "stages": {
+        "b_to_a": 7,
+        "component": 1,
+        "edge": 1,
+        "profile": 2
+      },
+      "wide_excluded": 4
+    },
+    "FACS": {
+      "added": 1,
+      "added_papers": 1,
+      "alerts": 20,
+      "pairs": 164,
+      "papers": 23,
+      "reverse_checked": 0,
+      "stages": {
+        "flow": 1
+      },
+      "wide_excluded": 0
+    },
+    "Macroscopy": {
+      "added": 3,
+      "added_papers": 1,
+      "alerts": 9,
+      "pairs": 62,
+      "papers": 14,
+      "reverse_checked": 56,
+      "stages": {
+        "b_to_a": 3
+      },
+      "wide_excluded": 0
+    },
+    "Microscopy": {
+      "added": 0,
+      "added_papers": 0,
+      "alerts": 19,
+      "pairs": 680,
+      "papers": 140,
+      "reverse_checked": 661,
+      "stages": {},
+      "wide_excluded": 0
+    },
+    "all": {
+      "added": 15,
+      "added_papers": 11,
+      "alerts": 95,
+      "pairs": 1830,
+      "papers": 278,
+      "reverse_checked": 1595,
+      "stages": {
+        "b_to_a": 10,
+        "component": 1,
+        "edge": 1,
+        "flow": 1,
+        "profile": 2
+      },
+      "wide_excluded": 4
+    }
+  }
+}

@@ -35,7 +35,7 @@ class WesternBlot(unittest.TestCase):
             for page in ("index.html", "index.en.html"):
                 self.assertIn('id="F001"', (out / page).read_text(encoding="utf-8"))
             doc = json.loads((out / "report.json").read_bytes())
-            if "western" in flags:
+            if "western" in flags or "western-deep" in flags:
                 for page, label in (
                     ("index.html", "共用對照"),
                     ("index.en.html", "shared controls"),
@@ -43,10 +43,46 @@ class WesternBlot(unittest.TestCase):
                     text = (out / page).read_text(encoding="utf-8")
                     self.assertIn("Western blot", text)
                     self.assertIn(label, text)
+                    if source == "edge":
+                        self.assertIn(
+                            "邊界泳道平移"
+                            if page == "index.html"
+                            else "Shifted border lane",
+                            text,
+                        )
+                    if source == "reverse":
+                        self.assertIn("B → A", text)
                     self.assertEqual(
-                        text.count("outline:2px dashed"), 2 if source == "scaled" else 0
+                        text.count("outline:2px dashed"),
+                        2 if source in ("scaled", "reverse") else 0,
                     )
             return doc
+
+    def test_deep_border_and_reverse(self):
+        for source, stage in (("edge", "lane"), ("reverse", "reverse")):
+            with self.subTest(source=source):
+                doc = self.run_sample(source, "--cross-review", "western-deep")
+                counts = doc["coverage"]
+                self.assertEqual(counts["review_hits"], 1)
+                self.assertEqual(counts["review_western_hits"], 0)
+                self.assertEqual(counts["review_" + stage + "_hits"], 1)
+                (hit,) = doc["findings"]
+                self.assertEqual((hit["a"], hit["b"]), ("I001", "I002"))
+                if source == "edge":
+                    self.assertEqual(hit["lane_proposal"], "edge")
+                    boxes = [((56, 0, 100, 21), (197, 0, 247, 22))]
+                else:
+                    self.assertEqual(hit["search_order"], "b_to_a")
+                    self.assertEqual(hit["scale"], 1.25)
+                    boxes = [
+                        ((450, 10, 495, 35), (60, 12, 96, 32)),
+                        ((510, 10, 555, 35), (108, 12, 144, 32)),
+                    ]
+                found = sorted([hit, *hit["support"]], key=lambda h: h["box_a"])
+                for result, expected in zip(found, boxes, strict=True):
+                    for side, (l, t, r, b) in zip("ab", expected, strict=True):
+                        x, y, u, v = result["box_" + side]
+                        self.assertTrue(l <= (x + u) / 2 < r and t <= (y + v) / 2 < b)
 
     def test_generator_reproduces_shipped_pixels(self):
         for name, image in panels().items():

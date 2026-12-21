@@ -120,10 +120,9 @@ def controls(folder, dev, suite):
         yield "mismatched", BLOT, p, blobs[left], blobs[right], None
 
 
-def run(case):
+def screen_pair(case, mode):
     group, kind, paper, a, b, truth = case
     cv.setNumThreads(1)
-    mode = {BLOT: "western", "FACS": "facs"}.get(kind, "general")
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
         paths = [root / "a.png", root / "b.png"]
@@ -151,7 +150,15 @@ def run(case):
         or coverage["geometry_failed"]
     ):
         raise RuntimeError((group, kind, paper, doc["warnings"]))
-    h = next(iter(hits), {})
+    return doc
+
+
+def run(case):
+    group, kind, paper, _, _, truth = case
+    mode = {BLOT: "western", "FACS": "facs"}.get(kind, "general")
+    doc = screen_pair(case, mode)
+    coverage = doc["coverage"]
+    h = next(iter(doc["findings"]), {})
     new = h.get("method") in ("western_windows", "western_lane")
     if int(new) != coverage.get("review_western_hits", 0):
         raise RuntimeError("Western evidence accounting differs")

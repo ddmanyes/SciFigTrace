@@ -246,6 +246,17 @@ class HistoryTests(unittest.TestCase):
                 self.assertIn(
                     "Western blot", (blot / "index.html").read_text(encoding="utf-8")
                 )
+                for mode in ("general-deep", "western-deep"):
+                    deep = root / mode
+                    deep.mkdir()
+                    history.review(d, root, deep, target, cross_review=mode)
+                    counters = json.loads((deep / "history.json").read_bytes())[
+                        "summary"
+                    ]
+                    self.assertEqual(counters["review_type"], mode)
+                    self.assertIn("review_reverse_pairs", counters)
+                    if mode == "western-deep":
+                        self.assertIn("review_lane_hits", counters)
                 result = json.loads((extra / "history.json").read_bytes())
                 self.assertEqual(result["summary"]["review_type"], "facs")
                 self.assertIn(

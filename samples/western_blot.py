@@ -48,6 +48,22 @@ def transformed(seed, scaled):
     return a, b, c
 
 
+def edge(seed):
+    """A copied lane touches the upper border of both tightly cropped strips."""
+    a, b, c, _ = strips(seed)
+    a, b, c = (im[14:40].copy() for im in (a, b, c))
+    noise = np.random.default_rng(seed + 319).normal(0, 3, (22, 50))
+    tile = cv.resize(a[:21, 56:100], (50, 22), interpolation=cv.INTER_LINEAR_EXACT)
+    b[:22, 197:247] = (tile + noise).clip(0, 255).round().astype("uint8")
+    return a, b, c
+
+
+def reverse(seed):
+    """Place the enlarged copies on the left input. Search from the smaller right input."""
+    a, b, c = transformed(seed, True)
+    return np.hstack([strips(seed + 213)[0], b]), a[:, :160], c
+
+
 def panels(seed=1218):
     a, b, c, within = strips(seed)
     # Across images, lane 2 in A reappears in lane 5 in B.
@@ -59,6 +75,8 @@ def panels(seed=1218):
     for name, batch in (
         ("mirrored", transformed(1311, False)),
         ("scaled", transformed(1336, True)),
+        ("edge", edge(1395)),
+        ("reverse", reverse(1375)),
     ):
         for letter, image in zip("ABC", batch, strict=True):
             images[f"{name}/{letter}"] = image
@@ -67,7 +85,7 @@ def panels(seed=1218):
 
 def build(out):
     out.mkdir(exist_ok=False)
-    for folder in ("across", "mirrored", "scaled"):
+    for folder in ("across", "mirrored", "scaled", "edge", "reverse"):
         (out / folder).mkdir()
     for name, panel in panels().items():
         Image.fromarray(panel).save(out / (name + ".png"))

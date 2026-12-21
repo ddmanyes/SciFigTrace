@@ -95,7 +95,26 @@ uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/
 
 ## Western blot 查重範例
 
-這些練習都使用[合成膠片](western-blot/)，每張由左至右共六道。請在專案根目錄執行，重跑時改用新的輸出目錄。安裝專案依賴後可用 `python samples/western_blot.py my-blots` 重建範例。[產生程式](western_blot.py)
+這些練習都使用[合成膠片](western-blot/)，泳道由左至右計算。請在專案根目錄執行，重跑時改用新的輸出目錄。安裝專案依賴後可用 `python samples/western_blot.py my-blots` 重建範例。[產生程式](western_blot.py)
+
+### 1.4　貼邊泳道與反向搜尋
+
+```sh
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/edge --cross-review western-deep --out demo-edge
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/reverse --cross-review western-deep --out demo-reverse
+```
+
+兩組應各只有 `I001 / I002`（A/B）一筆，C 的紋理獨立產生。改用原本的 `western` 時，兩組應都沒有警示。以下座標從零開始，右界與下界不含在內。驗收時確認框中心落在複製區內，框線大小可有差異。
+
+- [貼邊圖檔](western-blot/edge/)　從 A 的 `[56,0,100,21]` 取樣，縮放並加雜訊後放在 B 的 `[197,0,247,22]`。`demo-edge/report.json` 應有 `lane_proposal=edge`。
+
+![貼邊泳道平移](blot-edge.png)
+
+- [反向圖檔](western-blot/reverse/)　B 的兩塊區域位於 x=60–96、108–144，y=12–32。放大 1.25 倍後放在 A 的 x=450–495、510–555，y=10–35。實線與虛線可互換。`search_order=b_to_a` 只說明交換了搜尋順序，框仍對應原本的 A 和 B。
+
+![反向搜尋的主框和獨立支持框](blot-reverse.png)
+
+[判讀與限制](../docs/v14.md)
 
 ### 1.3 泳道鏡像與雙區塊縮放
 

@@ -92,7 +92,26 @@ Open `demo-flow/index.en.html`. Expect a single A/B alert, F001. Solid boxes mar
 
 ## Western blot examples
 
-These exercises use [synthetic strips](western-blot/) with six lanes counted from the left. Run from the project root and choose new output directories for reruns. To regenerate the images with the project dependencies, run `python samples/western_blot.py my-blots`. [Generator](western_blot.py)
+These exercises use [synthetic strips](western-blot/) with lanes counted from the left. Run from the project root and choose new output directories for reruns. To regenerate the images with the project dependencies, run `python samples/western_blot.py my-blots`. [Generator](western_blot.py)
+
+### 1.4 · Cropped lanes and reverse search
+
+```sh
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/edge --cross-review western-deep --out demo-edge
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/reverse --cross-review western-deep --out demo-reverse
+```
+
+Expect only `I001 / I002` (A/B) in each report. C has independent texture. With `western` alone both exercises should have no alerts. Coordinates below are zero-based source rectangles with the right and lower bounds excluded. The centers should lie inside the rectangles. The outlines can differ.
+
+- [Edge inputs](western-blot/edge/) · A `[56,0,100,21]` was resampled into B `[197,0,247,22]` with noise. Read `lane_proposal=edge` in `demo-edge/report.json`.
+
+![Shifted border lane](blot-edge.en.png)
+
+- [Reverse inputs](western-blot/reverse/) · Two patches on B at x=60–96 and 108–144, y=12–32 were enlarged 1.25× onto A at x=450–495 and 510–555, y=10–35. The solid and dashed boxes can trade places. `search_order=b_to_a` describes the search. Boxes stay on their original images.
+
+![Reverse search with an independent support box](blot-reverse.en.png)
+
+[How to read the evidence](../docs/v14.md)
 
 ### 1.3 · Mirrored lane and scaled patches
 

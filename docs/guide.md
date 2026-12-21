@@ -1,6 +1,6 @@
 # SciFigTrace 使用手冊
 
-[流式圖、一般補查與原始 FCS / Flow cytometry, image review and FCS](v12.md)
+[1.4　貼邊泳道與反向搜尋 / Deep review](v14.md) · [流式圖、一般補查與原始 FCS / Flow cytometry, image review and FCS](v12.md)
 
 [1.0 升級、補查與人工覆核](v1.md) · [PDF、OCR 與圖庫](v05.md)
 
@@ -42,6 +42,7 @@ engine=plugins/figure-audit/skills/screen-figures/scripts/audit.py
 python3 -B "$engine" paper.pdf figures/ --out report-01
 python3 -B "$engine" paper.pdf --extract-only --out read-01
 python3 -B "$engine" blots/ --cross-review western --out western-01
+python3 -B "$engine" blots/ --cross-review western-deep --out western-02
 python3 -B "$engine" blots/ --blot --out blot-01
 ```
 
@@ -92,6 +93,7 @@ python3 -B "$history_engine" --replay history-run --out replay
 | 論文版面 | 取自 lcdda geom-9 的幾何解析，整合頁面圖像、向量和文字，加入圖說靠下緣與跨頁候選規則。每頁保留預覽。掃描頁可指定本機 OCR，合成單張的多子圖不保證能逐格切出。 |
 | 整體重複 | 原檔、解碼像素、八種方向的 dHash 與 pHash。高位深灰階的預覽按各自最小最大值顯示，不能跨圖比較強度。 |
 | 局部比對 | 自製 OpenCV SIFT、RANSAC 和灰階對齊相關。每對跨圖取一個通過門檻的區域，圖內以 detailed 最多列八個候選。使用 `--mode enhanced` 可額外檢查同圖多尺度區塊。整圖相似命中優先顯示。classic 與 enhanced 每張最多列一個圖內候選。低紋理和小面積變更仍可能漏報。 |
+| 深入複核 | [`western-deep` 或 `general-deep`](v14.md) 保留先前結果，再對未命中圖對補查。 |
 | 跨圖膠片 | 先選出同類膠片，再用 [`--cross-review western`](v13.md) 比對不同泳道寬高、翻轉及共同位移。 |
 | 單圖膠片 | 僅在指定 --blot 時，對獨立單幀 8-bit 灰階或 RGB 類檔案執行亮度跳變與背景顆粒檢查。另在預覽圖檢查橫向條帶重複。無標記不排除拼接。 |
 | 圖表 | 比對 PDF 中連續、單調向右、至少 12 個頂點且至少 4 次轉折的向量折線，要求頂點數相同，檢查同向與橫軸反向。座標形狀相近無法證明數值重用。長條圖、點陣圖與表格可讀圖文，數值需人工確認。 |
