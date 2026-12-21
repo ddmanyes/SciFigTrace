@@ -72,3 +72,13 @@ python -B plugins/figure-audit/skills/screen-figures/scripts/audit.py scanned.pd
 ```sh
 uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/strips --cross-detail --out demo-strips
 ```
+
+## 幾何補查
+
+[三張合成短圖](geometry/)包含不同大小、亮度及方向的相同區域。在專案根目錄執行。
+
+```sh
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/geometry --cross-geometry guarded --out demo-geometry
+```
+
+以 `index.html` 對照 A 與 B。C 為獨立影像。用 `--cross-detail` 取代幾何選項，另給新輸出目錄即可對照舊流程。[來源範圍與判讀](../docs/v11.md) · [產生程式](geometry.py)

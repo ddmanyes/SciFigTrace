@@ -63,6 +63,20 @@ def smoke(folder):
             ):
                 raise RuntimeError(f"Wrong cached plugin file: {file.name}")
         scripts = installed / "skills/screen-figures/scripts"
+        extra = folder / (client + "-geometry")
+        run(
+            *python,
+            scripts / "audit.py",
+            ROOT / "samples/geometry",
+            "--cross-geometry",
+            "guarded",
+            "--out",
+            extra,
+        )
+        (candidate,) = json.loads((extra / "report.json").read_bytes())["findings"]
+        if candidate.get("method") != "cross_geometry" or not candidate["mirror"]:
+            raise RuntimeError(f"{client}: geometric overlap missing")
+        run(*python, scripts / "review.py", "verify", extra)
         report = folder / f"{client} 報告"
         run(
             *python,
@@ -125,7 +139,7 @@ def smoke(folder):
         ):
             raise RuntimeError(f"{client}: missing mirrored A/B sample finding")
         print(
-            f"{client} {version}: cached files, history CLI, evidence, review CSV, HTML and A/B mirror verified",
+            f"{client} {version}: cached files, geometric overlap, history CLI, evidence, review CSV, HTML and A/B mirror verified",
             flush=True,
         )
 

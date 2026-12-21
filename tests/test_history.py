@@ -230,10 +230,20 @@ class HistoryTests(unittest.TestCase):
                 ),
                 contextlib.redirect_stdout(io.StringIO()),
             ):
-                history.review(d, root, out, target, cross_detail=True)
+                old = root / "texture"
+                old.mkdir()
+                history.review(d, root, old, target, cross_detail=True)
+                history.review(d, root, out, target, cross_geometry="guarded")
+                previous = json.loads((old / "review/report.json").read_bytes())
+                self.assertTrue(previous["settings"]["cross_detail"])
+                self.assertNotIn("geometry_pairs", previous["coverage"])
             h = json.loads((out / "history.json").read_text())
             detail = json.loads((out / "review/report.json").read_bytes())
             self.assertTrue(detail["settings"]["cross_detail"])
+            self.assertEqual(h["summary"]["geometry_mode"], "guarded")
+            self.assertEqual(
+                h["summary"]["geometry_pairs"], detail["coverage"]["geometry_pairs"]
+            )
             self.assertEqual(
                 h["summary"]["texture_pairs"], detail["coverage"]["texture_pairs"]
             )

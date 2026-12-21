@@ -121,12 +121,12 @@ def interior(shape, matrix, points, warped, orig, wa, wb):
             ok += 1
             if all(max(abs(i - u), abs(j - v)) >= 12 for u, v in sites):
                 sites.append((i, j))
-    return dict(
-        cells=count,
-        agree=ok,
-        independent=len(sites),
-        passed=len(sites) >= 2 and ok >= 0.25 * count,
-    )
+    return {
+        "cells": count,
+        "agree": ok,
+        "independent": len(sites),
+        "passed": len(sites) >= 2 and ok >= 0.25 * count,
+    }
 
 
 def bounds(points, image):
@@ -164,21 +164,23 @@ def check(a, b, fit, flip):
         )
     )
     votes = interior(a.shape, matrix, p, warped, orig, wa, wb)
-    return dict(
-        kind="region",
-        method="cross_geometry",
-        box_a=boxes[0],
-        box_b=boxes[1],
-        mirror=flip,
-        unique_inliers=n,
-        correlation=round(g, 5),
-        texture_correlation=round(c, 5),
-        alignment_score=score,
-        scales=scales,
-        angle_deg=round(float(np.degrees(np.arctan2(matrix[1, 0], matrix[0, 0]))), 1),
-        guarded=guarded,
-        interior=votes,
-    )
+    return {
+        "kind": "region",
+        "method": "cross_geometry",
+        "box_a": boxes[0],
+        "box_b": boxes[1],
+        "mirror": flip,
+        "unique_inliers": n,
+        "correlation": round(g, 5),
+        "texture_correlation": round(c, 5),
+        "alignment_score": score,
+        "scales": scales,
+        "angle_deg": round(
+            float(np.degrees(np.arctan2(matrix[1, 0], matrix[0, 0]))), 1
+        ),
+        "guarded": guarded,
+        "interior": votes,
+    }
 
 
 def accepts(hit, mode):

@@ -194,7 +194,23 @@ def main():
     done = []
     for a in apps:
         steps = [] if existing[a] else [["marketplace", "add", str(ROOT)]]
-        steps.append(["add" if a == "codex" else "install", ID])
+        # A repeat Claude install may exit zero without updating its version record.
+        # Only refresh an existing user installation from the checked local source.
+        action = "add" if a == "codex" else "install"
+        if (
+            a == "claude"
+            and existing[a]
+            and any(
+                row.get("id") == ID
+                and row.get("scope") == "user"
+                and row.get("enabled") is True
+                and row.get("version")
+                and row["version"] != version
+                for row in host_list(a)
+            )
+        ):
+            action = "update"
+        steps.append([action, ID])
         for tail in steps:
             cmd = [shutil.which(a), "plugin", *tail]
             r = subprocess.run(cmd, check=False)

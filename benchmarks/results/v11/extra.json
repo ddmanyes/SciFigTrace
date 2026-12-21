@@ -1,0 +1,114 @@
+{
+  "extra_transformed": {
+    "all": {
+      "pairs": 90,
+      "papers": 90,
+      "v1": 35,
+      "v1_localized": 35,
+      "geometry_pairs": 55,
+      "geometry_hits": 52,
+      "geometry_ineligible": 0,
+      "focus_pairs": 2,
+      "focus_hits": 0,
+      "focus_ineligible": 0,
+      "guarded": 87,
+      "guarded_localized": 87,
+      "focus_localized": 0
+    },
+    "FACS": {
+      "pairs": 30,
+      "papers": 30,
+      "v1": 9,
+      "v1_localized": 9,
+      "geometry_pairs": 21,
+      "geometry_hits": 20,
+      "geometry_ineligible": 0,
+      "focus_pairs": 1,
+      "focus_hits": 0,
+      "focus_ineligible": 0,
+      "guarded": 29,
+      "guarded_localized": 29,
+      "focus_localized": 0
+    },
+    "Macroscopy": {
+      "pairs": 30,
+      "papers": 30,
+      "v1": 13,
+      "v1_localized": 13,
+      "geometry_pairs": 17,
+      "geometry_hits": 16,
+      "geometry_ineligible": 0,
+      "focus_pairs": 0,
+      "focus_hits": 0,
+      "focus_ineligible": 0,
+      "guarded": 29,
+      "guarded_localized": 29,
+      "focus_localized": 0
+    },
+    "Microscopy": {
+      "pairs": 30,
+      "papers": 30,
+      "v1": 13,
+      "v1_localized": 13,
+      "geometry_pairs": 17,
+      "geometry_hits": 16,
+      "geometry_ineligible": 0,
+      "focus_pairs": 1,
+      "focus_hits": 0,
+      "focus_ineligible": 0,
+      "guarded": 29,
+      "guarded_localized": 29,
+      "focus_localized": 0
+    }
+  },
+  "extra_unlabeled": {
+    "all": {
+      "pairs": 90,
+      "papers": 90,
+      "v1": 18,
+      "geometry_pairs": 72,
+      "geometry_hits": 3,
+      "geometry_ineligible": 0,
+      "focus_pairs": 39,
+      "focus_hits": 0,
+      "focus_ineligible": 0,
+      "guarded": 21
+    },
+    "FACS": {
+      "pairs": 30,
+      "papers": 30,
+      "v1": 14,
+      "geometry_pairs": 16,
+      "geometry_hits": 3,
+      "geometry_ineligible": 0,
+      "focus_pairs": 13,
+      "focus_hits": 0,
+      "focus_ineligible": 0,
+      "guarded": 17
+    },
+    "Macroscopy": {
+      "pairs": 30,
+      "papers": 30,
+      "v1": 0,
+      "geometry_pairs": 30,
+      "geometry_hits": 0,
+      "geometry_ineligible": 0,
+      "focus_pairs": 0,
+      "focus_hits": 0,
+      "focus_ineligible": 0,
+      "guarded": 0
+    },
+    "Microscopy": {
+      "pairs": 30,
+      "papers": 30,
+      "v1": 4,
+      "geometry_pairs": 26,
+      "geometry_hits": 0,
+      "geometry_ineligible": 0,
+      "focus_pairs": 26,
+      "focus_hits": 0,
+      "focus_ineligible": 0,
+      "guarded": 4
+    }
+  }
+}

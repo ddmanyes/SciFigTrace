@@ -20,7 +20,12 @@ The offline default is `--mode classic`. For a thorough screen, high recall, sma
 
 Use `--xfeat-dir` only with explicitly requested local ONNX weights and an environment with onnxruntime. Do not download models in a scan. Use `--index-dir` only with a private, user-selected, project-specific local folder. These features are optional. Report skipped checks and never share images, reports or feature caches.
 
-## SciFigTrace 1.0
+## SciFigTrace 1.1
+
+- For a requested cross-image check involving different scales, rotation, reflection, stronger cross-image matching or 跨圖幾何補查, use `--cross-geometry guarded`. It includes the previous `--cross-detail` pass. Prefer `strict` if the user asks for fewer review candidates. Reserve `explore` for an explicit broad search and identify findings below the guarded criteria. Without a request for an extra pass keep the default.
+- Check `coverage.geometry_pairs`, `geometry_hits`, `geometry_ineligible`, `geometry_failed` and `geometry_over_limit` separately. Each texture and geometry pass has a 512-pair budget. Review boxes, distinct positions, reflection and interior support. A correlation score does not give the probability of misconduct.
+- If specifically requested on a single known panel type, add one experimental `--cross-focus` value alongside geometry. Use `blot` for independent band neighborhoods, `microscopy` for interior texture or `scatter` for sparse dark points on a light background. Up to 128 remaining pairs are checked. Review `focus_*` coverage and `additional_regions`. Caution about common backgrounds and blot false alarms. Scatter did not add any real labeled FACS detections. Request original FCS files for verification. Do not apply a single focus to a mixed paper.
+
 
 - Inspect `coverage.scope` and `unchecked_images` even when the CLI returned 0. No eligible comparison or extraction-only output cannot support a negative finding. Tie each finding to the matching F number in the HTML and CSV. Report errors, partial comparisons, skipped scans and unverified material.
 - For cross-image patches, partial overlap across panels or 跨圖補查 add `--cross-detail`. It samples translation and horizontal reflection on up to 512 eligible unmatched image pairs. Report texture_pairs, texture_ineligible and texture_over_limit separately. Do not add these to whole or SIFT counts. This option is independent of within-image mode.

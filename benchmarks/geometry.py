@@ -8,11 +8,12 @@ import random
 import tempfile
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from pathlib import Path
 
 from PIL import Image, ImageEnhance, ImageOps
 
-from .cross import dataset, inside, panel_names, EDD
+from .cross import EDD, dataset, inside, panel_names
 from .external import BIO, CLS, IDD, audit, checked, digest, entries, prepare
 
 TEST = "680d13e74bda9fed3db245b464c927a0637396e6652f956f47bf257bb7ebcb91"
@@ -57,7 +58,9 @@ def transform(blob, flip):
 
 
 def cases(folder, dev, test_file):
-    read = lambda file, sha: json.loads(checked(file, sha).read_bytes())
+    def read(file, sha):
+        return json.loads(checked(file, sha).read_bytes())
+
     edd = read(folder / "edd_gt.json", EDD)
     idd = read(folder / "idd_gt.json", IDD)
     labels = read(folder / "classification.json", CLS)
@@ -117,16 +120,16 @@ def cases(folder, dev, test_file):
             break
 
 
-def run(case):
+def run(case, tier="guarded"):
     group, k, p, a, b, truth = case
-    result = dict(group=group, category=k, paper=p)
+    result = {"group": group, "category": k, "paper": p}
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         paths = [root / "a.png", root / "b.png"]
         for path, data in zip(paths, (a, b)):
             path.write_bytes(data)
         baseline = []
-        for mode in ("v1", "guarded"):
+        for mode in ("v1", tier):
             out = root / mode
             cfg = argparse.Namespace(
                 inputs=paths,
@@ -175,7 +178,7 @@ def run(case):
                     )
                 )
                 result[mode + "_localized"] = int(found and stage == mode)
-                if mode == "guarded":
+                if mode == tier:
                     result["focus_localized"] = int(found and stage == "focus")
     return result
 
@@ -205,9 +208,16 @@ if __name__ == "__main__":
     parser.add_argument("dev", type=Path)
     parser.add_argument("test_file", type=Path)
     parser.add_argument("--jobs", type=int, default=4)
+    parser.add_argument(
+        "--tier", choices=("guarded", "strict", "explore"), default="guarded"
+    )
     args = parser.parse_args()
     with ProcessPoolExecutor(max_workers=args.jobs) as pool:
         rows = list(
-            pool.map(run, cases(args.folder, args.dev, args.test_file), chunksize=4)
+            pool.map(
+                partial(run, tier=args.tier),
+                cases(args.folder, args.dev, args.test_file),
+                chunksize=4,
+            )
         )
     print(json.dumps(evaluate(rows), indent=2))

@@ -1,9 +1,8 @@
 """Extra local checks for a user-specified panel type. Never infer type or sample identity."""
 
+import bands
 import cv2 as cv
 import numpy as np
-
-import bands
 from cross_geometry import bandpass, normcorr
 
 LIMIT = 128
@@ -142,13 +141,13 @@ def locate(a, b, kind):
         if kind == "blot" and corr < 0.84:
             continue
         matches.append(
-            dict(
-                box_a=x,
-                box_b=y,
-                mirror=flip,
-                correlation=round(corr, 5),
-                detail_score=round(score, 5),
-            )
+            {
+                "box_a": x,
+                "box_b": y,
+                "mirror": flip,
+                "correlation": round(corr, 5),
+                "detail_score": round(score, 5),
+            }
         )
         if len(matches) == 4:
             break

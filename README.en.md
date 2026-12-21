@@ -2,11 +2,11 @@
 
 [繁體中文](README.md) · **English**
 
-[![Tests](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml/badge.svg)](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml)　**v1.0.0** · Codex CLI · Claude Code · Python 3.11+
+[![Tests](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml/badge.svg)](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml)　**v1.1.0** · Codex CLI · Claude Code · Python 3.11+
 
 **Scientific image reuse screening within and across papers**
 
-Previously Figure Audit. The GitHub repository, marketplace and plugin ID `figure-audit@lab-figure-tools` remain unchanged. [Upgrade and review guide](docs/v1.md) · [Benchmark results](benchmarks/v1.md) · [Releases](https://github.com/ddmanyes/figure-audit/releases)
+Previously Figure Audit. The GitHub repository, marketplace and plugin ID `figure-audit@lab-figure-tools` remain unchanged. [Upgrade and review guide](docs/v1.md) · [Benchmark results](benchmarks/v11.md) · [Releases](https://github.com/ddmanyes/figure-audit/releases)
 
 Screen research figures for repeated regions and trace matches back to PDF pages, captions and side-by-side evidence. The local engine runs without lcdda, API keys or a private literature database. It also works as a plugin for Codex and Claude Code.
 
@@ -16,11 +16,19 @@ Screen research figures for repeated regions and trace matches back to PDF pages
 
 In the [mouse exercise](samples/README.en.md), panel B deliberately reuses part of A. A and C can also trigger a match because their backgrounds look alike. Check the content inside each box and the acquisition records. A clean screen can still miss reuse.
 
-## What changed in 1.0
+## New in 1.1
 
-- **Cross-image overlaps**. Try `--cross-detail` with [three synthetic strips](samples/README.en.md#cross-image-check). A and B share a mirrored crop. C is independent.
-- **Review and verification**. Copy `review.csv` outside the report to record decisions. Use `review.py` to check report files and original sources or summarize the completed sheet. Inspect `coverage.scope` before interpreting empty results.
-- **Upgrades**. Keep the original installation source. The [1.0 guide](docs/v1.md) covers upgrades, evidence checks and older catalogs.
+Try `--cross-geometry guarded` when images may have been cropped, reflected or resized unevenly. It preserves earlier alerts, runs the same-scale texture pass, then checks unresolved pairs. The default stays unchanged. Both plugins and offline publication replay support this option.
+
+After downloading the project and installing uv, run this [synthetic example](samples/README.en.md#geometry-check) from the project root.
+
+```sh
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/geometry --cross-geometry guarded --out demo-geometry
+```
+
+Open `demo-geometry/index.en.html`. B reuses a reflected crop of A with new dimensions and contrast. C is independent. Expect one A/B match. Choose `strict` to reduce review volume or `explore` for a broader search. Give each run a fresh output directory.
+
+[Modes and limits](docs/v11.md) · [1.1 results](benchmarks/v11.md) · [Upgrade](docs/v1.md#升級--upgrade) · [Review sheets and verification](docs/v1.md)
 
 ## Install from GitHub
 
@@ -100,6 +108,7 @@ Supply an absolute path when working outside the project folder.
 | Task | Codex | Claude Code |
 |---|---|---|
 | Local review | `$screen-figures Run a detailed multi-region review of the mouse photos in samples/mice.pdf. Explain each match in English.` | `/figure-audit:screen-figures Review samples/mice.pdf in detailed mouse mode. Explain likely background matches in English.` |
+| Geometry | `$screen-figures Run guarded cross-image geometry on samples/geometry. Report matches and coverage.` | `/figure-audit:screen-figures Check samples/geometry with --cross-geometry guarded and explain the boxes.` |
 | Public search | `$compare-publications Find prior papers by the author and institution of DOI 10.1371/journal.pbio.3001783 and compare figures.` | `/figure-audit:compare-publications Compare DOI 10.1371/journal.pbio.3001783 to prior papers. State how many were compared.` |
 
 ## Checks and limitations
@@ -110,6 +119,8 @@ Supply an absolute path when working outside the project folder.
 | `--mode enhanced` | Adds multiscale, quarter-turn and mirrored patches within an image. Repeated dots can cause false positives. |
 | `--mode detailed` | Up to eight distinct within-image candidates and up to eight band pairs with `--blot`. Additional findings increase manual workload. |
 | `--cross-detail` | Check up to 512 otherwise unmatched pairs for partial overlaps at the same scale, including horizontal reflections. Available in literature replay. |
+| `--cross-geometry guarded` | Checks up to 512 remaining pairs for rotation, rescaling and reflection after texture screening. Alternatives include `strict` and `explore`. |
+| `--cross-focus blot`, `microscopy` or `scatter` | Experimental. Requires geometry and a known panel type. Checks up to 128 remaining pairs. Blots can add spurious matches. Scatter added no labeled EDD hits. |
 | `--panels` | Split separated raster panels and keep page coordinates. Check detected boundaries. |
 | `--ocr-dir DIR --ocr-lang eng` | Read scanned pages using a local Tesseract language file. Verify numbers manually. |
 | `--mouse --mouse-dark` | One dark mouse on lighter bedding. Only tested in a specific arena setting. |
@@ -125,7 +136,15 @@ Local screening does not upload images. Explicit online searches use [Europe PMC
 
 ## Evaluation
 
-In the [1.0 cross-image test](benchmarks/v1.md), alerts on 916 labeled pairs from 279 BioFors papers increased from 453 to 495. Both box centers matched the annotated regions in 218 pairs, up from 183. The tool still missed 421 pairs. The 916 mismatched controls had zero alerts and lack verified negative labels.
+On 916 known positive BioFors pairs from 279 papers, **guarded mode added 166 alerts, including 161 matches with both box centers inside annotated regions**. It missed 255 pairs. These data were used for development.
+
+| Same inputs | 1.0 with texture | 1.1 with guarded geometry |
+|---|---:|---:|
+| Labeled pairs flagged | 495/916 (54.04%) | 661/916 (72.16%) |
+| Both box centers localized | 218/916 | 379/916 |
+| Same-paper unlabeled pairs flagged | 41/1,830 | 55/1,830 |
+
+Unlabeled alerts measure review workload and cannot establish a false-positive rate. Detection on artificial transformations from 200 other papers rose from 32 to 133. That sample included 199 blots. A separate 90-paper supplement rose from 35 to 87 transformed matches, with three extra alerts on unlabeled pairs, all FACS. Check original FCS files. [Results by type, limitations and reproduction](benchmarks/v11.md)
 
 In the 0.5 paired [400-image evaluation](benchmarks/v05.md), detailed screening found eight more positive images. Both modes flagged the same two controls. Detailed screening produced 240 findings versus 138, so `classic` remains the default.
 

@@ -170,3 +170,24 @@ class Installation(unittest.TestCase):
         result = self.invoke("codex", "--check")
         self.assertIn("source conflict", result.stderr)
         self.assertNotEqual(result.returncode, 0)
+
+    def test_claude_upgrade_requires_updated_user_version(self):
+        self.responses(
+            "claude",
+            markets=[dict(name="lab-figure-tools", source="directory", path=str(ROOT))],
+            plugins=[
+                dict(
+                    id="figure-audit@lab-figure-tools",
+                    scope="user",
+                    version="1.0.0",
+                    enabled=True,
+                )
+            ],
+        )
+        # The stub acknowledges an update but still reports the old version.
+        run = self.invoke("claude")
+        self.assertNotEqual(run.returncode, 0)
+        self.assertIn("claude plugin list", run.stderr)
+        calls = (self.home / "claude.log").read_text(encoding="utf8")
+        self.assertIn("plugin update figure-audit@lab-figure-tools", calls)
+        self.assertNotIn("plugin install ", calls)

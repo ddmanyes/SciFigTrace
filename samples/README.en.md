@@ -69,3 +69,13 @@ The [strips folder](strips/) contains three synthetic 32-pixel-high strips. Run 
 ```sh
 uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/strips --cross-detail --out demo-strips
 ```
+
+## Geometry check
+
+[Three synthetic strips](geometry/) demonstrate a reflected crop with different dimensions and contrast. Run from the project root.
+
+```sh
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/geometry --cross-geometry guarded --out demo-geometry
+```
+
+Check A and B in `index.en.html`. C is independent. Replace the geometry option with `--cross-detail` and use a new output path for the earlier baseline. [Coordinates and interpretation](../docs/v11.md) · [Generator](geometry.py)
