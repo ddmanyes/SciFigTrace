@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 
 import numpy as np
@@ -200,7 +201,7 @@ class Review(unittest.TestCase):
         command("add", self.root / "source")
         result = command("add", self.root / "source")
         self.assertEqual(result["assets"], 3)
-        with sqlite3.connect(db) as conn:
+        with closing(sqlite3.connect(db)) as conn:
             self.assertEqual(conn.execute("PRAGMA integrity_check").fetchone()[0], "ok")
         previous = db.read_bytes()
         same = command("find", self.root / "source", "--out", self.root / "same")
