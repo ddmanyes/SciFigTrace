@@ -4,14 +4,14 @@
 
 2026-12-21。macOS arm64，Python 3.12.8，完整 89 項測試通過，含英文 OCR 及另裝的 FlowIO 1.4.0。離線重放、跨圖預算、失敗揭露、相同門線及文字、縮放框還原、既有警示補位置、獨立泳道及局部亮度均有測試。主方案已核對 [3,662 列與分組增量](benchmarks/v12.md)。這是開發回歸，另列未判讀圖對和人工變換。
 
-- 使用 Codex CLI 0.179.0 與 Claude Code 2.1.353 隔離設定檔，通過安裝前檢查、實際安裝、重裝、從同一目錄 1.1.0 升級，以及兩個快取的樣本與校驗。Claude 的市集和外掛嚴格檢查均通過。CI 對應平台與結論以[實際工作流程](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml)為準。
+- 使用 Codex CLI 0.179.0 與 Claude Code 2.1.353 隔離設定檔，通過安裝前檢查、實際安裝、重裝、從同一目錄 1.1.0 升級，以及兩個快取的樣本與校驗。Claude 的市集和外掛嚴格檢查均通過。CI 對應平台與結論以[實際工作流程](https://github.com/ddmanyes/SciFigTrace/actions/workflows/tests.yml)為準。
 - [合成樣本](samples/flow/)在兩個外掛快取及 uv 離線環境都只標 A/B。C 無警示。主框在複製區，兩側各三個虛線支持框。中英文 HTML 於 390 與 1,240 px 寬度完成本機瀏覽器檢查。檢查圖載入、證據位置及頁寬。[畫面](samples/flow-evidence.png)
 - FCS 以自製單資料集檔案測試。可分辨 DATA 相同但通道順序不同、通道相同但數值不同，拒絕截斷檔。另跑 uv 獨立依賴下載及 CLI。未使用病患或實際儀器檔案。無法驗證門控、圖檔對應或樣本身分。
 - 跨平台只在 CI 加裝選用 FlowIO，未新增基本依賴。[兩種語言的使用與限制](docs/v12.md) · [數據與重跑指令](benchmarks/v12.md)
 
 ## 1.1.0　跨圖幾何補查與安裝升級
 
-2026-12-21。macOS arm64，Python 3.12.8，81 項測試全部通過，含英文 OCR、原警示保留、左右不對稱鏡像的內部驗證、受控泳道與比例尺和共用座標軸反例、範例、預算上限、失敗與排除計數及離線重放。v1.0 小鼠示範結果只有版本和選項欄位更新。公開 CI 以[對應提交](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml)為準。
+2026-12-21。macOS arm64，Python 3.12.8，81 項測試全部通過，含英文 OCR、原警示保留、左右不對稱鏡像的內部驗證、受控泳道與比例尺和共用座標軸反例、範例、預算上限、失敗與排除計數及離線重放。v1.0 小鼠示範結果只有版本和選項欄位更新。公開 CI 以[對應提交](https://github.com/ddmanyes/SciFigTrace/actions/workflows/tests.yml)為準。
 
 - 兩個全新隔離環境各自從原目錄 1.0.0 升級到 1.1.0。驗證組合為 Codex CLI 0.179.0 與 Claude Code 2.1.353，以及 Codex CLI 0.179.0-alpha.5.1 與 Claude Code 2.1.288。後者直接重裝曾保留舊登記版本。修正後由安裝器對同來源、已啟用且版本不同的 Claude 使用者外掛執行更新，仍須回讀啟用版本。另測試全新安裝、重裝、來源衝突、兩個快取實際執行幾何範例與 PDF、校驗與覆核表。未測付費對話或商店上架。
 - [成對評測與分層追加](benchmarks/v11.md)保存主方案、探索功能、對照增量與抽樣限制。另在本機比對研究原型的 3,126 筆未警示紀錄，基本候選與座標相同。回查全部 300 組寬鬆候選，修正鏡像座標後嚴格檢查新增定位為 149 組。兩組合成短圖、實驗專項與小鼠 PDF 用途分開。
@@ -23,11 +23,11 @@
 
 [雙圖驗收](benchmarks/v1.md)列出所有類別。對先前保存的真實文獻快照重放，報告保留未取得候選與部分涵蓋的提醒。OCR 已用固定的英文語言檔測試，掃描小字仍有誤讀。CI 會核對語言檔 SHA-256 後使用它。[升級與資料交接](docs/v1.md)說明現有及新增欄位的限制。
 
-各平台以 [GitHub Actions](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml) 對應提交為準。公開安裝沿用 GitHub，未選定新授權。
+各平台以 [GitHub Actions](https://github.com/ddmanyes/SciFigTrace/actions/workflows/tests.yml) 對應提交為準。公開安裝沿用 GitHub，未選定新授權。
 
 ## 0.5.0　細查、雙語報告與本機圖庫
 
-2026-12-21，macOS 本機 62 項測試通過，包含以本機 eng.traineddata 處理掃描 PDF。未提供 SCIFIGTRACE_TEST_TESSDATA 的環境略過該項辨識測試，仍測試缺少語言檔時是否明確停止。使用獨立設定分別在 Codex CLI 0.179.0 與 Claude Code 2.1.353 安裝外掛、從安裝目錄執行小鼠範例與圖庫、再檢查重裝。未驗證付費對話。各平台以 [GitHub Actions](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml) 的實際結果為準。
+2026-12-21，macOS 本機 62 項測試通過，包含以本機 eng.traineddata 處理掃描 PDF。未提供 SCIFIGTRACE_TEST_TESSDATA 的環境略過該項辨識測試，仍測試缺少語言檔時是否明確停止。使用獨立設定分別在 Codex CLI 0.179.0 與 Claude Code 2.1.353 安裝外掛、從安裝目錄執行小鼠範例與圖庫、再檢查重裝。未驗證付費對話。各平台以 [GitHub Actions](https://github.com/ddmanyes/SciFigTrace/actions/workflows/tests.yml) 的實際結果為準。
 
 [0.5 細查、獨立資料與失敗案例](benchmarks/v05.md)
 
@@ -42,7 +42,7 @@
 | 範例 | [中文](samples/README.md)和[英文](samples/README.en.md)都有小鼠參考解答、合成折線圖與膠片接縫指令。 |
 | 未涵蓋範圍 | 未驗證 AI 服務登入、自然語言路由、組織管制環境、所有作業系統或套件版本。Claude Code 本機安裝驗證通過。官方目錄另有 LICENSE 缺漏與圖示提醒，本次未提交上架。 |
 
-在安裝 Python 依賴與兩個 CLI 後，執行 `python -B tests/host_smoke.py` 可用暫存設定重跑。各平台狀態見 [GitHub Actions](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml)。[離線測試](tests/)另涵蓋 CLI 失敗及 README 本地連結。範例中的匹配點數會因環境變化，驗收只要求預先安排的鏡像配對和可讀報告。
+在安裝 Python 依賴與兩個 CLI 後，執行 `python -B tests/host_smoke.py` 可用暫存設定重跑。各平台狀態見 [GitHub Actions](https://github.com/ddmanyes/SciFigTrace/actions/workflows/tests.yml)。[離線測試](tests/)另涵蓋 CLI 失敗及 README 本地連結。範例中的匹配點數會因環境變化，驗收只要求預先安排的鏡像配對和可讀報告。
 
 ## 0.4.0　多尺度檢查與重跑驗證
 

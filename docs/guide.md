@@ -10,7 +10,7 @@ Codex 和 Claude Code 共用兩個技能。`screen-figures` 只讀本機檔案�
 
 ## 安裝
 
-解壓整包，保留隱藏的兩個市集目錄。把解壓後的 `figure-audit` 放在固定的本機位置，在該資料夾開啟終端機。
+解壓整包，保留隱藏的兩個市集目錄。把解壓後含 `install.py` 的 SciFigTrace 專案資料夾放在固定的本機位置，在該資料夾開啟終端機。
 
 ```sh
 python3 install.py both --check

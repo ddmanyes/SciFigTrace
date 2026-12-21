@@ -34,7 +34,7 @@
 
 - [配對回歸](benchmarks/v11.md)保留原有警示，守住新增定位和同篇對照增幅的門檻。1.1 保守模式新增 166 組警示和 161 組雙框中心定位，另增 14/1,830 組同篇警示。保留顯式選項。研究原型的嚴格鏡像驗證已改用對齊座標，主方案不受影響。
 - 新測試保留原先 200 篇，人工變換命中 32 → 133，未標註對照 8 → 8。追加的 90 篇為 35 → 87 和 18 → 21。流式圖的額外警示與膠片專項的覆核負擔都需保留。後續優先找獨立實驗室、原圖及人工裁定的對照，針對小區域與非稀疏流式圖另行評估。
-- [本機驗證](VALIDATION.md)已完成，另見[兩平台操作](docs/v11.md)。跨系統測試與正式發布以 [CI](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml) 及 [GitHub Release](https://github.com/ddmanyes/figure-audit/releases/tag/v1.1.0) 為準。
+- [本機驗證](VALIDATION.md)已完成，另見[兩平台操作](docs/v11.md)。跨系統測試與正式發布以 [CI](https://github.com/ddmanyes/SciFigTrace/actions/workflows/tests.yml) 及 [GitHub Release](https://github.com/ddmanyes/SciFigTrace/releases/tag/v1.1.0) 為準。
 
 ---
 
@@ -51,7 +51,7 @@
 
 ## 1.0 驗收紀錄
 
-[雙圖比對](benchmarks/v1.md)達到本輪定位與錯配警示的增量目標。保留顯式選項，不變動預設。驗收後用同一批資料重跑，確認統計一致，兩次結果視為一次驗收。已測試 0.5 → 1.0 原目錄更新、舊圖庫匯入與新報告校驗，另見[驗證紀錄](VALIDATION.md)。三平台及發布狀態以對應提交的 [CI](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml) 與 [Release](https://github.com/ddmanyes/figure-audit/releases) 為準。
+[雙圖比對](benchmarks/v1.md)達到本輪定位與錯配警示的增量目標。保留顯式選項，不變動預設。驗收後用同一批資料重跑，確認統計一致，兩次結果視為一次驗收。已測試 0.5 → 1.0 原目錄更新、舊圖庫匯入與新報告校驗，另見[驗證紀錄](VALIDATION.md)。三平台及發布狀態以對應提交的 [CI](https://github.com/ddmanyes/SciFigTrace/actions/workflows/tests.yml) 與 [Release](https://github.com/ddmanyes/SciFigTrace/releases) 為準。
 
 # SciFigTrace 0.5 開發與驗收計畫
 

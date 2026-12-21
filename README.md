@@ -2,11 +2,11 @@
 
 **繁體中文** · [English](README.en.md)
 
-[![Tests](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml/badge.svg)](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml)　**v1.2.0**　·　Codex CLI　·　Claude Code　·　Python 3.11+
+[![Tests](https://github.com/ddmanyes/SciFigTrace/actions/workflows/tests.yml/badge.svg)](https://github.com/ddmanyes/SciFigTrace/actions/workflows/tests.yml)　**v1.2.0**　·　Codex CLI　·　Claude Code　·　Python 3.11+
 
 **科研圖像查重與跨論文比對**
 
-原名 Figure Audit。沿用 GitHub 網址、技能和 `figure-audit@lab-figure-tools` 外掛識別碼。[升級與覆核](docs/v1.md) · [跨圖驗收](benchmarks/v12.md) · [歷次版本](https://github.com/ddmanyes/figure-audit/releases)
+GitHub 專案已更名為 [ddmanyes/SciFigTrace](https://github.com/ddmanyes/SciFigTrace)。為相容既有安裝，外掛識別碼仍為 `figure-audit@lab-figure-tools`。[升級與覆核](docs/v1.md) · [跨圖驗收](benchmarks/v12.md) · [歷次版本](https://github.com/ddmanyes/SciFigTrace/releases)
 
 檢查研究論文與原始圖片裡的重複區域，將線索連回頁碼、圖說與對照圖。可以直接在本機跑，也可以安裝為 Codex 或 Claude Code 外掛。**本機引擎無需 lcdda、API 金鑰或私人文獻庫。**
 
@@ -46,28 +46,28 @@ uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/
 **Codex** 在終端機執行兩行。
 
 ```sh
-codex plugin marketplace add https://github.com/ddmanyes/figure-audit.git
+codex plugin marketplace add https://github.com/ddmanyes/SciFigTrace.git
 codex plugin add figure-audit@lab-figure-tools
 ```
 
 **Claude Code** 在終端機執行一行。
 
 ```sh
-claude plugin install figure-audit --marketplace https://github.com/ddmanyes/figure-audit.git
+claude plugin install figure-audit --marketplace https://github.com/ddmanyes/SciFigTrace.git
 ```
 
-重新開啟工作階段，試用[範例提示](#範例提示)。[下載小鼠 PDF](https://raw.githubusercontent.com/ddmanyes/figure-audit/main/samples/mice.pdf) 後提供實際路徑。外掛不含練習資料。**每個主機只需選一種安裝來源**。已從 GitHub 安裝者可跳過 `install.py`。若需要安裝前檢查、同時裝兩個主機或已下載 ZIP，可選擇下方[本機安裝](#從-github-直接安裝)。
+重新開啟工作階段，試用[範例提示](#範例提示)。[下載小鼠 PDF](https://raw.githubusercontent.com/ddmanyes/SciFigTrace/main/samples/mice.pdf) 後提供實際路徑。外掛不含練習資料。**每個主機只需選一種安裝來源**。已從 GitHub 安裝者可跳過 `install.py`。若需要安裝前檢查、同時裝兩個主機或已下載 ZIP，可選擇下方[本機安裝](#從-github-直接安裝)。
 
 ## 試跑範例
 
-不需安裝外掛或登入 AI 服務。先下載 [ZIP](https://github.com/ddmanyes/figure-audit/archive/refs/heads/main.zip) 並解壓，或使用 Git 取得專案。
+不需安裝外掛或登入 AI 服務。先下載 [ZIP](https://github.com/ddmanyes/SciFigTrace/archive/refs/heads/main.zip) 並解壓，或使用 Git 取得專案。
 
 ```sh
-git clone https://github.com/ddmanyes/figure-audit.git
-cd figure-audit
+git clone https://github.com/ddmanyes/SciFigTrace.git
+cd SciFigTrace
 ```
 
-若使用 ZIP，先進入解壓後含 `install.py` 的 `figure-audit-main` 目錄。所有指令在專案根目錄執行。已安裝 [uv](https://docs.astral.sh/uv/) 時只需一行，首次下載依賴需要網路。
+若使用 ZIP，先進入解壓後含 `install.py` 的 `SciFigTrace-main` 目錄。所有指令在專案根目錄執行。已安裝 [uv](https://docs.astral.sh/uv/) 時只需一行，首次下載依賴需要網路。
 
 ```sh
 uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/mice.pdf --mouse --mode detailed --out demo

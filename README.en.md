@@ -2,11 +2,11 @@
 
 [繁體中文](README.md) · **English**
 
-[![Tests](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml/badge.svg)](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml)　**v1.2.0** · Codex CLI · Claude Code · Python 3.11+
+[![Tests](https://github.com/ddmanyes/SciFigTrace/actions/workflows/tests.yml/badge.svg)](https://github.com/ddmanyes/SciFigTrace/actions/workflows/tests.yml)　**v1.2.0** · Codex CLI · Claude Code · Python 3.11+
 
 **Scientific image reuse screening within and across papers**
 
-Previously Figure Audit. The GitHub repository, marketplace and plugin ID `figure-audit@lab-figure-tools` remain unchanged. [Upgrade and review guide](docs/v1.md) · [Benchmark results](benchmarks/v12.md) · [Releases](https://github.com/ddmanyes/figure-audit/releases)
+The repository is now [ddmanyes/SciFigTrace](https://github.com/ddmanyes/SciFigTrace). The plugin ID remains `figure-audit@lab-figure-tools` for existing installations. [Upgrade and review guide](docs/v1.md) · [Benchmark results](benchmarks/v12.md) · [Releases](https://github.com/ddmanyes/SciFigTrace/releases)
 
 Screen research figures for repeated regions and trace matches back to PDF pages, captions and side-by-side evidence. The local engine runs without lcdda, API keys or a private literature database. It also works as a plugin for Codex and Claude Code.
 
@@ -46,25 +46,25 @@ Install Git, [uv](https://docs.astral.sh/uv/) and your preferred host, [Codex CL
 **Codex** runs these two terminal commands.
 
 ```sh
-codex plugin marketplace add https://github.com/ddmanyes/figure-audit.git
+codex plugin marketplace add https://github.com/ddmanyes/SciFigTrace.git
 codex plugin add figure-audit@lab-figure-tools
 ```
 
 **Claude Code** uses this terminal command.
 
 ```sh
-claude plugin install figure-audit --marketplace https://github.com/ddmanyes/figure-audit.git
+claude plugin install figure-audit --marketplace https://github.com/ddmanyes/SciFigTrace.git
 ```
 
-Start a new session. The plugin contains the tools. [Download the sample PDF](https://raw.githubusercontent.com/ddmanyes/figure-audit/main/samples/mice.pdf) separately and use its actual path in [your first prompt](#first-prompts).
+Start a new session. The plugin contains the tools. [Download the sample PDF](https://raw.githubusercontent.com/ddmanyes/SciFigTrace/main/samples/mice.pdf) separately and use its actual path in [your first prompt](#first-prompts).
 
 ## Run the sample
 
-You can try the standalone engine without an AI account or plugin. [Download the ZIP](https://github.com/ddmanyes/figure-audit/archive/refs/heads/main.zip), extract it and enter `figure-audit-main`, or use Git.
+You can try the standalone engine without an AI account or plugin. [Download the ZIP](https://github.com/ddmanyes/SciFigTrace/archive/refs/heads/main.zip), extract it and enter `SciFigTrace-main`, or use Git.
 
 ```sh
-git clone https://github.com/ddmanyes/figure-audit.git
-cd figure-audit
+git clone https://github.com/ddmanyes/SciFigTrace.git
+cd SciFigTrace
 ```
 
 Run **one** of these options in the folder containing `install.py`.
@@ -178,4 +178,4 @@ On 102 positive BioFors panels from 54 papers, detailed mode flagged 51 and loca
 - **Missing modules or wrong version**. Run the standalone example and retry `--check`. Check `codex plugin list --json` or `claude plugin list --json` for the enabled version. If one host fails during installation, the other may already have been installed.
 - **Remove the plugin**. Use `codex plugin remove figure-audit@lab-figure-tools` or `claude plugin uninstall figure-audit@lab-figure-tools`. Remove the marketplace only if you no longer need it.
 
-Run `python -B -m unittest discover -s tests -v` for offline tests. With both CLIs installed, `python -B tests/host_smoke.py` exercises the installer in temporary profiles and runs the sample from both caches. See [CI](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml), [validation records in Chinese](VALIDATION.md), [third-party notices](plugins/figure-audit/skills/screen-figures/scripts/notices/) and [image credits](samples/README.en.md#image-credits).
+Run `python -B -m unittest discover -s tests -v` for offline tests. With both CLIs installed, `python -B tests/host_smoke.py` exercises the installer in temporary profiles and runs the sample from both caches. See [CI](https://github.com/ddmanyes/SciFigTrace/actions/workflows/tests.yml), [validation records in Chinese](VALIDATION.md), [third-party notices](plugins/figure-audit/skills/screen-figures/scripts/notices/) and [image credits](samples/README.en.md#image-credits).
