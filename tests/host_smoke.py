@@ -97,6 +97,30 @@ def smoke(folder):
             raise RuntimeError(f"{client}: unexpected flow cytometry evidence")
         run(*python, scripts / "review.py", "verify", flow)
         print(f"{client}: FACS A/B with support, independent C clear")
+        for sample, method in [
+            ("mirrored", "western_lane"),
+            ("scaled", "western_windows"),
+        ]:
+            dest = folder / f"{client}-western-{sample}"
+            run(
+                *python,
+                scripts / "audit.py",
+                ROOT / "samples/western-blot" / sample,
+                "--cross-review",
+                "western",
+                "--out",
+                dest,
+            )
+            data = json.loads((dest / "report.json").read_bytes())
+            (hit,) = data["findings"]
+            if (hit.get("method"), hit["a"], hit["b"]) != (
+                method,
+                "I001",
+                "I002",
+            ) or data["coverage"]["review_western_hits"] != 1:
+                raise RuntimeError(f"{client}: missing {sample} Western blot evidence")
+            run(*python, scripts / "review.py", "verify", dest)
+            print(f"{client} {sample}: verified {method} on A/B, C clear")
         report = folder / f"{client} 報告"
         run(
             *python,

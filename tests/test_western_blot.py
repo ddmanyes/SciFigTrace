@@ -1,4 +1,4 @@
-"""Exercise both documented Western blot commands on the shipped fixtures."""
+"""Exercise the documented Western blot commands on the shipped fixtures."""
 
 import json
 import subprocess
@@ -34,7 +34,19 @@ class WesternBlot(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
             for page in ("index.html", "index.en.html"):
                 self.assertIn('id="F001"', (out / page).read_text(encoding="utf-8"))
-            return json.loads((out / "report.json").read_bytes())
+            doc = json.loads((out / "report.json").read_bytes())
+            if "western" in flags:
+                for page, label in (
+                    ("index.html", "共用對照"),
+                    ("index.en.html", "shared controls"),
+                ):
+                    text = (out / page).read_text(encoding="utf-8")
+                    self.assertIn("Western blot", text)
+                    self.assertIn(label, text)
+                    self.assertEqual(
+                        text.count("outline:2px dashed"), 2 if source == "scaled" else 0
+                    )
+            return doc
 
     def test_generator_reproduces_shipped_pixels(self):
         for name, image in panels().items():
@@ -62,3 +74,37 @@ class WesternBlot(unittest.TestCase):
         (hit,) = doc["findings"]
         self.assertEqual((hit["a"], hit["b"], hit["kind"]), ("I001", "I001", "band"))
         self.check_boxes(hit, 10, 154)
+
+    def test_mirrored_lane_has_one_localized_match(self):
+        doc = self.run_sample("mirrored", "--cross-review", "western")
+        self.assertEqual(doc["coverage"]["review_western_hits"], 1)
+        self.assertEqual(doc["coverage"]["review_western_pairs"], 3)
+        (h,) = doc["findings"]
+        self.assertEqual(
+            (h["a"], h["b"], h["method"], h["orientation"]),
+            ("I001", "I002", "western_lane", "flip_x"),
+        )
+        self.assertEqual(h["support"], [])
+        for field, left, right in [("box_a", 56, 100), ("box_b", 195, 249)]:
+            l, t, r, b = h[field]
+            self.assertTrue(left <= (l + r) / 2 < right and 10 <= (t + b) / 2 < 34)
+
+    def test_two_scaled_patches_are_independent(self):
+        doc = self.run_sample("scaled", "--cross-review", "western")
+        (h,) = doc["findings"]
+        self.assertEqual(
+            (h["a"], h["b"], h["method"], h["scale"]),
+            ("I001", "I002", "western_windows", 1.25),
+        )
+        (second,) = h["support"]
+        for key, base, step, width, y0, y1 in [
+            ("box_a", 60, 48, 36, 12, 32),
+            ("box_b", 150, 60, 45, 10, 35),
+        ]:
+            regions = sorted([h[key], second[key]])
+            self.assertLessEqual(regions[0][2], regions[1][0])
+            for j, (l, t, r, b) in enumerate(regions):
+                self.assertTrue(
+                    base + j * step <= (l + r) / 2 < base + j * step + width
+                )
+                self.assertTrue(y0 <= (t + b) / 2 < y1)

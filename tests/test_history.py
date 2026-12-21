@@ -237,6 +237,15 @@ class HistoryTests(unittest.TestCase):
                 extra = root / "flow-review"
                 extra.mkdir()
                 history.review(d, root, extra, target, cross_review="facs")
+                blot = root / "western-review"
+                blot.mkdir()
+                history.review(d, root, blot, target, cross_review="western")
+                western_doc = json.loads((blot / "history.json").read_bytes())
+                self.assertEqual(western_doc["summary"]["review_type"], "western")
+                self.assertIn("review_western_hits", western_doc["summary"])
+                self.assertIn(
+                    "Western blot", (blot / "index.html").read_text(encoding="utf-8")
+                )
                 result = json.loads((extra / "history.json").read_bytes())
                 self.assertEqual(result["summary"]["review_type"], "facs")
                 self.assertIn(

@@ -3,11 +3,12 @@
 import argparse
 from pathlib import Path
 
+import cv2 as cv
 import numpy as np
 from PIL import Image
 
 
-def panels(seed=1218):
+def strips(seed):
     rng = np.random.default_rng(seed)
     y, x = np.indices((46, 300))
 
@@ -21,18 +22,52 @@ def panels(seed=1218):
             field -= rng.uniform(85, 160) * np.exp(-band)
         return field.round().clip(0, 255).astype("uint8")
 
-    a, b, c, within = (strip() for _ in range(4))
+    return tuple(strip() for _ in range(4))
+
+
+def transformed(seed, scaled):
+    """Independently generated control C, unrelated background on B."""
+    a, _, b, _ = strips(seed)
+    c = strips(seed + 101)[2]
+    rng = np.random.default_rng(812 + seed)
+
+    def noisy(patch, shape, sigma):
+        resized = cv.resize(patch, shape, interpolation=cv.INTER_CUBIC)
+        noise = rng.normal(0, sigma, resized.shape)
+        return (resized + noise).clip(0, 255).round().astype("uint8")
+
+    if scaled:
+        # Two separated patches share a 1.25x transformation.
+        for x in (60, 108):
+            u = 150 + (x - 60) * 5 // 4
+            b[10:35, u : u + 45] = noisy(a[12:32, x : x + 36], (45, 25), 5)
+    else:
+        # Lane 2 becomes lane 5 after reflection and unequal width/height changes.
+        b[10:34, 195:249] = noisy(a[8:36, 56:100][:, ::-1], (54, 24), 3)
+    return a, b, c
+
+
+def panels(seed=1218):
+    a, b, c, within = strips(seed)
     # Across images, lane 2 in A reappears in lane 5 in B.
     noise = np.random.default_rng(2207).normal(0, 6, (22, 40))
     b[12:34, 202:242] = (a[12:34, 58:98] + noise).round().clip(0, 255)
     # Within one image, lane 1 reappears in lane 4.
     within[12:34, 154:194] = within[12:34, 10:50]
-    return {"across/A": a, "across/B": b, "across/C": c, "within": within}
+    images = {"across/A": a, "across/B": b, "across/C": c, "within": within}
+    for name, batch in (
+        ("mirrored", transformed(1311, False)),
+        ("scaled", transformed(1313, True)),
+    ):
+        for letter, image in zip("ABC", batch, strict=True):
+            images[f"{name}/{letter}"] = image
+    return images
 
 
 def build(out):
     out.mkdir(exist_ok=False)
-    (out / "across").mkdir()
+    for folder in ("across", "mirrored", "scaled"):
+        (out / folder).mkdir()
     for name, panel in panels().items():
         Image.fromarray(panel).save(out / (name + ".png"))
 
