@@ -2,11 +2,11 @@
 
 **繁體中文** · [English](README.en.md)
 
-[![Tests](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml/badge.svg)](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml)　**v0.5.0**　·　Codex CLI　·　Claude Code　·　Python 3.11+
+[![Tests](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml/badge.svg)](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml)　**v1.0.0**　·　Codex CLI　·　Claude Code　·　Python 3.11+
 
 **科研圖像查重與跨論文比對**
 
-原名 Figure Audit。沿用 GitHub 網址、技能和 `figure-audit@lab-figure-tools` 外掛識別碼。[新版操作](docs/v05.md) · [0.5 驗收結果](benchmarks/v05.md)
+原名 Figure Audit。沿用 GitHub 網址、技能和 `figure-audit@lab-figure-tools` 外掛識別碼。[1.0 升級與覆核](docs/v1.md) · [跨圖驗收](benchmarks/v1.md) · [歷次版本](https://github.com/ddmanyes/figure-audit/releases)
 
 檢查研究論文與原始圖片裡的重複區域，將線索連回頁碼、圖說與對照圖。可以直接在本機跑，也可以安裝為 Codex 或 Claude Code 外掛。**本機引擎無需 lcdda、API 金鑰或私人文獻庫。**
 
@@ -15,6 +15,12 @@
 ![小鼠照片示範。A 與 B 的藍綠框對應同一張照片的鏡像裁切，A 與 C 的橙框只對到背景。](samples/answer.jpg)
 
 上圖取自[小鼠練習](samples/README.md)。A 和 B 是刻意安排的鏡像裁切。A 和 C 也出現警示，但相符處僅是底部碎屑。**請核對框內內容與實驗紀錄。沒有警示仍可能漏掉重複。**
+
+## 1.0 可以直接試的功能
+
+- **跨圖局部補查**　用 `--cross-detail` 比對狹長圖、膠片或論文中的局部重用。內附[三張合成膠片](samples/README.md#跨圖補查)，A 與 B 有鏡像裁切，C 為獨立對照。
+- **人工覆核與檔案校驗**　用 `review.py` 核對檔案，再將 `review.csv` 複製到報告目錄外填寫。報告會區分沒有有效比對、檢查受限和已執行的初篩。[操作步驟](docs/v1.md)
+- **從 0.5 升級**　沿用原安裝來源，保留舊報告與圖庫。[升級指令](docs/v1.md#升級--upgrade)
 
 ## 從 GitHub 直接安裝
 
@@ -106,6 +112,7 @@ python3 install.py both
 | 日常初篩 | `--mode classic`（預設） | 保留 0.3 的檢查方式，圖內小區域容易漏判。 |
 | 同圖內的微小複製、旋轉或鏡像 | `--mode enhanced` | 增加多尺度區塊及部分原始尺寸檢查，規律圓點或標記可能誤報。 |
 | 同一張圖的多個區域 | `--mode detailed` | 每張最多八組圖內線索。加 `--blot` 可另列最多八組條帶。 |
+| 兩張圖的同尺度區塊 | `--cross-detail` | 對尚未命中的配對補查平移和水平鏡像，最多 512 組。可搭配既往文獻查詢。 |
 | PDF 子圖 | `--panels` | 在合成點陣圖找留白或分離區塊，保留頁碼和座標。 |
 | 掃描文字 | `--ocr-dir DIR --ocr-lang eng` | 使用指定的本機語言檔，數字與符號仍須人工複核。 |
 | 淺底單隻深色小鼠 | `--mouse --mouse-dark` | 只適用符合條件的影像，不能辨識個體。 |
@@ -127,7 +134,9 @@ python3 install.py both
 
 ## 實測表現
 
-新一批 [400 張配對實測](benchmarks/v05.md)中，細查多找到 8 張正例，誤報仍是同兩張對照。警示總數從 138 增至 240 筆，需更多人工複核。預設仍使用 `classic`。
+[1.0 跨圖實測](benchmarks/v1.md)用 279 篇 BioFors 來源的 916 組標註配對。命中由 453 增至 495 組，兩框中心均符合位置標註由 183 增至 218 組。仍有 421 組未命中。另有 916 組跨篇錯配對照，皆無警示，無人工陰性真值可供估算誤報率。
+
+0.5 的 [400 張配對實測](benchmarks/v05.md)中，細查多找到 8 張正例，誤報仍是同兩張對照。警示總數從 138 增至 240 筆，需更多人工複核。預設仍使用 `classic`。
 
 | 單圖內複製模式 | 正例命中 | 兩框通過定位 | 誤報 | 標註區域小於全圖 5% |
 |---|---:|---:|---:|---:|

@@ -1,5 +1,13 @@
 # SciFigTrace 驗證紀錄
 
+## 1.0.0　跨圖紋理、證據校驗與覆核交接
+
+2026-12-21，本機以 Python 3.12.8 完成 70 項測試。以獨立設定驗證 Codex CLI 0.179.0 和 Claude Code 2.1.353 的安裝、重裝與同一路徑 0.5.0 升級。舊報告可匯入，1.0 報告驗證已涵蓋原始檔異動、校驗碼不符、HTML 被改動，以及覆核表欄位變更或重複項。新測試也涵蓋低對比、獨立合成對照、跨圖補查達上限、無有效比較及只拆圖情境。未測試付費對話、主機登入或官方商店上架。
+
+[雙圖驗收](benchmarks/v1.md)列出所有類別。對先前保存的真實文獻快照重放，報告保留未取得候選與部分涵蓋的提醒。OCR 已用固定的英文語言檔測試，掃描小字仍有誤讀。CI 會核對語言檔 SHA-256 後使用它。[升級與資料交接](docs/v1.md)說明現有及新增欄位的限制。
+
+各平台以 [GitHub Actions](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml) 對應提交為準。公開安裝沿用 GitHub，未選定新授權。
+
 ## 0.5.0　細查、雙語報告與本機圖庫
 
 2026-12-21，macOS 本機 62 項測試通過，包含以本機 eng.traineddata 處理掃描 PDF。未提供 SCIFIGTRACE_TEST_TESSDATA 的環境略過該項辨識測試，仍測試缺少語言檔時是否明確停止。使用獨立設定分別在 Codex CLI 0.179.0 與 Claude Code 2.1.353 安裝外掛、從安裝目錄執行小鼠範例與圖庫、再檢查重裝。未驗證付費對話。各平台以 [GitHub Actions](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml) 的實際結果為準。

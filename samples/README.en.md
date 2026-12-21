@@ -61,3 +61,11 @@ The original training sheet retains the Figure Audit name to keep its bytes stab
 python -B samples/scan.py scanned.pdf
 python -B plugins/figure-audit/skills/screen-figures/scripts/audit.py scanned.pdf --panels --out reports/scan
 ```
+
+## Cross-image check
+
+The [strips folder](strips/) contains three synthetic 32-pixel-high strips. Run from the project root. Expect F001 to show a horizontal reflection between A and B. C is independent. This fixture checks behavior only. See the [answer key and verification steps](../docs/v1.md).
+
+```sh
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/strips --cross-detail --out demo-strips
+```

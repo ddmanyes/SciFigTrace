@@ -85,6 +85,32 @@ def links(p, english):
     return (" · " + " · ".join(text)) if text else ""
 
 
+def scope_status(c, english):
+    label = {
+        "no_comparisons": (
+            "未形成有效比對，請人工核對原圖。",
+            "No eligible comparison. Inspect the original files.",
+        ),
+        "limited": (
+            "部分檢查受限，請查閱下方涵蓋範圍。",
+            "Some checks were limited. Review the coverage below.",
+        ),
+        "extraction_only": (
+            "僅拆圖，沒有執行比對。",
+            "Extraction only. No comparisons were run.",
+        ),
+    }.get(c.get("scope"))
+    if not label:
+        return ""
+    ids = ", ".join(c["unchecked_images"])
+    suffix = ""
+    if ids and c.get("scope") != "extraction_only":
+        suffix = (
+            " No eligible image checks for " if english else " 未執行影像比對的項目　"
+        ) + esc(ids)
+    return f"<aside><strong>{label[int(english)]}</strong>{suffix}</aside>"
+
+
 def texture_status(c, english):
     if "texture_pairs" not in c:
         return ""
@@ -112,7 +138,7 @@ def english(r, head, image, line):
     )
     parts = [
         english_header(head),
-        '<a href="#pairs">Findings</a><a href="#pages">Pages</a><a href="#assets">Images</a><a href="report.json">JSON</a></nav>',
+        '<a href="#pairs">Findings</a><a href="#pages">Pages</a><a href="#assets">Images</a><a href="report.json">JSON</a><a href="review.csv" download>Review CSV</a><a href="manifest.json">Checksums</a></nav>',
         f"<header><small>LOCAL REPORT · {r['version']}</small><h1>{title}</h1>",
         "<p>Check captions, common controls, magnified views and original data. No result proves misconduct or authenticity. This report contains source material. Keep it private.</p></header><section>",
     ]
@@ -128,6 +154,7 @@ def english(r, head, image, line):
     parts.append(
         f"</section><p>{c['panels']} panel crops · {c['ocr_pages']} OCR pages · {c['small_skipped']} small placements skipped. Read the original page to verify OCR and layout.</p>"
     )
+    parts.append(scope_status(c, True))
     parts.append(texture_status(c, True))
     if not settings["extract_only"]:
         parts.append(
@@ -184,10 +211,14 @@ def english(r, head, image, line):
         "identical_pixels": "Identical decoded pixels",
         "identical_file": "Identical image bytes",
     }
+    if r["findings"]:
+        parts.append(
+            '<p>Save <a href="review.csv" download>the worksheet</a> outside the report. Edit only decision and note in your copy. Rows correspond to the finding IDs below.</p>'
+        )
     for i, f in enumerate(r["findings"], 1):
         k = f["kind"]
         parts.append(
-            f'<article class="finding {family(k)}"><h3><mark>{i:02}</mark>　{titles[k]}</h3>'
+            f'<article id="F{i:03d}" class="finding {family(k)}"><h3><mark>F{i:03d}</mark>　{titles[k]}</h3>'
         )
         if k == "trace":
             direction = (

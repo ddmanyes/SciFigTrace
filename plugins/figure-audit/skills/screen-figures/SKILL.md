@@ -20,7 +20,13 @@ The offline default is `--mode classic`. For a thorough screen, high recall, sma
 
 Use `--xfeat-dir` only with explicitly requested local ONNX weights and an environment with onnxruntime. Do not download models in a scan. Use `--index-dir` only with a private, user-selected, project-specific local folder. These features are optional. Report skipped checks and never share images, reports or feature caches.
 
-## SciFigTrace 0.5
+## SciFigTrace 1.0
+
+- Inspect `coverage.scope` and `unchecked_images` even when the CLI returned 0. No eligible comparison or extraction-only output cannot support a negative finding. Tie each finding to the matching F number in the HTML and CSV. Report errors, partial comparisons, skipped scans and unverified material.
+- For cross-image patches, partial overlap across panels or 跨圖補查 add `--cross-detail`. It samples translation and horizontal reflection on up to 512 eligible unmatched image pairs. Report texture_pairs, texture_ineligible and texture_over_limit separately. Do not add these to whole or SIFT counts. This option is independent of within-image mode.
+- Preserve the manifest_sha256 from the run. For a requested consistency check use `python3 -B "/absolute/skill/path/scripts/review.py" verify REPORT` and a trusted `--expect SHA256` if supplied. Optionally use `--sources FILE ...` in input order. Never claim this authenticates an experiment. Keep manual CSV copies outside the report. Only summarize decisions supplied by the user with `review.py summarize REPORT --sheet COPY --out NEW_JSON`. Never fill in a reviewer's decisions on their behalf.
+
+## Additional options
 
 Keep the existing plugin ID. Offer the local English report `index.en.html` or Traditional Chinese `index.html`. Respect the user's language. Reports let the user filter types and enlarge evidence. Coverage warnings and original captions are preserved.
 

@@ -19,7 +19,14 @@ def package_version(apps):
         PLUGIN / "skills" / name / "SKILL.md"
         for name in ("screen-figures", "compare-publications")
     ]
-    files.extend([SCRIPTS / "audit.py", SCRIPTS / "history.py", SCRIPTS / "catalog.py"])
+    files.extend(
+        [
+            SCRIPTS / "audit.py",
+            SCRIPTS / "history.py",
+            SCRIPTS / "catalog.py",
+            SCRIPTS / "review.py",
+        ]
+    )
     versions = set()
     for app in apps:
         folder = ".agents/plugins" if app == "codex" else ".claude-plugin"
@@ -52,6 +59,7 @@ def check_runtime(version):
         (SCRIPTS / "audit.py", "--version"),
         (SCRIPTS / "history.py", "--help"),
         (SCRIPTS / "catalog.py", "--help"),
+        (SCRIPTS / "review.py", "--help"),
     ]
     runners = []
     if sys.version_info >= (3, 11):  # noqa: UP036 - older launchers can use uv

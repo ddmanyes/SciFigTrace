@@ -82,6 +82,24 @@ def smoke(folder):
             stdout=subprocess.DEVNULL,
             timeout=60,
         )
+        run(
+            *python,
+            scripts / "review.py",
+            "verify",
+            report,
+            "--sources",
+            ROOT / "samples/mice.pdf",
+        )
+        run(
+            *python,
+            scripts / "review.py",
+            "summarize",
+            report,
+            "--sheet",
+            report / "review.csv",
+            "--out",
+            folder / (client + "-decisions.json"),
+        )
         database = folder / (client + "-catalog.sqlite")
         run(*python, scripts / "catalog.py", "--db", database, "add", report)
         run(
@@ -107,7 +125,7 @@ def smoke(folder):
         ):
             raise RuntimeError(f"{client}: missing mirrored A/B sample finding")
         print(
-            f"{client} {version}: cached files, history CLI, HTML and A/B mirror verified",
+            f"{client} {version}: cached files, history CLI, evidence, review CSV, HTML and A/B mirror verified",
             flush=True,
         )
 

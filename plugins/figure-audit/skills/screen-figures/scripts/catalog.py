@@ -15,6 +15,7 @@ from contextlib import closing
 from html import escape
 from pathlib import Path
 
+import review
 from PIL import Image
 from reproimage.analysis import compare, fingerprint
 
@@ -44,6 +45,8 @@ def entries(folder, adding):
     data = read(root / "report.json")
     if data.get("schema") != "figure-audit/1" or data["settings"]["extract_only"]:
         raise ValueError("Expected an analyzed report")
+    if str(data.get("version","")).startswith("1.") or (root / review.MANIFEST).exists():
+        review.verify(root)
     if data.get("warnings"):
         print("Partial report / 來源有涵蓋限制", folder.name, file=sys.stderr)
     pages = {p["id"]: p["page"] for p in data["pages"]}

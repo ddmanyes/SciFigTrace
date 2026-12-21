@@ -85,15 +85,15 @@ def locate(a, b):
                     candidates.append((votes, grain, corr, flip, box_a, box_b))
     if candidates:
         votes, grain, corr, flip, box_a, box_b = max(candidates, key=lambda t: t[:3])
-        return dict(
-            kind="region",
-            method="cross_texture",
-            a=a["id"],
-            b=b["id"],
-            box_a=box_a,
-            box_b=box_b,
-            mirror=flip,
-            correlation=corr,
-            texture_correlation=grain,
-            supported_quadrants=votes,
-        )
+        return {
+            "kind": "region",
+            "method": "cross_texture",
+            "a": a["id"],
+            "b": b["id"],
+            "box_a": box_a,
+            "box_b": box_b,
+            "mirror": flip,
+            "correlation": corr,
+            "texture_correlation": grain,
+            "supported_quadrants": votes,
+        }

@@ -1,10 +1,10 @@
 # SciFigTrace 使用手冊
 
-[新版功能與範例](v05.md)
+[1.0 升級、補查與人工覆核](v1.md) · [PDF、OCR 與圖庫](v05.md)
 
 [回到專案首頁](../README.md) · [小鼠照片練習](../samples/README.md) · [新版模式](modes.md) · [基準測試](../benchmarks/v04.md)
 
-Codex 和 Claude Code 共用兩個技能。`screen-figures` 只讀本機檔案，`compare-publications` 在使用者要求時才連線查找既往公開論文。無需 lcdda、帳號、API 金鑰或資料庫服務。可讀 PDF 文字、圖說與表格，並將重複影像線索連回出處。這是一版供試用的研究工具。判讀時仍須回到圖說、原始影像與實驗紀錄。
+Codex 和 Claude Code 共用兩個技能。`screen-figures` 只讀本機檔案，`compare-publications` 在使用者要求時才連線查找既往公開論文。無需 lcdda、帳號、API 金鑰或資料庫服務。可讀 PDF 文字、圖說與表格，並將重複影像線索連回出處。本機分析用於研究影像初篩。判讀時仍須回到圖說、原始影像與實驗紀錄。
 
 ## 安裝
 
@@ -15,7 +15,7 @@ python3 install.py both --check
 python3 install.py both
 ```
 
-只裝一邊可將 `both` 改為 `codex` 或 `claude`。請使用支援 plugin 命令的 Codex CLI 或 Claude Code。安裝器會向選定主機註冊本機市集並安裝外掛，請勿移走來源資料夾。只使用一個來源。若已從 GitHub 直接安裝，無需執行此本機安裝器。執行 `--check` 時會驗證查圖、文獻比對與本機圖庫三個程式能啟動，並查詢市集來源。首次執行 uv 可能下載依賴。若同名市集來自另一個路徑，先以 `codex plugin marketplace list` 或 `claude plugin marketplace list` 確認，回原資料夾更新。詳見[首頁](../README.md#安裝外掛)。
+只裝一邊可將 `both` 改為 `codex` 或 `claude`。請使用支援 plugin 命令的 Codex CLI 或 Claude Code。安裝器會向選定主機註冊本機市集並安裝外掛，請勿移走來源資料夾。只使用一個來源。若已從 GitHub 直接安裝，無需執行此本機安裝器。執行 `--check` 時會驗證查圖、文獻比對、本機圖庫和覆核四個程式能啟動，並查詢市集來源。首次執行 uv 可能下載依賴。若同名市集來自另一個路徑，先以 `codex plugin marketplace list` 或 `claude plugin marketplace list` 確認，回原資料夾更新。詳見[首頁](../README.md#安裝外掛)。
 
 執行引擎需 Python 3.11 以上、NumPy、Pillow、opencv-python-headless 及 PyMuPDF。已有依賴就能直接執行。若缺套件，可用 [uv](https://docs.astral.sh/uv/) 依腳本內的版本範圍準備隔離環境。先在無研究資料的情況執行一次，初次下載需要網路。
 

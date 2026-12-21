@@ -329,7 +329,7 @@ def pdf_source(path, src, out, report, add, warn, ocr=None):
                     warn(p["id"], "部分區塊未配對圖說，請人工確認")
 
 
-def trace_pairs(traces, against=None):
+def trace_pairs(traces, against=None, coverage=None):
     # Same number of points, same x progression and detailed y shape, up to
     # translation and independent positive scales. Compare geometry, not data.
     from collections import defaultdict
@@ -350,6 +350,8 @@ def trace_pairs(traces, against=None):
                     t["page"].split("-")[0], {"images": 0, "local": 0, "traces": 0}
                 )
                 bucket["traces"] += 1
+            if coverage is not None:
+                coverage["trace_pairs"] += 1
             dev = float(np.max(np.abs(n - b)))
             backwards = float(np.max(np.abs(reverse - b)))
             if min(dev, backwards) <= 0.002:

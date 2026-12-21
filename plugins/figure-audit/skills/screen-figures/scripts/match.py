@@ -296,6 +296,9 @@ def screen(out, report, blot, emit, warn, model=None, index=None):
         )
         for obj in items:
             obj["can_search"] = cross_texture.eligible(obj["gray"])
+    asset_by_id = {a["id"]: a for a in report["assets"]}
+    for row in asset_by_id.values():
+        row.update(whole_pairs=0, local_pairs=0)
     for a, b in combinations(items, 2):
         if a["id"] in members[b["id"]] or b["id"] in members[a["id"]]:
             continue
@@ -304,6 +307,8 @@ def screen(out, report, blot, emit, warn, model=None, index=None):
         try:
             hit = compare(a["fp"], b["fp"])
             c["whole_pairs"] += 1
+            for row in (a, b):
+                asset_by_id[row["id"]]["whole_pairs"] += 1
             if cross:
                 bucket = counts.setdefault(
                     b["source"], {"images": 0, "local": 0, "traces": 0}
@@ -322,6 +327,8 @@ def screen(out, report, blot, emit, warn, model=None, index=None):
             if a["features"] and b["features"]:
                 region = local(a, b)
                 c["local_pairs"] += 1
+                for row in (a, b):
+                    asset_by_id[row["id"]]["local_pairs"] += 1
                 if cross:
                     bucket["local"] += 1
                 if region and not hit:
@@ -340,6 +347,8 @@ def screen(out, report, blot, emit, warn, model=None, index=None):
                 else:
                     result = cross_texture.locate(a, b)
                     c["texture_pairs"] += 1
+                    for row in (a, b):
+                        asset_by_id[row["id"]]["local_pairs"] += 1
                     if cross:
                         bucket["texture"] = bucket.get("texture", 0) + 1
                     if result:

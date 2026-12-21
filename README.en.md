@@ -2,11 +2,11 @@
 
 [繁體中文](README.md) · **English**
 
-[![Tests](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml/badge.svg)](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml)　**v0.5.0** · Codex CLI · Claude Code · Python 3.11+
+[![Tests](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml/badge.svg)](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml)　**v1.0.0** · Codex CLI · Claude Code · Python 3.11+
 
 **Scientific image reuse screening within and across papers**
 
-Previously Figure Audit. The GitHub repository, marketplace and plugin ID `figure-audit@lab-figure-tools` remain unchanged. [New modes and commands](docs/v05.md) · [Benchmark results](benchmarks/v05.md)
+Previously Figure Audit. The GitHub repository, marketplace and plugin ID `figure-audit@lab-figure-tools` remain unchanged. [Upgrade and review guide](docs/v1.md) · [Benchmark results](benchmarks/v1.md) · [Releases](https://github.com/ddmanyes/figure-audit/releases)
 
 Screen research figures for repeated regions and trace matches back to PDF pages, captions and side-by-side evidence. The local engine runs without lcdda, API keys or a private literature database. It also works as a plugin for Codex and Claude Code.
 
@@ -15,6 +15,12 @@ Screen research figures for repeated regions and trace matches back to PDF pages
 ![The blue-green boxes match a mirrored crop. The orange boxes match only bedding.](samples/answer.jpg)
 
 In the [mouse exercise](samples/README.en.md), panel B deliberately reuses part of A. A and C can also trigger a match because their backgrounds look alike. Check the content inside each box and the acquisition records. A clean screen can still miss reuse.
+
+## What changed in 1.0
+
+- **Cross-image overlaps**. Try `--cross-detail` with [three synthetic strips](samples/README.en.md#cross-image-check). A and B share a mirrored crop. C is independent.
+- **Review and verification**. Copy `review.csv` outside the report to record decisions. Use `review.py` to check report files and original sources or summarize the completed sheet. Inspect `coverage.scope` before interpreting empty results.
+- **Upgrades**. Keep the original installation source. The [1.0 guide](docs/v1.md) covers upgrades, evidence checks and older catalogs.
 
 ## Install from GitHub
 
@@ -103,6 +109,7 @@ Supply an absolute path when working outside the project folder.
 | `--mode classic` | Default. Screens whole images, overlap and within-image reuse. Can miss small regions. |
 | `--mode enhanced` | Adds multiscale, quarter-turn and mirrored patches within an image. Repeated dots can cause false positives. |
 | `--mode detailed` | Up to eight distinct within-image candidates and up to eight band pairs with `--blot`. Additional findings increase manual workload. |
+| `--cross-detail` | Check up to 512 otherwise unmatched pairs for partial overlaps at the same scale, including horizontal reflections. Available in literature replay. |
 | `--panels` | Split separated raster panels and keep page coordinates. Check detected boundaries. |
 | `--ocr-dir DIR --ocr-lang eng` | Read scanned pages using a local Tesseract language file. Verify numbers manually. |
 | `--mouse --mouse-dark` | One dark mouse on lighter bedding. Only tested in a specific arena setting. |
@@ -118,7 +125,9 @@ Local screening does not upload images. Explicit online searches use [Europe PMC
 
 ## Evaluation
 
-In a new paired [400-image evaluation](benchmarks/v05.md), detailed screening found eight more positive images. Both modes flagged the same two controls. Detailed screening produced 240 findings versus 138, so `classic` remains the default.
+In the [1.0 cross-image test](benchmarks/v1.md), alerts on 916 labeled pairs from 279 BioFors papers increased from 453 to 495. Both box centers matched the annotated regions in 218 pairs, up from 183. The tool still missed 421 pairs. The 916 mismatched controls had zero alerts and lack verified negative labels.
+
+In the 0.5 paired [400-image evaluation](benchmarks/v05.md), detailed screening found eight more positive images. Both modes flagged the same two controls. Detailed screening produced 240 findings versus 138, so `classic` remains the default.
 
 | Within-image mode | Detected | Two boxes passed location check | False positives | Small areas under 5% |
 |---|---:|---:|---:|---:|

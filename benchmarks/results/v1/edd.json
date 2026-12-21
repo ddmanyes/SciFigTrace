@@ -1,0 +1,90 @@
+{
+  "source": "BioFors EDD",
+  "schema": "paired/1",
+  "idd_excluded_papers": 29,
+  "other_exclusions": 0,
+  "labeled": {
+    "all": {
+      "pairs": 916,
+      "source_papers": 279,
+      "base": 453,
+      "base_localized": 183,
+      "extended": 495,
+      "extended_localized": 218,
+      "extra_checked": 463
+    },
+    "Blot/Gel": {
+      "pairs": 463,
+      "source_papers": 145,
+      "base": 172,
+      "base_localized": 24,
+      "extended": 209,
+      "extended_localized": 56,
+      "extra_checked": 291
+    },
+    "FACS": {
+      "pairs": 82,
+      "source_papers": 23,
+      "base": 56,
+      "base_localized": 8,
+      "extended": 58,
+      "extended_localized": 8,
+      "extra_checked": 26
+    },
+    "Macroscopy": {
+      "pairs": 31,
+      "source_papers": 14,
+      "base": 19,
+      "base_localized": 5,
+      "extended": 19,
+      "extended_localized": 5,
+      "extra_checked": 12
+    },
+    "Microscopy": {
+      "pairs": 340,
+      "source_papers": 140,
+      "base": 206,
+      "base_localized": 146,
+      "extended": 209,
+      "extended_localized": 149,
+      "extra_checked": 134
+    }
+  },
+  "mismatched": {
+    "all": {
+      "pairs": 916,
+      "source_papers": 279,
+      "base": 0,
+      "extended": 0,
+      "extra_checked": 916
+    },
+    "Blot/Gel": {
+      "pairs": 463,
+      "source_papers": 145,
+      "base": 0,
+      "extended": 0,
+      "extra_checked": 463
+    },
+    "FACS": {
+      "pairs": 82,
+      "source_papers": 23,
+      "base": 0,
+      "extended": 0,
+      "extra_checked": 82
+    },
+    "Macroscopy": {
+      "pairs": 31,
+      "source_papers": 14,
+      "base": 0,
+      "extended": 0,
+      "extra_checked": 31
+    },
+    "Microscopy": {
+      "pairs": 340,
+      "source_papers": 140,
+      "base": 0,
+      "extended": 0,
+      "extra_checked": 340
+    }
+  }
+}

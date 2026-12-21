@@ -1,6 +1,6 @@
 {
   "schema": "figure-audit/1",
-  "version": "0.5.0",
+  "version": "1.0.0",
   "environment": {
     "python": "3.12.8",
     "numpy": "2.5.5",
@@ -15,6 +15,7 @@
     "panels": false,
     "ocr_language": null,
     "extract_only": false,
+    "cross_detail": false,
     "target_only": false,
     "blot": false,
     "mouse_dark": false,
@@ -188,8 +189,11 @@
       "features": 1100,
       "patch_checked": true,
       "detail_checked": true,
+      "whole_pairs": 2,
+      "local_pairs": 2,
       "mouse_method": "contrast",
-      "mouse_region": "preview/I001-foreground.png"
+      "mouse_region": "preview/I001-foreground.png",
+      "within_eligible": true
     },
     {
       "id": "I002",
@@ -233,8 +237,11 @@
       "features": 1101,
       "patch_checked": true,
       "detail_checked": true,
+      "whole_pairs": 2,
+      "local_pairs": 2,
       "mouse_method": "contrast",
-      "mouse_region": "preview/I002-foreground.png"
+      "mouse_region": "preview/I002-foreground.png",
+      "within_eligible": true
     },
     {
       "id": "I003",
@@ -278,8 +285,11 @@
       "features": 1100,
       "patch_checked": true,
       "detail_checked": true,
+      "whole_pairs": 2,
+      "local_pairs": 2,
       "mouse_method": "contrast",
-      "mouse_region": "preview/I003-foreground.png"
+      "mouse_region": "preview/I003-foreground.png",
+      "within_eligible": true
     }
   ],
   "traces": [],
@@ -367,6 +377,7 @@
   ],
   "warnings": [],
   "coverage": {
+    "trace_pairs": 0,
     "prepared": 3,
     "whole_pairs": 3,
     "local_pairs": 3,
@@ -386,7 +397,9 @@
     "assets": 3,
     "traces": 0,
     "candidates": 2,
-    "seam_checked": 0
+    "seam_checked": 0,
+    "unchecked_images": [],
+    "scope": "screened"
   },
   "status": "screened"
 }

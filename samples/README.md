@@ -64,3 +64,11 @@ python -B plugins/figure-audit/skills/screen-figures/scripts/audit.py synthetic/
 python -B samples/scan.py scanned.pdf
 python -B plugins/figure-audit/skills/screen-figures/scripts/audit.py scanned.pdf --panels --out reports/scan
 ```
+
+## 跨圖補查
+
+三張 32 像素高的合成膠片放在 [strips](strips/)。在專案根目錄執行下列指令，預期 F001 找出 A、B 的水平鏡像區塊，C 為獨立對照。實拍膠片有更多干擾，不能用本練習估計準確率。[參考答案及覆核流程](../docs/v1.md)
+
+```sh
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/strips --cross-detail --out demo-strips
+```

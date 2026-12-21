@@ -24,12 +24,13 @@ import numpy
 import panels
 import PIL
 import pymupdf
+import review
 from match import screen
 from pdf_parts import pdf_source, trace_pairs
 from PIL import Image
 from render import html_report
 
-VERSION = "0.5.0"
+VERSION = "1.0.0"
 EXT = {".jpg", ".jpeg", ".tif", ".tiff", ".png", ".bmp", ".webp", ".pdf"}
 MAX_FINDINGS = 500
 MAX_TRACES = 500
@@ -168,7 +169,7 @@ def run(args):
         "traces": [],
         "findings": [],
         "warnings": [],
-        "coverage": {},
+        "coverage": {"trace_pairs": 0},
     }
     if refs:
         report["settings"]["reference_sha256"] = [
@@ -267,7 +268,9 @@ def run(args):
             warn("trace", "折線已超過 500 條，只比對前 500 條")
         for row in itertools.islice(
             trace_pairs(
-                report["traces"][:MAX_TRACES], report["coverage"].get("against")
+                report["traces"][:MAX_TRACES],
+                report["coverage"].get("against"),
+                report["coverage"],
             ),
             MAX_FINDINGS + 1,
         ):
@@ -296,6 +299,37 @@ def run(args):
         candidates=len(report["findings"]),
         seam_checked=sum(bool(a.get("seam_checked")) for a in assets),
     )
+    c = report["coverage"]
+    unchecked = []
+    for asset in assets:
+        within = not report["settings"]["target_only"] and any(
+            asset.get(key)
+            for key in (
+                "features",
+                "patch_checked",
+                "detail_checked",
+                "native_checked",
+                "xfeat_checked",
+            )
+        )
+        asset["within_eligible"] = within
+        if not (asset.get("whole_pairs") or within or asset.get("seam_checked")):
+            unchecked.append(asset["id"])
+    c["unchecked_images"] = unchecked
+    if args.extract_only:
+        c["scope"] = "extraction_only"
+    elif len(unchecked) == len(assets) and not c["trace_pairs"]:
+        c["scope"] = "no_comparisons"
+    elif (
+        report["warnings"]
+        or unchecked
+        or c["truncated_assets"]
+        or c["small_skipped"]
+        or c.get("texture_ineligible")
+    ):
+        c["scope"] = "limited"
+    else:
+        c["scope"] = "screened"
     report["status"] = (
         "review_coverage"
         if report["warnings"]
@@ -309,9 +343,12 @@ def run(args):
     (out / "index.en.html").write_text(
         html_report(report, english=True), encoding="utf8"
     )
+    review.worksheet(out, report)
+    checksum = review.seal(out)
     print(
         json.dumps(
             {
+                "manifest_sha256": checksum,
                 "status": report["status"],
                 "coverage": report["coverage"],
                 "warnings": len(report["warnings"]),

@@ -27,7 +27,15 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install -r requirements.txt
+      - name: Check pinned English OCR data for the offline test
+        shell: bash
+        run: |
+          mkdir -p .test-ocr
+          curl -fsSL --retry 3 --max-time 90 https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/eng.traineddata -o .test-ocr/eng.traineddata
+          python -c "import hashlib,pathlib,sys; sys.exit(hashlib.sha256(pathlib.Path('.test-ocr/eng.traineddata').read_bytes()).hexdigest() != '7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2')"
       - run: python -B -m unittest discover -s tests -v
+        env:
+          SCIFIGTRACE_TEST_TESSDATA: ${{ github.workspace }}/.test-ocr
       - name: Install public CLI builds in the runner workspace
         run: npm install --no-fund --no-audit --prefix .host-cli @openai/codex@0.179.0 @anthropic-ai/claude-code@2.1.353
       - name: Use the temporary CLI directory

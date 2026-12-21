@@ -34,7 +34,7 @@ aside{border-left:4px solid #bf6c2a;background:#ffeedc;padding:15px;color:#62381
 code{font-size:13px;overflow-wrap:anywhere}p{margin:6px 0 12px}
 mark{background:#d6f1eb;color:#0f5c50;padding:4px 9px;border-radius:4px;font:600 13px system-ui}
 @media print{article,figure{break-inside:avoid}nav{display:none}body{background:white}section{background:white;color:#102a3b}}
-</style><main><nav><b class="brand">SciFigTrace</b><a href="index.en.html" lang="en">English</a><a href="#pairs">核對項目</a><a href="#pages">原文與圖表</a><a href="#assets">影像</a><a href="report.json">JSON</a></nav>"""
+</style><main><nav><b class="brand">SciFigTrace</b><a href="index.en.html" lang="en">English</a><a href="#pairs">核對項目</a><a href="#pages">原文與圖表</a><a href="#assets">影像</a><a href="report.json">JSON</a><a href="review.csv" download>覆核 CSV</a><a href="manifest.json">檔案校驗</a></nav>"""
 
 
 HEAD = HEAD.replace("</style>", reader.STYLES + "</style>")
@@ -106,7 +106,8 @@ def html_report(r, english=False):
         ]
     ]
     items.append("</section>")
-    items.append(reader.texture_status(c,False))
+    items.append(reader.scope_status(c, False))
+    items.append(reader.texture_status(c, False))
     if c["panels"] or c["ocr_pages"]:
         items.append(
             f'<p class="stats">分面裁切 {c["panels"]} 張 · OCR {c["ocr_pages"]} 頁。請對照原頁核對邊界與數字。子圖與整圖可能重複呈現同一事件。</p>'
@@ -185,11 +186,15 @@ def html_report(r, english=False):
             )
             + "</article>"
         )
+    if r["findings"]:
+        items.append(
+            '<p>請將<a href="review.csv" download>覆核表</a>另存到報告目錄外，在副本填寫 decision 和 note。F001 對應第 1 項。請保留原報告與校驗清單。</p>'
+        )
     items.append(reader.controls(r["findings"], False))
     for i, f in enumerate(r["findings"]):
         k = f["kind"]
         items.append(
-            f'<article class="finding {reader.family(k)}"><h3><mark>{i + 1:02d}</mark>　{TITLES[k]}</h3>'
+            f'<article id="F{i + 1:03d}" class="finding {reader.family(k)}"><h3><mark>F{i + 1:03d}</mark>　{TITLES[k]}</h3>'
         )
         if k == "trace":
             order = "橫軸反向後相似" if f["direction"] == "reverse_x" else "橫軸同向"

@@ -9,6 +9,10 @@
 
 ---
 
+## 1.0 驗收紀錄
+
+[雙圖比對](benchmarks/v1.md)達到本輪定位與錯配警示的增量目標。保留顯式選項，不變動預設。驗收後用同一批資料重跑，確認統計一致，兩次結果視為一次驗收。已測試 0.5 → 1.0 原目錄更新、舊圖庫匯入與新報告校驗，另見[驗證紀錄](VALIDATION.md)。三平台及發布狀態以對應提交的 [CI](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml) 與 [Release](https://github.com/ddmanyes/figure-audit/releases) 為準。
+
 # SciFigTrace 0.5 開發與驗收計畫
 
 基準為 Figure Audit 0.4.1（91adebd），保留 `figure-audit@lab-figure-tools`、兩個技能名稱和舊安裝網址。產品顯示名改為 SciFigTrace。各模組分別驗收。分析離線可用，OCR 只在要求時使用本機引擎，線上文獻查詢須明示。
