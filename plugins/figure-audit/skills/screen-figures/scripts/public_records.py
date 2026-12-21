@@ -39,7 +39,7 @@ def get(url, limit=16 * 1024**2):
         NoRedirect(), urllib.request.HTTPSHandler(context=ctx)
     )
     req = urllib.request.Request(
-        url, headers={"User-Agent": "FigureAudit/0.3 (public literature reader)"}
+        url, headers={"User-Agent": "FigureAudit/0.4 (public literature reader)"}
     )
     for attempt in range(3):
         try:

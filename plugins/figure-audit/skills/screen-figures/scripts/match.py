@@ -2,8 +2,12 @@
 
 from itertools import combinations
 
+import bands
 import cv2 as cv
+import deep
+import feature_index
 import numpy as np
+from patches import native_patches, patches
 from PIL import Image
 from reproimage.analysis import compare, fingerprint
 from splice import seams
@@ -124,10 +128,14 @@ def local(a, b, same=False, within_mirror=True):
         }
 
 
-def screen(out, report, blot, emit, warn):
+def screen(out, report, blot, emit, warn, model=None, index=None):
     cv.setNumThreads(1)
     cv.setRNGSeed(712)
     items = []
+    if index is not None:
+        report["coverage"].update(
+            index_hits=0, index_rebuilt=0, index_writes=0, index_write_failed=0
+        )
     cross = report["settings"].get("target_only", False)
     counts = report["coverage"].setdefault("against", {}) if cross else {}
     for a in report["assets"]:
@@ -139,7 +147,9 @@ def screen(out, report, blot, emit, warn):
             fp["file_sha256"] = a["sha256"]
             fp["pixel_sha256"] = a["pixel_digest"]
             a["hashes"] = {k: fp[k] for k in ("dhash", "phash")}
-            feat = features(img)
+            feat, mirror = feature_index.lookup(
+                index, img, features, report["coverage"], report["version"]
+            )
             a["features"] = len(feat[0]) if feat else 0
             obj = {
                 "id": a["id"],
@@ -147,11 +157,29 @@ def screen(out, report, blot, emit, warn):
                 "fp": fp,
                 "gray": img,
                 "features": feat,
-                "mirror": features(img[:, ::-1]) if feat else None,
+                "mirror": mirror,
             }
             items.append(obj)
-            if feat and not cross:
+            if not cross:
                 hit = local(obj, obj, True, report["settings"]["within_mirror"])
+                if not hit and report["settings"]["mode"] == "enhanced":
+                    if min(img.shape) >= 20 and np.ptp(img):
+                        a["patch_checked"] = True
+                        hit = patches(img, a["id"])
+                    w, h = a["size"]
+                    if (
+                        not hit
+                        and max(w, h) > 1200
+                        and w * h <= 5000000
+                        and min(w, h) >= 20
+                        and a["preview_minmax"] is None
+                    ):
+                        with Image.open(out / a["raw"]) as raw:
+                            a["native_checked"] = True
+                            hit = native_patches(raw, a)
+                if not hit and model and min(img.shape) >= 32:
+                    a["xfeat_checked"] = True
+                    hit = deep.match(img, a["id"], model)
                 if hit:
                     emit(hit)
             if blot and not a.get("page"):
@@ -160,8 +188,14 @@ def screen(out, report, blot, emit, warn):
                         raw.mode not in ("L", "RGB", "RGBA")
                         or getattr(raw, "n_frames", 1) > 1
                     ):
-                        warn(a["id"], "接縫僅檢查單張 8-bit 灰階或 RGB 影像")
+                        warn(a["id"], "接縫與條帶僅檢查單張 8-bit 灰階或 RGB 影像")
                     else:
+                        regions = bands.candidates(img)
+                        a["band_candidates"] = len(regions)
+                        if len(regions) > 100:
+                            warn(a["id"], "條帶超過上限，只比較面積最大的 100 個候選。")
+                        if pair := bands.best_pair(img, a["id"], regions):
+                            emit(pair)
                         a["seam_checked"] = True
                         for s in seams(np.asarray(raw.convert("L"))):
                             emit(dict(kind="seam", a=a["id"], **s))
@@ -172,7 +206,21 @@ def screen(out, report, blot, emit, warn):
         prepared=len(items),
         whole_pairs=0,
         local_pairs=0,
-        within_eligible=0 if cross else sum(i["features"] is not None for i in items),
+        within_eligible=0
+        if cross
+        else sum(
+            bool(
+                a.get("features")
+                or a.get("patch_checked")
+                or a.get("native_checked")
+                or a.get("xfeat_checked")
+            )
+            for a in report["assets"]
+        ),
+        sift_eligible=sum(i["features"] is not None for i in items),
+        patch_checked=sum(bool(a.get("patch_checked")) for a in report["assets"]),
+        native_checked=sum(bool(a.get("native_checked")) for a in report["assets"]),
+        xfeat_checked=sum(bool(a.get("xfeat_checked")) for a in report["assets"]),
     )
     # PDF composites follow their embedded resources in the extraction order.
     # Keep the second view as evidence without counting the same relation twice.

@@ -20,3 +20,8 @@ __pycache__/
 /*.zip
 **/.pytest_cache/
 **/.ruff_cache/
+/models/
+/private-index/
+*.features
+*.onnx
+*.onnx.data

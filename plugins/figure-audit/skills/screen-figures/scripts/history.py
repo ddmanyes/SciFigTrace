@@ -132,7 +132,7 @@ def summary_html(r):
     return "".join(html) + "</main></html>"
 
 
-def review(d, folder, out, target=None):
+def review(d, folder, out, target=None, index_dir=None):
     # Only process records verified at fetch time. Recheck each file at replay.
     if d.get("schema") != "figure-audit-search/1" or d.get("state") not in (
         "complete",
@@ -207,6 +207,7 @@ def review(d, folder, out, target=None):
                 blot=False,
                 extract_only=False,
                 target_only=True,
+                index_dir=index_dir,
             )
             audit.run(cfg)
             result = json.loads((detail / "report.json").read_text(encoding="utf8"))
@@ -257,6 +258,7 @@ def main():
     p.add_argument(
         "--replay", type=Path, help="Run offline using a completed result folder"
     )
+    p.add_argument("--index-dir", type=Path, help="Optional private local SIFT index")
     a = p.parse_args()
     os.umask(0o077)
     warnings.simplefilter("error", Image.DecompressionBombWarning)
@@ -274,7 +276,7 @@ def main():
     else:
         folder = out
         d = collect(a)
-    return review(d, folder, out, a.target)
+    return review(d, folder, out, a.target, index_dir=a.index_dir)
 
 
 if __name__ == "__main__":

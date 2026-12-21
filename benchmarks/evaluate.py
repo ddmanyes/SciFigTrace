@@ -6,6 +6,8 @@ import io
 import json
 import sys
 import tempfile
+import time
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from pathlib import Path
@@ -81,7 +83,25 @@ def overlaps(annotation, shape, preview, boxes):
     return best
 
 
-def score(path, row, baseline=False):
+def area_group(annotation, shape):
+    """Count each annotated pixel once across all events."""
+    total = shape[0] * shape[1]
+    mask = np.zeros(total, dtype=bool)
+    for event in annotation.split(";"):
+        runs = json.loads(event)
+        if not runs or len(runs) % 2:
+            raise ValueError("Invalid annotation")
+        end = 0
+        for start, size in zip(runs[::2], runs[1::2]):
+            if start <= end or size <= 0 or start - 1 + size > total:
+                raise ValueError("Invalid run")
+            end = start - 1 + size
+            mask[start - 1 : end] = True
+    amount = int(mask.sum()) * 100
+    return "lt5" if amount < 5 * total else "5to20" if amount < 20 * total else "ge20"
+
+
+def score(path, row, baseline=False, mode="classic", model=None):
     """Do not expose labels to the detector or pool other cases in its report."""
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "report"
@@ -89,6 +109,8 @@ def score(path, row, baseline=False):
             inputs=[path],
             out=out,
             no_within_mirror=baseline,
+            mode=mode,
+            xfeat_dir=model,
             max_assets=1,
             extract_only=False,
             blot=False,
@@ -113,6 +135,11 @@ def score(path, row, baseline=False):
         overlap = overlaps(row["annotation"], shape, asset["preview_size"], boxes)
     return {
         "case_id": row["case_id"],
+        "area_group": area_group(row["annotation"], shape) if positive else None,
+        "method": found[0].get("method", "sift") if found else None,
+        "sift_eligible": bool(report["coverage"]["sift_eligible"]),
+        "native_checked": bool(report["coverage"]["native_checked"]),
+        "xfeat_checked": bool(report["coverage"]["xfeat_checked"]),
         "sha256": asset["sha256"],
         "positive": positive,
         "detected": bool(found),
@@ -137,15 +164,26 @@ def main():
         action="store_true",
         help="Disable the new within-image mirror pass",
     )
+    parser.add_argument("--mode", choices=["classic", "enhanced"], default="classic")
+    parser.add_argument("--xfeat-dir", type=Path)
     parser.add_argument("--jobs", type=int, choices=range(1, 9), default=2)
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
+    if args.baseline and (args.mode != "classic" or args.xfeat_dir):
+        parser.error("--baseline is the pre-v0.3 check, not the v0.3 reference")
     rows = prepare(args.cache, args.per_class, offset=args.offset)
     paths = [args.cache / "train" / (row["case_id"] + ".png") for row in rows]
     args.out.mkdir(mode=0o700, parents=True, exist_ok=False)
     cases = []
+    started = time.monotonic()
     with ProcessPoolExecutor(max_workers=args.jobs) as pool:
-        for case in pool.map(partial(score, baseline=args.baseline), paths, rows):
+        for case in pool.map(
+            partial(
+                score, baseline=args.baseline, mode=args.mode, model=args.xfeat_dir
+            ),
+            paths,
+            rows,
+        ):
             environment = case.pop("environment")
             settings = case.pop("settings")
             cases.append(case)
@@ -163,6 +201,20 @@ def main():
         "settings": settings,
         "box_min_coverage": 0.5,
         "summary": summarize(cases),
+        "positive_regions": {
+            k: summarize([c for c in cases if c["area_group"] == k])
+            for k in ("lt5", "5to20", "ge20")
+        },
+        "checked": {
+            k: sum(c[k] for c in cases)
+            for k in ("sift_eligible", "native_checked", "xfeat_checked")
+        },
+        "hits": {
+            group: dict(Counter(c["method"] for c in cases if c["category"] == group))
+            for group in ("tp", "fp")
+        },
+        "jobs": args.jobs,
+        "seconds": round(time.monotonic() - started, 2),
     }
     for name, data in [("cases", cases), ("summary", result)]:
         (args.out / f"{name}.json").write_text(

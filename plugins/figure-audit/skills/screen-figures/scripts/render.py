@@ -10,6 +10,7 @@ TITLES = {
     "within": "圖內局部重疊",
     "trace": "折線形狀相同或接近",
     "seam": "垂直接縫線索",
+    "band": "同張膠片的條帶紋理相似",
 }
 HEAD = """<!doctype html><html lang="zh-Hant"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -98,6 +99,18 @@ def html_report(r):
         items.append(
             "<p>只比較 D001 和其他來源。同一張圖可能有內嵌影像及版面合成圖，候選數量不代表獨立事件數。未執行單圖內查重。</p>"
         )
+    if r["settings"].get("mouse"):
+        links = "　".join(
+            f'<a href="{a["mouse_region"]}">{a["id"]} 前景</a>'
+            if a["mouse_region"] != "unknown"
+            else a["id"] + " 無法區分"
+            for a in assets.values()
+        )
+        items.append(
+            "<aside>小鼠照片按亮度估計前景（白色），可能包含手套或器材。請人工核對，無法由此辨認個體。<br>"
+            + links
+            + "</aside>"
+        )
     if r["warnings"]:
         items.append(
             "<aside><b>涵蓋範圍受限</b>"
@@ -107,6 +120,14 @@ def html_report(r):
             + "</aside>"
         )
     if not r["settings"]["extract_only"]:
+        if not r["settings"].get("target_only"):
+            items.append(
+                f'<p class="sub">多尺度區塊檢查 {c["patch_checked"]} 張，原始尺寸複查 {c["native_checked"]} 張，XFeat 檢查 {c["xfeat_checked"]} 張。各階段可能涵蓋同一張圖。</p>'
+            )
+        if "index_hits" in c:
+            items.append(
+                f'<p class="sub">本機索引重用 {c["index_hits"]} 項，重建 {c["index_rebuilt"]} 項，寫入失敗 {c["index_write_failed"]} 項。</p>'
+            )
         items.append(
             f'<p class="sub">整圖比較 {c["whole_pairs"]} 對，局部跨圖比較 {c["local_pairs"]} 對，可做圖內比對 {c["within_eligible"]} 張，接縫檢查 {c["seam_checked"]} 張。略過 {c["small_skipped"]} 個小型 PDF 圖件。</p>'
         )
@@ -142,7 +163,16 @@ def html_report(r):
                     orientation = "鏡像對齊" if f.get("mirror") else "一般對齊"
                     ra = box_fraction(a, f["box_a"])
                     rb = box_fraction(b, f["box_b"])
-                    text = f"{orientation}。框占各圖 {ra:.1%} 與 {rb:.1%}。框內有 {f['unique_inliers']} 個相符特徵點，對齊後灰階相關係數 {f['correlation']:.3f}。框線只表示特徵分布範圍。請先排除相同的背景物件、標題文字、圖例或比例尺。"
+                    method = {
+                        "exact_texture": "等像素區塊",
+                        "patch": "多尺度區塊",
+                        "xfeat": "XFeat 深度特徵",
+                    }.get(f.get("method"), "SIFT")
+                    if f.get("native_size"):
+                        method += "（原始尺寸）"
+                    text = f"{method}，{orientation}。框占各圖 {ra:.1%} 與 {rb:.1%}。有 {f['unique_inliers']} 個支持配對位置，對齊後灰階相關係數 {f['correlation']:.3f}。框線只表示特徵分布範圍。請先排除相同的背景物件、標題文字、圖例或比例尺。"
+                elif k == "band":
+                    text = f"灰階相關 {f['correlation']:.3f}，局部紋理相關 {f['texture_correlation']:.3f}。請核對未裁切原圖、泳道標記與共同對照。圖內查重可能指向同一處。"
                 elif k == "similar":
                     text = f"比對方向 {f['orientation']}，dHash 距離 {f['dhash_distance']}、pHash 距離 {f['phash_distance']}。相似版面也會入選。"
                 else:
@@ -150,6 +180,15 @@ def html_report(r):
                 views = image(a, f.get("box_a")) + image(
                     b, f.get("box_b"), colour="#48e0e7"
                 )
+        if f.get("mouse_hint"):
+            hint = f["mouse_hint"]
+            label = {
+                "foreground": "主要落在估計前景",
+                "background": "主要落在背景，請先排除共同場景",
+                "mixed": "前景與背景混合",
+                "unknown": "前景不明",
+            }[hint["area"]]
+            text += " 小鼠照片核對提示　" + label + "。"
         if f.get("other_views"):
             text += f" 另有 {len(f['other_views'])} 組對應合成圖，詳見 JSON。"
         items.append(f'<p>{text}</p><div class="row">{views}</div></article>')

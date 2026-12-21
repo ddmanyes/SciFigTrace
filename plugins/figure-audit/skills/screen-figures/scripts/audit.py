@@ -17,6 +17,8 @@ import warnings
 from pathlib import Path
 
 import cv2
+import deep
+import mouse
 import numpy
 import PIL
 import pymupdf
@@ -25,7 +27,7 @@ from pdf_parts import pdf_source, trace_pairs
 from PIL import Image
 from render import html_report
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 EXT = {".jpg", ".jpeg", ".tif", ".tiff", ".png", ".bmp", ".webp", ".pdf"}
 MAX_FINDINGS = 500
 MAX_TRACES = 500
@@ -69,6 +71,27 @@ def run(args):
         raise ValueError("輸出位置已存在，請指定新的目錄")
     if any(p.is_dir() and p.resolve() in out.parents for p in args.inputs):
         raise ValueError("請將報告放在輸入資料夾之外，以免下次重複讀入")
+    model = getattr(args, "xfeat_dir", None)
+    if model:
+        if args.extract_only:
+            raise ValueError("拆圖模式無需 XFeat")
+        deep.load(model)
+    index = getattr(args, "index_dir", None)
+    if index is not None:
+        index = index.resolve()
+        if (
+            args.extract_only
+            or index == out
+            or out in index.parents
+            or any(
+                p.is_dir() and (index == p.resolve() or p.resolve() in index.parents)
+                for p in args.inputs
+            )
+        ):
+            raise ValueError(
+                "請使用輸入與報告資料夾以外的獨立索引目錄，拆圖模式不需要索引。"
+            )
+        index.mkdir(parents=True, exist_ok=True, mode=0o700)
     out.mkdir(parents=True, mode=0o700)
     for name in ("pages", "originals", "preview"):
         (out / name).mkdir()
@@ -89,6 +112,9 @@ def run(args):
             "extract_only": args.extract_only,
             "target_only": getattr(args, "target_only", False),
             "blot": args.blot,
+            "mouse": getattr(args, "mouse", False),
+            "mode": getattr(args, "mode", "classic"),
+            "xfeat": deep.REVISION if model else None,
             "within_mirror": not (
                 args.extract_only
                 or getattr(args, "target_only", False)
@@ -202,7 +228,9 @@ def run(args):
         except Exception as e:  # noqa: BLE001 - Preserve all other inputs and report per-item failures.
             warn(key, str(e))
     if not args.extract_only:
-        screen(out, report, args.blot, emit, warn)
+        screen(out, report, args.blot, emit, warn, model=model, index=index)
+        if report["settings"]["mouse"]:
+            mouse.annotate(out, report)
         if len(report["traces"]) > MAX_TRACES:
             warn("trace", "折線已超過 500 條，只比對前 500 條")
         for row in itertools.islice(
@@ -258,17 +286,27 @@ def run(args):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--version", action="version", version=VERSION)
+    p.add_argument("--mode", choices=("classic", "enhanced"), default="classic")
+    p.add_argument(
+        "--xfeat-dir",
+        type=Path,
+        help="Use local pinned XFeat ONNX files for an extra pass",
+    )
+    p.add_argument("--index-dir", type=Path, help="Optional private local SIFT index")
     p.add_argument("inputs", type=Path, nargs="+")
     p.add_argument("--out", required=True, type=Path)
     p.add_argument(
         "--max-assets", type=int, default=80, choices=range(1, 301), metavar="1..300"
     )
     mode = p.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--mouse", action="store_true", help="Add tentative foreground/background hints"
+    )
     mode.add_argument("--extract-only", action="store_true")
     mode.add_argument(
         "--blot",
         action="store_true",
-        help="Use the vertical seam heuristic on standalone blot images only.",
+        help="Check vertical seams and repeated bands on standalone blot images.",
     )
     args = p.parse_args()
     os.umask(0o077)
