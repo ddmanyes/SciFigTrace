@@ -95,9 +95,26 @@ uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/
 
 ## Western blot 查重範例
 
-兩個練習都使用[合成膠片](western-blot/)，每張由左至右共六道。請在專案根目錄執行，重跑時改用新的輸出目錄。安裝專案依賴後可用 `python samples/western_blot.py my-blots` 重建範例。[產生程式](western_blot.py)
+這些練習都使用[合成膠片](western-blot/)，每張由左至右共六道。請在專案根目錄執行，重跑時改用新的輸出目錄。安裝專案依賴後可用 `python samples/western_blot.py my-blots` 重建範例。[產生程式](western_blot.py)
 
-### 跨圖比對
+### 1.3 泳道鏡像與雙區塊縮放
+
+```sh
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/mirrored --cross-review western --out demo-mirrored
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/scaled --cross-review western --out demo-scaled
+```
+
+[鏡像泳道](western-blot/mirrored/)取 A 第 2 道 (56, 8) 的 44 × 28 px，左右翻轉後縮放到 54 × 24 px，放至 B 的 (195, 10) 並加入雜訊。開啟 `demo-mirrored/index.html`，預期只有 A/B 一組 `western_lane` 警示，方向為 `flip_x`。
+
+![左右翻轉的第 2 道與第 5 道](blot-mirrored.png)
+
+[雙區塊縮放](western-blot/scaled/)取 A 的 (60, 12) 及 (108, 12) 兩個 36 × 20 px 區塊，放大成 45 × 25 px，放至 B 的 (150, 10) 及 (210, 10) 並加入雜訊。開啟 `demo-scaled/index.html`，預期只有 A/B 一組 `western_windows` 警示及一個支持區。兩次都不應標出 C。
+
+![放大 1.25 倍的雙區塊與實線和虛線框](blot-scaled.png)
+
+### 舊版跨圖比對
+
+此獨立練習沿用 `blot`。使用 `western` 可能漏掉這個加入雜訊的單一小區塊，重現舊結果請使用下方指令。
 
 ```sh
 uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/across --cross-review blot --out demo-blot

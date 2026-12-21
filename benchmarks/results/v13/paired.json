@@ -1,0 +1,212 @@
+{
+  "edd": {
+    "all": {
+      "pairs": 916,
+      "papers": 279,
+      "alerts": 788,
+      "added": 35,
+      "added_papers": 15,
+      "western_checks": 114,
+      "western_small": 2,
+      "review_ineligible": 0,
+      "lanes": 24,
+      "windows": 11,
+      "located": 522,
+      "added_located": 34
+    },
+    "Blot/Gel": {
+      "pairs": 463,
+      "papers": 145,
+      "alerts": 382,
+      "added": 35,
+      "added_papers": 15,
+      "western_checks": 114,
+      "western_small": 2,
+      "review_ineligible": 0,
+      "lanes": 24,
+      "windows": 11,
+      "located": 220,
+      "added_located": 34
+    },
+    "without_961": {
+      "pairs": 414,
+      "papers": 144,
+      "alerts": 347,
+      "added": 23,
+      "added_papers": 14,
+      "western_checks": 88,
+      "western_small": 2,
+      "review_ineligible": 0,
+      "lanes": 12,
+      "windows": 11,
+      "located": 190,
+      "added_located": 22
+    },
+    "FACS": {
+      "pairs": 82,
+      "papers": 23,
+      "alerts": 77,
+      "added": 0,
+      "added_papers": 0,
+      "western_checks": 0,
+      "western_small": 0,
+      "review_ineligible": 0,
+      "lanes": 0,
+      "windows": 0,
+      "located": 53,
+      "added_located": 0
+    },
+    "Macroscopy": {
+      "pairs": 31,
+      "papers": 14,
+      "alerts": 25,
+      "added": 0,
+      "added_papers": 0,
+      "western_checks": 0,
+      "western_small": 0,
+      "review_ineligible": 0,
+      "lanes": 0,
+      "windows": 0,
+      "located": 11,
+      "added_located": 0
+    },
+    "Microscopy": {
+      "pairs": 340,
+      "papers": 140,
+      "alerts": 304,
+      "added": 0,
+      "added_papers": 0,
+      "western_checks": 0,
+      "western_small": 0,
+      "review_ineligible": 0,
+      "lanes": 0,
+      "windows": 0,
+      "located": 238,
+      "added_located": 0
+    }
+  },
+  "same": {
+    "all": {
+      "pairs": 1830,
+      "papers": 278,
+      "alerts": 80,
+      "added": 9,
+      "added_papers": 3,
+      "western_checks": 887,
+      "western_small": 4,
+      "review_ineligible": 6,
+      "lanes": 4,
+      "windows": 5
+    },
+    "Blot/Gel": {
+      "pairs": 924,
+      "papers": 144,
+      "alerts": 36,
+      "added": 9,
+      "added_papers": 3,
+      "western_checks": 887,
+      "western_small": 4,
+      "review_ineligible": 6,
+      "lanes": 4,
+      "windows": 5
+    },
+    "FACS": {
+      "pairs": 164,
+      "papers": 23,
+      "alerts": 19,
+      "added": 0,
+      "added_papers": 0,
+      "western_checks": 0,
+      "western_small": 0,
+      "review_ineligible": 0,
+      "lanes": 0,
+      "windows": 0
+    },
+    "Macroscopy": {
+      "pairs": 62,
+      "papers": 14,
+      "alerts": 6,
+      "added": 0,
+      "added_papers": 0,
+      "western_checks": 0,
+      "western_small": 0,
+      "review_ineligible": 0,
+      "lanes": 0,
+      "windows": 0
+    },
+    "Microscopy": {
+      "pairs": 680,
+      "papers": 140,
+      "alerts": 19,
+      "added": 0,
+      "added_papers": 0,
+      "western_checks": 0,
+      "western_small": 0,
+      "review_ineligible": 0,
+      "lanes": 0,
+      "windows": 0
+    }
+  },
+  "mismatched": {
+    "all": {
+      "pairs": 916,
+      "papers": 279,
+      "alerts": 0,
+      "added": 0,
+      "added_papers": 0,
+      "western_checks": 461,
+      "western_small": 2,
+      "review_ineligible": 0,
+      "lanes": 0,
+      "windows": 0
+    },
+    "Blot/Gel": {
+      "pairs": 463,
+      "papers": 145,
+      "alerts": 0,
+      "added": 0,
+      "added_papers": 0,
+      "western_checks": 461,
+      "western_small": 2,
+      "review_ineligible": 0,
+      "lanes": 0,
+      "windows": 0
+    },
+    "FACS": {
+      "pairs": 82,
+      "papers": 23,
+      "alerts": 0,
+      "added": 0,
+      "added_papers": 0,
+      "western_checks": 0,
+      "western_small": 0,
+      "review_ineligible": 0,
+      "lanes": 0,
+      "windows": 0
+    },
+    "Macroscopy": {
+      "pairs": 31,
+      "papers": 14,
+      "alerts": 0,
+      "added": 0,
+      "added_papers": 0,
+      "western_checks": 0,
+      "western_small": 0,
+      "review_ineligible": 0,
+      "lanes": 0,
+      "windows": 0
+    },
+    "Microscopy": {
+      "pairs": 340,
+      "papers": 140,
+      "alerts": 0,
+      "added": 0,
+      "added_papers": 0,
+      "western_checks": 0,
+      "western_small": 0,
+      "review_ineligible": 0,
+      "lanes": 0,
+      "windows": 0
+    }
+  }
+}

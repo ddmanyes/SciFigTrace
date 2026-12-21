@@ -92,9 +92,26 @@ Open `demo-flow/index.en.html`. Expect a single A/B alert, F001. Solid boxes mar
 
 ## Western blot examples
 
-Both exercises use [synthetic strips](western-blot/) with six lanes counted from the left. Run from the project root and choose new output directories for reruns. To regenerate the images with the project dependencies, run `python samples/western_blot.py my-blots`. [Generator](western_blot.py)
+These exercises use [synthetic strips](western-blot/) with six lanes counted from the left. Run from the project root and choose new output directories for reruns. To regenerate the images with the project dependencies, run `python samples/western_blot.py my-blots`. [Generator](western_blot.py)
 
-### Across images
+### 1.3 · Mirrored lane and scaled patches
+
+```sh
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/mirrored --cross-review western --out demo-mirrored
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/scaled --cross-review western --out demo-scaled
+```
+
+[Mirrored lane](western-blot/mirrored/) uses lane 2 of A. A 44 × 28 px patch at (56, 8) is flipped horizontally, resized to 54 × 24 px and placed at (195, 10) in B with added noise. Open `demo-mirrored/index.en.html`. Expect one A/B alert with method `western_lane` and orientation `flip_x`.
+
+![Mirrored lane in the bilingual report](blot-mirrored.en.png)
+
+[Scaled patches](western-blot/scaled/) uses two 36 × 20 px patches at (60, 12) and (108, 12) in A. They become 45 × 25 px at (150, 10) and (210, 10) in B with added noise. Open `demo-scaled/index.en.html`. Expect one A/B alert with `western_windows` and one supporting patch. Neither exercise should flag C.
+
+![Scaled patches with solid and dashed evidence boxes](blot-scaled.en.png)
+
+### Earlier cross-image check
+
+This separate exercise uses `blot`. The `western` mode can miss the noisy single patch in this earlier fixture. Use the command below to reproduce the earlier check.
 
 ```sh
 uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/across --cross-review blot --out demo-blot

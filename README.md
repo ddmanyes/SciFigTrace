@@ -2,19 +2,39 @@
 
 **繁體中文** · [English](README.en.md)
 
-[![Tests](https://github.com/ddmanyes/SciFigTrace/actions/workflows/tests.yml/badge.svg)](https://github.com/ddmanyes/SciFigTrace/actions/workflows/tests.yml)　**v1.2.0**　·　Codex CLI　·　Claude Code　·　Python 3.11+
+[![Tests](https://github.com/ddmanyes/SciFigTrace/actions/workflows/tests.yml/badge.svg)](https://github.com/ddmanyes/SciFigTrace/actions/workflows/tests.yml)　**v1.3.0**　·　Codex CLI　·　Claude Code　·　Python 3.11+
 
 **科研圖像查重與跨論文比對**
 
-GitHub 專案已更名為 [ddmanyes/SciFigTrace](https://github.com/ddmanyes/SciFigTrace)。為相容既有安裝，外掛識別碼仍為 `figure-audit@lab-figure-tools`。[升級與覆核](docs/v1.md) · [跨圖驗收](benchmarks/v12.md) · [歷次版本](https://github.com/ddmanyes/SciFigTrace/releases)
+GitHub 專案已更名為 [ddmanyes/SciFigTrace](https://github.com/ddmanyes/SciFigTrace)。為相容既有安裝，外掛識別碼仍為 `figure-audit@lab-figure-tools`。[升級與覆核](docs/v1.md) · [跨圖驗收](benchmarks/v13.md) · [歷次版本](https://github.com/ddmanyes/SciFigTrace/releases)
 
 檢查研究論文與原始圖片裡的重複區域，將線索連回頁碼、圖說與對照圖。可以直接在本機跑，也可以安裝為 Codex 或 Claude Code 外掛。**本機引擎無需 lcdda、API 金鑰或私人文獻庫。**
 
-[試跑範例](#試跑範例)　·　[Western blot](#western-blot-查重範例)　·　[安裝外掛](#從-github-直接安裝)　·　[使用手冊](docs/guide.md)　·　[新版驗收](benchmarks/v12.md)　·　[改善計畫](PLAN.md)　·　[歷次驗證](VALIDATION.md)
+[試跑範例](#試跑範例)　·　[Western blot](#western-blot-查重範例)　·　[安裝外掛](#從-github-直接安裝)　·　[使用手冊](docs/guide.md)　·　[新版驗收](benchmarks/v13.md)　·　[改善計畫](PLAN.md)　·　[歷次驗證](VALIDATION.md)
 
 ![小鼠照片示範。A 與 B 的藍綠框對應同一張照片的鏡像裁切，A 與 C 的橙框只對到背景。](samples/answer.jpg)
 
 上圖取自[小鼠練習](samples/README.md)。A 和 B 是刻意安排的鏡像裁切。A 和 C 也出現警示，但相符處僅是底部碎屑。**請核對框內內容與實驗紀錄。沒有警示仍可能漏掉重複。**
+
+## Western blot 查重範例
+
+**1.3 新功能**　選出要互相比對的 Western blot 膠片，使用 `--cross-review western`。程式保留整圖和一般補查的結果，再找兩處位移一致的紋理。若仍未命中，會分別校正泳道寬、高，比對單一條帶。
+
+下載 [main ZIP](https://github.com/ddmanyes/SciFigTrace/archive/refs/heads/main.zip) 並解壓，在專案根目錄用 [uv](https://docs.astral.sh/uv/) 執行。首次下載依賴需要網路。兩組都是合成圖，可在本機直接試跑，無需登入。
+
+```sh
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/mirrored --cross-review western --out demo-mirrored
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/scaled --cross-review western --out demo-scaled
+```
+
+![A 第 2 道與 B 第 5 道經左右翻轉及寬高校正後相符](samples/blot-mirrored.png)
+
+- **單一泳道**　開啟 `demo-mirrored/index.html`。A 第 2 道與 B 第 5 道相符，兩者經過左右翻轉及不同幅度的寬高變化。
+- **兩個區塊**　開啟 `demo-scaled/index.html`。A 的兩處紋理在 B 中放大 1.25 倍。實線標出主框，虛線標出支持相同位移的另一處。[查看報告](samples/blot-scaled.png)
+
+各次預期只有 A/B 一組警示，C 是獨立對照。重跑請換新的輸出目錄。混合 PDF 請先核對拆出的子圖。判讀時請比對泳道標示、原始曝光圖及共用對照。要查**同張膠片內**的重複條帶或接縫，請用 [`--blot`](samples/README.md#單圖比對)。
+
+[模式選擇與限制](docs/v13.md) · [輸入圖與預期位置](samples/README.md#western-blot-查重範例) · [驗收結果](benchmarks/v13.md)
 
 ## 1.2 流式圖查重
 
@@ -35,25 +55,10 @@ uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/
 | 流式圖，包含密集散點 | `--cross-review facs`，最多補查 128 組 |
 | 少量疑似縮放或極小的流式圖區域 | `--cross-review facs-deep`，最多 16 組，較慢且可能增加警示 |
 | 一般跨圖小區域 | `--cross-review general`，要求三個分離的內部區塊 |
-| 同類膠片或顯微圖 | `--cross-review blot` 或 `--cross-review microscopy`，含探索性專項 |
+| Western blot 跨圖比對 | `--cross-review western`，最多複核 128 組 |
+| 舊版膠片或顯微圖專項 | `--cross-review blot` 或 `--cross-review microscopy`，含探索性專項 |
 
 以上擇一，均含 1.1 的保守幾何與紋理補查。未指定時沿用原流程。兩個外掛和離線文獻重放均可用。[操作與原始 FCS 比對](docs/v12.md) · [結果與限制](benchmarks/v12.md) · [產生範例](samples/flow.py) · [原有幾何模式](docs/v11.md)
-
-## Western blot 查重範例
-
-請下載[最新版 main ZIP](https://github.com/ddmanyes/SciFigTrace/archive/refs/heads/main.zip)，解壓後在專案根目錄執行。這批合成圖是 v1.2.0 發布後新增的範例。
-
-```sh
-uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/across --cross-review blot --out demo-blot
-uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/within.png --blot --out demo-within
-```
-
-![跨圖報告以黃框標出 A 第 2 道，以藍綠框標出 B 第 5 道](samples/blot-across.png)
-
-- **跨圖比對**　開啟 `demo-blot/index.html`，預期只有 A 第 2 道與 B 第 5 道一組警示。C 的條帶外形相似，紋理獨立生成。
-- **單圖比對**　開啟 `demo-within/index.html`，預期標出第 1 道與第 4 道。`--blot` 也會檢查垂直接縫。[查看單圖結果](samples/blot-within.png)
-
-跨圖泳道比對仍屬實驗功能。相似條帶或共用對照都可能觸發警示，請核對原始曝光圖、泳道標示與實驗紀錄。[輸入圖與預期位置](samples/README.md#western-blot-查重範例) · [產生程式](samples/western_blot.py)
 
 ## 從 GitHub 直接安裝
 
@@ -135,6 +140,7 @@ python3 install.py both
 
 | 任務 | Codex | Claude Code |
 |---|---|---|
+| Western blot | `$screen-figures 用 --cross-review western 比對 samples/western-blot/mirrored，說明翻轉方向和泳道位置。` | `/figure-audit:screen-figures 用 --cross-review western 比對 samples/western-blot/scaled，說明主框、支持框和對照。` |
 | 流式圖 | `$screen-figures 用 --cross-review facs 比對 samples/flow，說明實線、虛線及控制圖。` | `/figure-audit:screen-figures 請檢查 samples/flow 的局部散點重複，列出新增警示與補定位數。` |
 | 離線查圖 | `$screen-figures 對 samples/mice.pdf 的小鼠照片做多區域細查，分別解釋 A、B、C 的比對結果。` | `/figure-audit:screen-figures 對 samples/mice.pdf 的小鼠照片做多區域細查，列出重疊位置與可能誤報。` |
 | 跨圖縮放或翻轉 | `$screen-figures 用保守幾何補查比對 samples/geometry，列出警示與略過組數。` | `/figure-audit:screen-figures 用 --cross-geometry guarded 檢查 samples/geometry，說明匹配框。` |
@@ -149,6 +155,7 @@ python3 install.py both
 | 同一張圖的多個區域 | `--mode detailed` | 每張最多八組圖內線索。加 `--blot` 可另列最多八組條帶。 |
 | 兩張圖的同尺度區塊 | `--cross-detail` | 對尚未命中的配對補查平移和水平鏡像，最多 512 組。可搭配既往文獻查詢。 |
 | 不同尺度與方向 | `--cross-geometry guarded` | 也可用 `strict` 或 `explore`。幾何補查上限 512 組，另計原本的紋理補查。 |
+| Western blot 跨圖查重 | `--cross-review western` | 選取同類膠片，檢查泳道與紋理。[方法與涵蓋範圍](docs/v13.md) |
 | 流式圖或一般跨圖 | `--cross-review facs`、`facs-deep`、`general`、`blot` 或 `microscopy` | 包含保守幾何，勿和舊專項併用。[選項與限制](docs/v12.md) |
 | 已知單一圖種 | `--cross-focus blot`、`microscopy` 或 `scatter` | 實驗性選項，須搭配幾何補查，最多再檢查 128 組。膠片可能增加誤報，舊 scatter 未增加 EDD 警示，流式圖請先試 `--cross-review facs`。 |
 | PDF 子圖 | `--panels` | 在合成點陣圖找留白或分離區塊，保留頁碼和座標。 |
@@ -172,18 +179,23 @@ python3 install.py both
 
 ## 實測表現
 
-在 279 篇論文的 916 組 BioFors EDD 已標註圖對上，1.2 保留全部舊警示，在剩下的 255 組新增 **92 組警示，其中 79 組雙側定位符合**。另有 30 組既有流式整圖警示補到符合標註的位置。主比較對已知流式圖使用 `facs`，其他圖類使用 `general`。這批資料參與過開發，評估採用已拆好的圖對。
+在 279 篇論文的 BioFors EDD 開發集上，1.3 主比較只將已知 Blot/Gel 圖對改用 `western`。流式圖仍用 `facs`，其他圖類用 `general`。原本漏檢的 116 組膠片或凝膠中，**新增 35 組警示，其中 34 組雙側主框中心符合標註**。Blot/Gel 涵蓋多種圖像，無法單獨估計 Western blot 的檢出率。
 
-| 指標 | 1.1 保守幾何 | 1.2 主方案 |
+| 指標 | 1.2 主方案 | 1.3 加入 Western blot 補查 |
 |---|---:|---:|
-| 標註圖對有警示 | 661/916（72.16%） | 753/916（82.21%） |
-| 兩側主框中心符合標註 | 379/916 | 488/916 |
-| 流式圖有警示 | 60/82 | 77/82 |
-| 流式圖兩側中心符合 | 9/82 | 53/82 |
-| 同篇同類未標註圖對有警示 | 55/1,830 | 71/1,830 |
+| Blot/Gel 有警示 | 347/463（74.95%） | 382/463（82.51%） |
+| Blot/Gel 雙側定位符合 | 186/463 | 220/463 |
+| 標註圖對有警示 | 753/916 | 788/916 |
+| 兩側主框中心符合標註 | 488/916 | 522/916 |
+| 全部漏檢 | 163 | 128 |
+| 同篇未裁決對照有警示 | 71/1,830 | 80/1,830 |
 | 跨篇錯配有警示 | 0/916 | 0/916 |
 
-流式圖原本漏檢 22 組中有 18 組來自同一篇。另選 `facs-deep` 時，共提示 80/82 組、55/82 組位置符合，原同篇流式對照多 1 組警示。主模式在擴大測試的 5,707 組未標註流式圖中增加 41 組警示。未標註圖對只能估計覆核量。框中心符合也無法說明整個重複範圍。這些數字不能當作研究造假的判定率。[完整測試、來源分組與限制](benchmarks/v12.md) · [1.1 結果](benchmarks/v11.md)
+新增 35 組中有 12 組來自同一篇。另兩批跨篇對照分別新增 1/926 和 0/688 組警示。對照僅估計人工覆核量，無法推算誤報率。這批資料已拆成圖對，未評估拆圖或文獻搜尋準確度。[完整結果、合成對照與限制](benchmarks/v13.md)
+
+### 先前的流式圖驗收
+
+1.2 流式圖主模式共提示 77/82 組，53/82 組雙側定位符合。流式圖原本漏檢 22 組中有 18 組來自同一篇。另選 `facs-deep` 時，共提示 80/82 組、55/82 組位置符合，原同篇流式對照多 1 組警示。主模式在擴大測試的 5,707 組未標註流式圖中增加 41 組警示。未標註圖對只能估計覆核量。框中心符合也無法說明整個重複範圍。這些數字不能當作研究造假的判定率。[完整測試、來源分組與限制](benchmarks/v12.md) · [1.1 結果](benchmarks/v11.md)
 
 在另 14 篇的人工放大測試中，1.2 倍剛好是搜尋倍率之一。主模式定位 5/14，深入模式定位 12/14。這是追加的機制測試，不能外推到其他縮放倍率。
 

@@ -1,0 +1,54 @@
+{
+  "same": {
+    "all": {
+      "pairs": 688,
+      "papers": 688,
+      "alerts": 51,
+      "added": 9,
+      "added_papers": 9,
+      "western_checks": 643,
+      "western_small": 2,
+      "review_ineligible": 1,
+      "lanes": 2,
+      "windows": 7
+    },
+    "Blot/Gel": {
+      "pairs": 688,
+      "papers": 688,
+      "alerts": 51,
+      "added": 9,
+      "added_papers": 9,
+      "western_checks": 643,
+      "western_small": 2,
+      "review_ineligible": 1,
+      "lanes": 2,
+      "windows": 7
+    }
+  },
+  "mismatched": {
+    "all": {
+      "pairs": 688,
+      "papers": 688,
+      "alerts": 0,
+      "added": 0,
+      "added_papers": 0,
+      "western_checks": 684,
+      "western_small": 3,
+      "review_ineligible": 1,
+      "lanes": 0,
+      "windows": 0
+    },
+    "Blot/Gel": {
+      "pairs": 688,
+      "papers": 688,
+      "alerts": 0,
+      "added": 0,
+      "added_papers": 0,
+      "western_checks": 684,
+      "western_small": 3,
+      "review_ineligible": 1,
+      "lanes": 0,
+      "windows": 0
+    }
+  }
+}

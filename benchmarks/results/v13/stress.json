@@ -1,0 +1,40 @@
+{
+  "same_shape": {
+    "cases": 100,
+    "original": 2,
+    "western": 0
+  },
+  "rulers": {
+    "cases": 100,
+    "original": 19,
+    "western": 0
+  },
+  "two": {
+    "cases": 100,
+    "original": 96,
+    "western": 100,
+    "original_located": 96,
+    "western_located": 100
+  },
+  "reversed": {
+    "cases": 100,
+    "original": 37,
+    "western": 100,
+    "original_located": 36,
+    "western_located": 100
+  },
+  "rescaled": {
+    "cases": 100,
+    "original": 0,
+    "western": 98,
+    "original_located": 0,
+    "western_located": 98
+  },
+  "single": {
+    "cases": 100,
+    "original": 82,
+    "western": 95,
+    "original_located": 82,
+    "western_located": 95
+  }
+}
