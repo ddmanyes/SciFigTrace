@@ -1,0 +1,99 @@
+{
+  "edd": {
+    "all": {
+      "pairs": 82,
+      "papers": 23,
+      "old": 60,
+      "old_located": 9,
+      "alerts": 80,
+      "located": 55,
+      "added": 20,
+      "added_located": 16,
+      "refined": 37,
+      "refined_located": 30,
+      "ineligible": 0
+    },
+    "FACS": {
+      "pairs": 82,
+      "papers": 23,
+      "old": 60,
+      "old_located": 9,
+      "alerts": 80,
+      "located": 55,
+      "added": 20,
+      "added_located": 16,
+      "refined": 37,
+      "refined_located": 30,
+      "ineligible": 0
+    },
+    "FACS_without_621": {
+      "pairs": 52,
+      "papers": 22,
+      "old": 48,
+      "old_located": 7,
+      "alerts": 52,
+      "located": 37,
+      "added": 4,
+      "added_located": 4,
+      "refined": 28,
+      "refined_located": 26,
+      "ineligible": 0
+    }
+  },
+  "mismatched": {
+    "all": {
+      "pairs": 82,
+      "papers": 23,
+      "old": 0,
+      "old_located": 0,
+      "alerts": 0,
+      "located": 0,
+      "added": 0,
+      "added_located": 0,
+      "refined": 0,
+      "refined_located": 0,
+      "ineligible": 0
+    },
+    "FACS": {
+      "pairs": 82,
+      "papers": 23,
+      "old": 0,
+      "old_located": 0,
+      "alerts": 0,
+      "located": 0,
+      "added": 0,
+      "added_located": 0,
+      "refined": 0,
+      "refined_located": 0,
+      "ineligible": 0
+    }
+  },
+  "same": {
+    "all": {
+      "pairs": 164,
+      "papers": 23,
+      "old": 19,
+      "old_located": 0,
+      "alerts": 20,
+      "located": 0,
+      "added": 1,
+      "added_located": 0,
+      "refined": 1,
+      "refined_located": 0,
+      "ineligible": 0
+    },
+    "FACS": {
+      "pairs": 164,
+      "papers": 23,
+      "old": 19,
+      "old_located": 0,
+      "alerts": 20,
+      "located": 0,
+      "added": 1,
+      "added_located": 0,
+      "refined": 1,
+      "refined_located": 0,
+      "ineligible": 0
+    }
+  }
+}

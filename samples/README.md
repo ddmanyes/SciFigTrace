@@ -82,3 +82,13 @@ uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/
 ```
 
 以 `index.html` 對照 A 與 B。C 為獨立影像。用 `--cross-detail` 取代幾何選項，另給新輸出目錄即可對照舊流程。[來源範圍與判讀](../docs/v11.md) · [產生程式](geometry.py)
+
+## 流式圖補查
+
+[三張合成圖](flow/)由 [flow.py](flow.py) 產生。A 的 40 × 40 px 區塊從 (33, 43) 移到 B 的 (108, 28)，再以固定隨機種子將其中約 28% 像素設為白色。C 僅共用圖框與門線，點群另行產生，未使用病患或實驗資料。
+
+```sh
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/flow --cross-review facs --out demo-flow
+```
+
+預期 `demo-flow/index.html` 的 F001 指向 A/B，實線為主框，紫色虛線為支持同一位移的其他位置。C 不應新增候選。[報告截圖](flow-evidence.png) · [參數與限制](../docs/v12.md)

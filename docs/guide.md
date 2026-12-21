@@ -1,5 +1,7 @@
 # SciFigTrace 使用手冊
 
+[流式圖、一般補查與原始 FCS / Flow cytometry, image review and FCS](v12.md)
+
 [1.0 升級、補查與人工覆核](v1.md) · [PDF、OCR 與圖庫](v05.md)
 
 [回到專案首頁](../README.md) · [小鼠照片練習](../samples/README.md) · [新版模式](modes.md) · [基準測試](../benchmarks/v04.md)

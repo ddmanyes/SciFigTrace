@@ -2,33 +2,42 @@
 
 **繁體中文** · [English](README.en.md)
 
-[![Tests](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml/badge.svg)](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml)　**v1.1.0**　·　Codex CLI　·　Claude Code　·　Python 3.11+
+[![Tests](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml/badge.svg)](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml)　**v1.2.0**　·　Codex CLI　·　Claude Code　·　Python 3.11+
 
 **科研圖像查重與跨論文比對**
 
-原名 Figure Audit。沿用 GitHub 網址、技能和 `figure-audit@lab-figure-tools` 外掛識別碼。[升級與覆核](docs/v1.md) · [跨圖驗收](benchmarks/v11.md) · [歷次版本](https://github.com/ddmanyes/figure-audit/releases)
+原名 Figure Audit。沿用 GitHub 網址、技能和 `figure-audit@lab-figure-tools` 外掛識別碼。[升級與覆核](docs/v1.md) · [跨圖驗收](benchmarks/v12.md) · [歷次版本](https://github.com/ddmanyes/figure-audit/releases)
 
 檢查研究論文與原始圖片裡的重複區域，將線索連回頁碼、圖說與對照圖。可以直接在本機跑，也可以安裝為 Codex 或 Claude Code 外掛。**本機引擎無需 lcdda、API 金鑰或私人文獻庫。**
 
-[試跑範例](#試跑範例)　·　[安裝外掛](#從-github-直接安裝)　·　[使用手冊](docs/guide.md)　·　[新版驗收](benchmarks/v11.md)　·　[改善計畫](PLAN.md)　·　[歷次驗證](VALIDATION.md)
+[試跑範例](#試跑範例)　·　[安裝外掛](#從-github-直接安裝)　·　[使用手冊](docs/guide.md)　·　[新版驗收](benchmarks/v12.md)　·　[改善計畫](PLAN.md)　·　[歷次驗證](VALIDATION.md)
 
 ![小鼠照片示範。A 與 B 的藍綠框對應同一張照片的鏡像裁切，A 與 C 的橙框只對到背景。](samples/answer.jpg)
 
 上圖取自[小鼠練習](samples/README.md)。A 和 B 是刻意安排的鏡像裁切。A 和 C 也出現警示，但相符處僅是底部碎屑。**請核對框內內容與實驗紀錄。沒有警示仍可能漏掉重複。**
 
-## 1.1 新增跨圖幾何補查
+## 1.2 流式圖查重
 
-兩張圖若經過非等比例縮放、翻轉或裁切，可先試 `--cross-geometry guarded`。它保留原有警示，先跑同尺度紋理補查，再比對尚未命中的圖對。預設流程不變。兩個外掛與既往文獻重放都可用。
+想查兩張流式圖是否共用一小塊散點，先用 `--cross-review facs`。它保留既有警示，在密集點群中尋找位移一致的局部區塊，也能替部分整圖警示補上位置。**實線是主框，虛線是支持同一位移的區塊**。這些框只標示比對線索，請核對文字、門線、共用對照與原始 FCS。
 
-下載專案並安裝 uv 後，在專案根目錄試跑[合成範例](samples/README.md#幾何補查)。
+下載專案後，在根目錄用 [uv](https://docs.astral.sh/uv/) 執行。首次下載依賴需要網路。範例為自製合成圖，無需登入 Codex 或 Claude。
 
 ```sh
-uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/geometry --cross-geometry guarded --out demo-geometry
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/flow --cross-review facs --out demo-flow
 ```
 
-開啟 `demo-geometry/index.html`。B 使用了 A 的局部區域，經鏡像、縮放和對比調整。C 獨立產生。預期只標出 A 與 B。想減少覆核量可改用 `strict`，要擴大搜尋可用 `explore`。每次請指定新的輸出目錄。
+![合成流式圖 A 與 B 的實線主框和虛線支持框](samples/flow-evidence.png)
 
-[三種模式與限制](docs/v11.md) · [1.1 驗證結果](benchmarks/v11.md) · [從原目錄升級](docs/v1.md#升級--upgrade) · [覆核表與檔案校驗](docs/v1.md)
+開啟 `demo-flow/index.html`。預期只有 A、B 一組警示。C 有相同的框線與門線，點群獨立產生。實際使用請以選好的流式圖取代 `samples/flow`，並指定新的輸出目錄。混合 PDF 請先核對拆出的子圖，程式不自動判斷圖類。
+
+| 要檢查的影像 | 建議選項 |
+|---|---|
+| 流式圖，包含密集散點 | `--cross-review facs`，最多補查 128 組 |
+| 少量疑似縮放或極小的流式圖區域 | `--cross-review facs-deep`，最多 16 組，較慢且可能增加警示 |
+| 一般跨圖小區域 | `--cross-review general`，要求三個分離的內部區塊 |
+| 同類膠片或顯微圖 | `--cross-review blot` 或 `--cross-review microscopy`，含探索性專項 |
+
+以上擇一，均含 1.1 的保守幾何與紋理補查。未指定時沿用原流程。兩個外掛和離線文獻重放均可用。[操作與原始 FCS 比對](docs/v12.md) · [結果與限制](benchmarks/v12.md) · [產生範例](samples/flow.py) · [原有幾何模式](docs/v11.md)
 
 ## 從 GitHub 直接安裝
 
@@ -110,6 +119,7 @@ python3 install.py both
 
 | 任務 | Codex | Claude Code |
 |---|---|---|
+| 流式圖 | `$screen-figures 用 --cross-review facs 比對 samples/flow，說明實線、虛線及控制圖。` | `/figure-audit:screen-figures 請檢查 samples/flow 的局部散點重複，列出新增警示與補定位數。` |
 | 離線查圖 | `$screen-figures 對 samples/mice.pdf 的小鼠照片做多區域細查，分別解釋 A、B、C 的比對結果。` | `/figure-audit:screen-figures 對 samples/mice.pdf 的小鼠照片做多區域細查，列出重疊位置與可能誤報。` |
 | 跨圖縮放或翻轉 | `$screen-figures 用保守幾何補查比對 samples/geometry，列出警示與略過組數。` | `/figure-audit:screen-figures 用 --cross-geometry guarded 檢查 samples/geometry，說明匹配框。` |
 | 搜尋既往文章 | `$compare-publications 以 DOI 10.1371/journal.pbio.3001783 查找同作者與機構的既往論文並對圖。` | `/figure-audit:compare-publications 查 DOI 10.1371/journal.pbio.3001783 的既往論文，列出實際比較的篇數。` |
@@ -123,7 +133,8 @@ python3 install.py both
 | 同一張圖的多個區域 | `--mode detailed` | 每張最多八組圖內線索。加 `--blot` 可另列最多八組條帶。 |
 | 兩張圖的同尺度區塊 | `--cross-detail` | 對尚未命中的配對補查平移和水平鏡像，最多 512 組。可搭配既往文獻查詢。 |
 | 不同尺度與方向 | `--cross-geometry guarded` | 也可用 `strict` 或 `explore`。幾何補查上限 512 組，另計原本的紋理補查。 |
-| 已知單一圖種 | `--cross-focus blot`、`microscopy` 或 `scatter` | 實驗性選項，須搭配幾何補查，最多再檢查 128 組。膠片可能增加誤報，散點尚未找回額外 EDD 正例。 |
+| 流式圖或一般跨圖 | `--cross-review facs`、`facs-deep`、`general`、`blot` 或 `microscopy` | 包含保守幾何，勿和舊專項併用。[選項與限制](docs/v12.md) |
+| 已知單一圖種 | `--cross-focus blot`、`microscopy` 或 `scatter` | 實驗性選項，須搭配幾何補查，最多再檢查 128 組。膠片可能增加誤報，舊 scatter 未增加 EDD 警示，流式圖請先試 `--cross-review facs`。 |
 | PDF 子圖 | `--panels` | 在合成點陣圖找留白或分離區塊，保留頁碼和座標。 |
 | 掃描文字 | `--ocr-dir DIR --ocr-lang eng` | 使用指定的本機語言檔，數字與符號仍須人工複核。 |
 | 淺底單隻深色小鼠 | `--mouse --mouse-dark` | 只適用符合條件的影像，不能辨識個體。 |
@@ -145,15 +156,20 @@ python3 install.py both
 
 ## 實測表現
 
-在 279 篇 BioFors 論文的 916 組已知重用圖對上，**保守模式多找回 166 組，其中 161 組的兩個框中心都符合標註**。仍有 255 組未警示。這批已用於開發，結果用於回歸核對。
+在 279 篇論文的 916 組 BioFors EDD 已標註圖對上，1.2 保留全部舊警示，在剩下的 255 組新增 **92 組警示，其中 79 組雙側定位符合**。另有 30 組既有流式整圖警示補到符合標註的位置。主比較對已知流式圖使用 `facs`，其他圖類使用 `general`。這批資料參與過開發，評估採用已拆好的圖對。
 
-| 同一批圖對 | 1.0 紋理補查 | 1.1 加保守幾何補查 |
+| 指標 | 1.1 保守幾何 | 1.2 主方案 |
 |---|---:|---:|
-| 標註正例有警示 | 495/916（54.04%） | 661/916（72.16%） |
-| 兩側框中心符合標註 | 218/916 | 379/916 |
-| 同篇同類未標註配對有警示 | 41/1,830 | 55/1,830 |
+| 標註圖對有警示 | 661/916（72.16%） | 753/916（82.21%） |
+| 兩側主框中心符合標註 | 379/916 | 488/916 |
+| 流式圖有警示 | 60/82 | 77/82 |
+| 流式圖兩側中心符合 | 9/82 | 53/82 |
+| 同篇同類未標註圖對有警示 | 55/1,830 | 71/1,830 |
+| 跨篇錯配有警示 | 0/916 | 0/916 |
 
-未標註配對的警示代表覆核工作量，不能直接估算誤報率。另取 200 篇的人工變換圖對，命中從 32 增至 133，但其中 199 組是膠片。再取 90 篇分層補測，人工變換命中從 35 增至 87，原有配對多出 3 組警示，全是流式圖。流式圖請另核對原始 FCS。[分類結果、限制與重跑步驟](benchmarks/v11.md)
+流式圖原本漏檢 22 組中有 18 組來自同一篇。另選 `facs-deep` 時，共提示 80/82 組、55/82 組位置符合，原同篇流式對照多 1 組警示。主模式在擴大測試的 5,707 組未標註流式圖中增加 41 組警示。未標註圖對只能估計覆核量。框中心符合也無法說明整個重複範圍。這些數字不能當作研究造假的判定率。[完整測試、來源分組與限制](benchmarks/v12.md) · [1.1 結果](benchmarks/v11.md)
+
+在另 14 篇的人工放大測試中，1.2 倍剛好是搜尋倍率之一。主模式定位 5/14，深入模式定位 12/14。這是追加的機制測試，不能外推到其他縮放倍率。
 
 0.5 的 [400 張配對實測](benchmarks/v05.md)中，細查多找到 8 張正例，誤報仍是同兩張對照。警示總數從 138 增至 240 筆，需更多人工複核。預設仍使用 `classic`。
 

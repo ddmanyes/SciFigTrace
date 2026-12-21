@@ -1,0 +1,22 @@
+{
+  "other_papers": {
+    "all": {
+      "pairs": 1187,
+      "papers": 41,
+      "proposals": 23,
+      "ineligible": 0,
+      "added": 9,
+      "refined": 10
+    }
+  },
+  "previous_papers": {
+    "all": {
+      "pairs": 4520,
+      "papers": 23,
+      "proposals": 53,
+      "ineligible": 0,
+      "added": 32,
+      "refined": 12
+    }
+  }
+}

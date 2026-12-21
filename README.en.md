@@ -2,11 +2,11 @@
 
 [繁體中文](README.md) · **English**
 
-[![Tests](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml/badge.svg)](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml)　**v1.1.0** · Codex CLI · Claude Code · Python 3.11+
+[![Tests](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml/badge.svg)](https://github.com/ddmanyes/figure-audit/actions/workflows/tests.yml)　**v1.2.0** · Codex CLI · Claude Code · Python 3.11+
 
 **Scientific image reuse screening within and across papers**
 
-Previously Figure Audit. The GitHub repository, marketplace and plugin ID `figure-audit@lab-figure-tools` remain unchanged. [Upgrade and review guide](docs/v1.md) · [Benchmark results](benchmarks/v11.md) · [Releases](https://github.com/ddmanyes/figure-audit/releases)
+Previously Figure Audit. The GitHub repository, marketplace and plugin ID `figure-audit@lab-figure-tools` remain unchanged. [Upgrade and review guide](docs/v1.md) · [Benchmark results](benchmarks/v12.md) · [Releases](https://github.com/ddmanyes/figure-audit/releases)
 
 Screen research figures for repeated regions and trace matches back to PDF pages, captions and side-by-side evidence. The local engine runs without lcdda, API keys or a private literature database. It also works as a plugin for Codex and Claude Code.
 
@@ -16,19 +16,28 @@ Screen research figures for repeated regions and trace matches back to PDF pages
 
 In the [mouse exercise](samples/README.en.md), panel B deliberately reuses part of A. A and C can also trigger a match because their backgrounds look alike. Check the content inside each box and the acquisition records. A clean screen can still miss reuse.
 
-## New in 1.1
+## Flow cytometry review in 1.2
 
-Try `--cross-geometry guarded` when images may have been cropped, reflected or resized unevenly. It preserves earlier alerts, runs the same-scale texture pass, then checks unresolved pairs. The default stays unchanged. Both plugins and offline publication replay support this option.
+Use `--cross-review facs` to look for shared patches in dense scatter plots. It keeps existing alerts, looks for a consistent shift across separate patches and can add a location to a whole-image alert. **Solid boxes mark the primary match. Dashed boxes show spatial support.** Check shared labels, gates, controls and the original FCS data before interpreting a finding.
 
-After downloading the project and installing uv, run this [synthetic example](samples/README.en.md#geometry-check) from the project root.
+Download the project and run this synthetic example from the root with [uv](https://docs.astral.sh/uv/). The first dependency download needs a network connection. No Codex or Claude login is required.
 
 ```sh
-uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/geometry --cross-geometry guarded --out demo-geometry
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/flow --cross-review facs --out demo-flow
 ```
 
-Open `demo-geometry/index.en.html`. B reuses a reflected crop of A with new dimensions and contrast. C is independent. Expect one A/B match. Choose `strict` to reduce review volume or `explore` for a broader search. Give each run a fresh output directory.
+![Synthetic plots A and B with primary and supporting windows](samples/flow-evidence.png)
 
-[Modes and limits](docs/v11.md) · [1.1 results](benchmarks/v11.md) · [Upgrade](docs/v1.md#升級--upgrade) · [Review sheets and verification](docs/v1.md)
+Open `demo-flow/index.en.html`. Expect one A/B alert. C shares the frame and gate but contains independently generated points. Replace `samples/flow` with selected plots and choose a new output folder for each run. For mixed PDFs, select the extracted panels first. The tool does not infer panel type.
+
+| Input | Suggested option |
+|---|---|
+| Flow plots, including dense clusters | `--cross-review facs`, up to 128 additional pairs |
+| A few small or rescaled flow patches | `--cross-review facs-deep`, up to 16 pairs, slower with potential extra alerts |
+| General cross-image matches | `--cross-review general`, three independent interior sites |
+| A single panel type | `--cross-review blot` or `--cross-review microscopy` adds experimental checks |
+
+Pick one. Each includes the 1.1 guarded geometry and texture passes. Default behavior is unchanged. Both plugins and offline publication replay support review. [Usage and raw FCS check](docs/v12.md) · [Results and limits](benchmarks/v12.md) · [Sample generator](samples/flow.py) · [Earlier geometry options](docs/v11.md)
 
 ## Install from GitHub
 
@@ -107,6 +116,7 @@ Supply an absolute path when working outside the project folder.
 
 | Task | Codex | Claude Code |
 |---|---|---|
+| Flow plots | `$screen-figures Run --cross-review facs on samples/flow and explain the solid and dashed boxes.` | `/figure-audit:screen-figures Check samples/flow for repeated point texture. Report new alerts and added locations separately.` |
 | Local review | `$screen-figures Run a detailed multi-region review of the mouse photos in samples/mice.pdf. Explain each match in English.` | `/figure-audit:screen-figures Review samples/mice.pdf in detailed mouse mode. Explain likely background matches in English.` |
 | Geometry | `$screen-figures Run guarded cross-image geometry on samples/geometry. Report matches and coverage.` | `/figure-audit:screen-figures Check samples/geometry with --cross-geometry guarded and explain the boxes.` |
 | Public search | `$compare-publications Find prior papers by the author and institution of DOI 10.1371/journal.pbio.3001783 and compare figures.` | `/figure-audit:compare-publications Compare DOI 10.1371/journal.pbio.3001783 to prior papers. State how many were compared.` |
@@ -120,7 +130,8 @@ Supply an absolute path when working outside the project folder.
 | `--mode detailed` | Up to eight distinct within-image candidates and up to eight band pairs with `--blot`. Additional findings increase manual workload. |
 | `--cross-detail` | Check up to 512 otherwise unmatched pairs for partial overlaps at the same scale, including horizontal reflections. Available in literature replay. |
 | `--cross-geometry guarded` | Checks up to 512 remaining pairs for rotation, rescaling and reflection after texture screening. Alternatives include `strict` and `explore`. |
-| `--cross-focus blot`, `microscopy` or `scatter` | Experimental. Requires geometry and a known panel type. Checks up to 128 remaining pairs. Blots can add spurious matches. Scatter added no labeled EDD hits. |
+| `--cross-review facs`, `facs-deep`, `general`, `blot` or `microscopy` | Includes guarded geometry. Choose one instead of the older focus pass. [Limits](docs/v12.md) |
+| `--cross-focus blot`, `microscopy` or `scatter` | Experimental. Requires geometry and a known panel type. Checks up to 128 remaining pairs. Blots can add spurious matches. The legacy scatter pass added no EDD hits. For flow plots start with `--cross-review facs`. |
 | `--panels` | Split separated raster panels and keep page coordinates. Check detected boundaries. |
 | `--ocr-dir DIR --ocr-lang eng` | Read scanned pages using a local Tesseract language file. Verify numbers manually. |
 | `--mouse --mouse-dark` | One dark mouse on lighter bedding. Only tested in a specific arena setting. |
@@ -136,15 +147,20 @@ Local screening does not upload images. Explicit online searches use [Europe PMC
 
 ## Evaluation
 
-On 916 known positive BioFors pairs from 279 papers, **guarded mode added 166 alerts, including 161 matches with both box centers inside annotated regions**. It missed 255 pairs. These data were used for development.
+On 916 labeled BioFors EDD pairs from 279 papers, 1.2 preserved every earlier alert. It added **92 alerts among the 255 misses, with 79 correctly located by the two-center check**. It also localized 30 previously unlocalized whole-image alerts. The main comparison used `facs` for known flow plots and `general` elsewhere. These supplied panels were used in development. The comparison excludes retrieval and PDF segmentation.
 
-| Same inputs | 1.0 with texture | 1.1 with guarded geometry |
+| Measure | 1.1 guarded | 1.2 main review |
 |---|---:|---:|
-| Labeled pairs flagged | 495/916 (54.04%) | 661/916 (72.16%) |
-| Both box centers localized | 218/916 | 379/916 |
-| Same-paper unlabeled pairs flagged | 41/1,830 | 55/1,830 |
+| Labeled pairs flagged | 661/916 (72.16%) | 753/916 (82.21%) |
+| Both primary centers inside annotations | 379/916 | 488/916 |
+| Flow plot pairs flagged | 60/82 | 77/82 |
+| Flow plot pairs localized | 9/82 | 53/82 |
+| Unlabeled same-paper pairs flagged | 55/1,830 | 71/1,830 |
+| Mismatched cross-paper rows flagged | 0/916 | 0/916 |
 
-Unlabeled alerts measure review workload and cannot establish a false-positive rate. Detection on artificial transformations from 200 other papers rose from 32 to 133. That sample included 199 blots. A separate 90-paper supplement rose from 35 to 87 transformed matches, with three extra alerts on unlabeled pairs, all FACS. Check original FCS files. [Results by type, limitations and reproduction](benchmarks/v11.md)
+One paper contributed 18 of the original 22 flow misses. In a separate run, `facs-deep` flagged 80/82 and localized 55/82, adding one same-paper flow alert. The main flow mode added 41 alerts on 5,707 additional unlabeled pairs. Those counts measure review workload. Two matching centers cannot establish the full overlap or misconduct. [Full evaluation and limits](benchmarks/v12.md) · [1.1 results](benchmarks/v11.md)
+
+In a separate 14-paper stress test, the 1.2× enlargement matched one of the searched scales. The main flow mode localized 5/14 cases and the deep pass localized 12/14. This post-hoc result may not transfer to other scale factors.
 
 In the 0.5 paired [400-image evaluation](benchmarks/v05.md), detailed screening found eight more positive images. Both modes flagged the same two controls. Detailed screening produced 240 findings versus 138, so `classic` remains the default.
 

@@ -79,3 +79,13 @@ uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/
 ```
 
 Check A and B in `index.en.html`. C is independent. Replace the geometry option with `--cross-detail` and use a new output path for the earlier baseline. [Coordinates and interpretation](../docs/v11.md) · [Generator](geometry.py)
+
+## Flow cytometry check
+
+[Three synthetic plots](flow/) come from [flow.py](flow.py). A 40 × 40 px patch at (33, 43) in A moves to (108, 28) in B. A fixed RNG sets about 28% of the pixels there to white. C has the same axes and gate with independent points. No patient or experiment data are used.
+
+```sh
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/flow --cross-review facs --out demo-flow
+```
+
+Open `demo-flow/index.en.html`. Expect a single A/B alert, F001. Solid boxes mark one matching patch and dashed boxes show support for the same shift. C should remain clear. [Screenshot](flow-evidence.png) · [Options and limits](../docs/v12.md)
