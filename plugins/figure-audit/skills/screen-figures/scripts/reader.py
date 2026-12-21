@@ -120,7 +120,52 @@ def texture_status(c, english):
         body = f"Cross-image texture · {n} pairs checked, {hits} flagged. {small} too small or flat, {limit} beyond budget. Only unmatched pairs and sampled same-scale patches, including horizontal reflections."
     else:
         body = f"跨圖紋理補查 {n} 組，命中 {hits} 組。尺寸或對比不足 {small} 組，超出上限 {limit} 組。僅抽查先前未命中配對的同尺度區塊，包含水平鏡像。"
+    if "geometry_pairs" in c:
+        for key, field, zh, en in (
+            ("geometry", "mode", "跨圖幾何補查", "Cross-image geometry"),
+            ("focus", "type", "實驗性專項補查", "Experimental focus"),
+        ):
+            if key + "_pairs" not in c:
+                continue
+            label = esc(c[key + "_" + field])
+            n, hits, skip, limit, failed = [
+                c[key + "_" + k]
+                for k in ("pairs", "hits", "ineligible", "over_limit", "failed")
+            ]
+            if english:
+                body += f"<br>{en} · {label} · {n} pairs checked, {hits} flagged, {skip} ineligible, {limit} beyond budget, {failed} failed."
+            else:
+                body += f"<br>{zh} {label}，檢查 {n} 組，命中 {hits} 組，條件不足 {skip} 組，超出上限 {limit} 組，失敗 {failed} 組。"
     return f'<p class="stats">{body}</p>'
+
+
+def geometry_text(f, english):
+    mirror = (
+        ("mirror" if english else "鏡像")
+        if f["mirror"]
+        else ("direct" if english else "原向")
+    )
+    if f["method"] == "cross_focus":
+        n = 1 + len(f["additional_regions"])
+        if english:
+            return f"Experimental {f['focus']} check · {mirror} · {n} regions. First region shown. Detail correlation {f['detail_score']:.3f}. Inspect labels, gates, lanes and the original files. All boxes in report.json."
+        return f"實驗性專項補查 {f['focus']}，{mirror}，共 {n} 區，圖示第一區，細節相關 {f['detail_score']:.3f}。完整框見 report.json，請核對標記、門線、泳道與原圖。"
+    n = f["unique_inliers"]
+    u = f["interior"]["independent"]
+    x, y = f["scales"]
+    if english:
+        caution = (
+            "" if f["guarded"] else " Exploratory only. Below the guarded criteria."
+        )
+        return (
+            f"Affine alignment · {mirror} · {n} supporting positions · scales {x} / {y} · grayscale {f['correlation']:.3f} · band-pass {f['texture_correlation']:.3f} · {u} separate interior windows agree. Boxes cover matched points. Check captions, scales and background."
+            + caution
+        )
+    caution = "" if f["guarded"] else "僅供探索，未通過保守條件。"
+    return (
+        f"仿射對齊，{mirror}，{n} 個支持位置，主尺度 {x} / {y}，灰階相關 {f['correlation']:.3f}，帶通相關 {f['texture_correlation']:.3f}。內部有 {u} 個分離區域一致。框線涵蓋配對點，請核對圖說、比例尺與背景。"
+        + caution
+    )
 
 
 def english(r, head, image, line):
@@ -245,9 +290,12 @@ def english(r, head, image, line):
                     orientation += (
                         f" · rotate second patch by {90 * f['rotation_steps']}°"
                     )
-                parts.append(
-                    f"<p>{orientation} · {esc(f.get('method', 'band' if k == 'band' else 'SIFT'))} · grayscale correlation {f['correlation']:.3f}. Verify background, labels and scale bars.</p>"
-                )
+                if f.get("method") in ("cross_geometry", "cross_focus"):
+                    parts.append("<p>" + esc(geometry_text(f, True)) + "</p>")
+                else:
+                    parts.append(
+                        f"<p>{orientation} · {esc(f.get('method', 'band' if k == 'band' else 'SIFT'))} · grayscale correlation {f['correlation']:.3f}. Verify background, labels and scale bars.</p>"
+                    )
                 if h := f.get("mouse_hint"):
                     parts.append(
                         f"<p><mark>Mouse photo · {h['area']}</mark> · foreground fractions {h['foreground_fractions']}</p>"

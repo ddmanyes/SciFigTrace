@@ -17,6 +17,7 @@ import warnings
 from pathlib import Path
 
 import cv2
+import cross_geometry
 import deep
 import detail
 import mouse
@@ -30,7 +31,7 @@ from pdf_parts import pdf_source, trace_pairs
 from PIL import Image
 from render import html_report
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 EXT = {".jpg", ".jpeg", ".tif", ".tiff", ".png", ".bmp", ".webp", ".pdf"}
 MAX_FINDINGS = 500
 MAX_TRACES = 500
@@ -66,6 +67,12 @@ def gather(paths):
 
 
 def run(args):
+    geometry = getattr(args, "cross_geometry", None)
+    focus = getattr(args, "cross_focus", None)
+    if geometry and (geometry not in cross_geometry.MODES or args.extract_only):
+        raise ValueError("--cross-geometry requires comparison and a valid tier")
+    if focus and (not geometry or focus not in ("blot", "microscopy", "scatter")):
+        raise ValueError("--cross-focus requires --cross-geometry and a valid type")
     if getattr(args, "cross_detail", False) and args.extract_only:
         raise ValueError("--cross-detail requires comparison")
     ocr = panels.ocr_settings(args)
@@ -134,7 +141,9 @@ def run(args):
             "panels": getattr(args, "panels", False),
             "ocr_language": ocr[1] if ocr else None,
             "extract_only": args.extract_only,
-            "cross_detail": getattr(args, "cross_detail", False),
+            "cross_detail": bool(geometry or getattr(args, "cross_detail", False)),
+            "cross_geometry": geometry,
+            "cross_focus": focus,
             "target_only": getattr(args, "target_only", False),
             "blot": args.blot,
             "mouse_dark": dark,
@@ -326,6 +335,8 @@ def run(args):
         or c["truncated_assets"]
         or c["small_skipped"]
         or c.get("texture_ineligible")
+        or c.get("geometry_ineligible")
+        or c.get("focus_ineligible")
     ):
         c["scope"] = "limited"
     else:
@@ -374,6 +385,7 @@ def main():
         action="store_true",
         help="Check remaining pairs for same-scale overlapping texture",
     )
+    cross_geometry.options(p)
     p.add_argument("--version", action="version", version=VERSION)
     p.add_argument(
         "--mode", choices=("classic", "enhanced", "detailed"), default="classic"

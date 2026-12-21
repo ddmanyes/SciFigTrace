@@ -223,7 +223,9 @@ def html_report(r, english=False):
                     }.get(f.get("method"), "SIFT")
                     if f.get("native_size"):
                         method += "（原始尺寸）"
-                    if f.get("method") == "cross_texture":
+                    if f.get("method") in ("cross_geometry", "cross_focus"):
+                        text = reader.geometry_text(f, False)
+                    elif f.get("method") == "cross_texture":
                         text = f"跨圖紋理補查，{orientation}。灰階相關 {f['correlation']:.3f}，細節相關 {f['texture_correlation']:.3f}，四個分區有 {f['supported_quadrants']} 個相符。方框只標示確認過的區塊。請排除共用背景、標記或對照組。"
                     else:
                         text = f"{method}，{orientation}。框占各圖 {ra:.1%} 與 {rb:.1%}。有 {f['unique_inliers']} 個支持配對位置，對齊後灰階相關係數 {f['correlation']:.3f}。框線只表示特徵分布範圍。請先排除相同的背景物件、標題文字、圖例或比例尺。"

@@ -1,6 +1,6 @@
 {
   "name": "figure-audit",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "SciFigTrace • 本機論文拆圖、影像查重與圖表核對。可依公開 DOI 或作者與機構，搜尋先前文獻進行比對。",
   "author": {
     "name": "Figure Audit contributors"

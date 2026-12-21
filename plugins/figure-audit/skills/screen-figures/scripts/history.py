@@ -16,6 +16,7 @@ from pathlib import Path
 from xml.etree.ElementTree import ParseError
 
 import audit
+import cross_geometry
 import reader
 from discover import arguments, collect
 from PIL import Image
@@ -133,7 +134,16 @@ def summary_html(r):
     return "".join(html) + "</main></html>"
 
 
-def review(d, folder, out, target=None, index_dir=None, cross_detail=False):
+def review(
+    d,
+    folder,
+    out,
+    target=None,
+    index_dir=None,
+    cross_detail=False,
+    cross_geometry=None,
+    cross_focus=None,
+):
     # Only process records verified at fetch time. Recheck each file at replay.
     if d.get("schema") != "figure-audit-search/1" or d.get("state") not in (
         "complete",
@@ -209,12 +219,22 @@ def review(d, folder, out, target=None, index_dir=None, cross_detail=False):
                 extract_only=False,
                 target_only=True,
                 cross_detail=cross_detail,
+                cross_geometry=cross_geometry,
+                cross_focus=cross_focus,
                 index_dir=index_dir,
             )
             audit.run(cfg)
             result = json.loads((detail / "report.json").read_text(encoding="utf8"))
             r["detail"] = "review/report.json"
-            if cross_detail:
+            if cross_geometry:
+                summary.update(
+                    {
+                        k: v
+                        for k, v in result["coverage"].items()
+                        if k.startswith(("geometry_", "focus_"))
+                    }
+                )
+            if cross_detail or cross_geometry:
                 summary["texture_pairs"] = result["coverage"]["texture_pairs"]
             if result["warnings"]:
                 notices.append(
@@ -269,7 +289,12 @@ def main():
         action="store_true",
         help="Sample unmatched pairs for same-scale texture overlap",
     )
+    cross_geometry.options(p)
     a = p.parse_args()
+    if a.cross_focus and not a.cross_geometry:
+        raise ValueError("--cross-focus requires --cross-geometry")
+    if a.search_only and a.cross_geometry:
+        raise ValueError("--cross-geometry requires comparison")
     if a.search_only and a.cross_detail:
         raise ValueError("--cross-detail requires comparison")
     os.umask(0o077)
@@ -289,7 +314,14 @@ def main():
         folder = out
         d = collect(a)
     return review(
-        d, folder, out, a.target, index_dir=a.index_dir, cross_detail=a.cross_detail
+        d,
+        folder,
+        out,
+        a.target,
+        index_dir=a.index_dir,
+        cross_detail=a.cross_detail,
+        cross_geometry=a.cross_geometry,
+        cross_focus=a.cross_focus,
     )
 
 

@@ -4,6 +4,8 @@ from itertools import combinations
 
 import bands
 import cross_texture
+import cross_geometry
+import cross_focus
 import cv2 as cv
 import deep
 import detail
@@ -289,6 +291,28 @@ def screen(out, report, blot, emit, warn, model=None, index=None):
         primary[(left, right)] = hit
         emit(hit)
 
+    mode = report["settings"].get("cross_geometry")
+    focus = report["settings"].get("cross_focus")
+    pending = []
+    if mode:
+        c.update(
+            geometry_mode=mode,
+            geometry_pairs=0,
+            geometry_hits=0,
+            geometry_ineligible=0,
+            geometry_over_limit=0,
+            geometry_rejected=0,
+            geometry_failed=0,
+        )
+        if focus:
+            c.update(
+                focus_type=focus,
+                focus_pairs=0,
+                focus_ineligible=0,
+                focus_over_limit=0,
+                focus_hits=0,
+                focus_failed=0,
+            )
     fallback = report["settings"].get("cross_detail")
     if fallback:
         c.update(
@@ -354,5 +378,62 @@ def screen(out, report, blot, emit, warn, model=None, index=None):
                     if result:
                         c["texture_hits"] += 1
                         record_pair(result)
+                        continue
+                if mode:
+                    if min(*a["gray"].shape, *b["gray"].shape) < 14 or not (
+                        a["can_search"] and b["can_search"]
+                    ):
+                        c["geometry_ineligible"] += 1
+                    elif len(pending) >= cross_geometry.PAIR_LIMIT:
+                        c["geometry_over_limit"] += 1
+                        warn(
+                            "cross-geometry",
+                            "Geometry budget exhausted / 已達幾何補查上限",
+                        )
+                    else:
+                        pending.append((a, b))
         except Exception as e:  # noqa: BLE001 - Preserve all other inputs and report per-item failures.
             warn(a["id"] + " / " + b["id"], str(e))
+
+    # Finish v1.0 comparisons first, so geometry cannot displace an older finding.
+    if not pending:
+        return
+    search = cross_geometry.Search(items)
+    for a, b in pending:
+        stage = "geometry"
+        try:
+            candidate = search.best(a["id"], b["id"])
+            c["geometry_pairs"] += 1
+            for row in (a, b):
+                asset = asset_by_id[row["id"]]
+                asset["geometry_pairs"] = asset.get("geometry_pairs", 0) + 1
+            if cross:
+                bucket = counts[b["source"]]
+                bucket["geometry"] = bucket.get("geometry", 0) + 1
+            if candidate:
+                if cross_geometry.accepts(candidate, mode):
+                    c["geometry_hits"] += 1
+                    record_pair(candidate)
+                    continue
+                c["geometry_rejected"] += 1
+            if not focus:
+                continue
+            stage = "focus"
+            if min(*a["gray"].shape, *b["gray"].shape) < (
+                18 if focus == "blot" else 48
+            ):
+                c["focus_ineligible"] += 1
+            elif c["focus_pairs"] >= cross_focus.LIMIT:
+                c["focus_over_limit"] += 1
+                warn("cross-focus", "Focus budget exhausted / 已達專項補查上限")
+            else:
+                result = cross_focus.locate(a, b, focus)
+                c["focus_pairs"] += 1
+                if cross:
+                    bucket["focus"] = bucket.get("focus", 0) + 1
+                if result:
+                    c["focus_hits"] += 1
+                    record_pair(result)
+        except Exception as exc:
+            c[stage + "_failed"] += 1
+            warn(a["id"] + " / " + b["id"], stage + " " + str(exc))
