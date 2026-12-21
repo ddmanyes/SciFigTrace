@@ -106,7 +106,7 @@ uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/
 
 兩組應各只有 `I001 / I002`（A/B）一筆，C 的紋理獨立產生。改用原本的 `western` 時，兩組應都沒有警示。以下座標從零開始，右界與下界不含在內。驗收時確認框中心落在複製區內，框線大小可有差異。
 
-- [貼邊圖檔](western-blot/edge/)　從 A 的 `[56,0,100,21]` 取樣，縮放並加雜訊後放在 B 的 `[197,0,247,22]`。`demo-edge/report.json` 應有 `lane_proposal=edge`。
+- [貼邊圖檔](western-blot/edge/)　從 A 的 `[56,0,100,21]` 取樣，縮放並加雜訊後放在 B 的 `[190,0,254,16]`。`demo-edge/report.json` 應有 `lane_proposal=edge`。
 
 ![貼邊泳道平移](blot-edge.png)
 

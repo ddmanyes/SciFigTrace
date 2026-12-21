@@ -103,7 +103,7 @@ uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/
 
 Expect only `I001 / I002` (A/B) in each report. C has independent texture. With `western` alone both exercises should have no alerts. Coordinates below are zero-based source rectangles with the right and lower bounds excluded. The centers should lie inside the rectangles. The outlines can differ.
 
-- [Edge inputs](western-blot/edge/) · A `[56,0,100,21]` was resampled into B `[197,0,247,22]` with noise. Read `lane_proposal=edge` in `demo-edge/report.json`.
+- [Edge inputs](western-blot/edge/) · A `[56,0,100,21]` was resampled into B `[190,0,254,16]` with noise. Read `lane_proposal=edge` in `demo-edge/report.json`.
 
 ![Shifted border lane](blot-edge.en.png)
 

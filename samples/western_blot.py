@@ -52,9 +52,11 @@ def edge(seed):
     """A copied lane touches the upper border of both tightly cropped strips."""
     a, b, c, _ = strips(seed)
     a, b, c = (im[14:40].copy() for im in (a, b, c))
-    noise = np.random.default_rng(seed + 319).normal(0, 3, (22, 50))
-    tile = cv.resize(a[:21, 56:100], (50, 22), interpolation=cv.INTER_LINEAR_EXACT)
-    b[:22, 197:247] = (tile + noise).clip(0, 255).round().astype("uint8")
+    # Different x/y scales keep the earlier general affine pass from taking
+    # this fixture on platforms where SIFT detects more interior keypoints.
+    noise = np.random.default_rng(seed + 319).normal(0, 2, (16, 64))
+    tile = cv.resize(a[:21, 56:100], (64, 16), interpolation=cv.INTER_LINEAR_EXACT)
+    b[:16, 190:254] = (tile + noise).clip(0, 255).round().astype("uint8")
     return a, b, c
 
 
@@ -75,7 +77,7 @@ def panels(seed=1218):
     for name, batch in (
         ("mirrored", transformed(1311, False)),
         ("scaled", transformed(1336, True)),
-        ("edge", edge(1395)),
+        ("edge", edge(1578)),
         ("reverse", reverse(1375)),
     ):
         for letter, image in zip("ABC", batch, strict=True):

@@ -70,7 +70,7 @@ class WesternBlot(unittest.TestCase):
                 self.assertEqual((hit["a"], hit["b"]), ("I001", "I002"))
                 if source == "edge":
                     self.assertEqual(hit["lane_proposal"], "edge")
-                    boxes = [((56, 0, 100, 21), (197, 0, 247, 22))]
+                    boxes = [((56, 0, 100, 21), (190, 0, 254, 16))]
                 else:
                     self.assertEqual(hit["search_order"], "b_to_a")
                     self.assertEqual(hit["scale"], 1.25)
