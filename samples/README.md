@@ -97,6 +97,18 @@ uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/
 
 這些練習都使用[合成膠片](western-blot/)，泳道由左至右計算。請在專案根目錄執行，重跑時改用新的輸出目錄。安裝專案依賴後可用 `python samples/western_blot.py my-blots` 重建範例。[產生程式](western_blot.py)
 
+### 1.5　條帶相似，細紋也相同嗎？
+
+```sh
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/texture --cross-review western-texture --out demo-texture
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/insufficient --cross-review western-texture --out demo-insufficient
+```
+
+- [共用細紋](western-blot/texture/)　將 A 的 `[24,0,260,44]` 裁切後縮放成 176 × 66 並加上雜訊。應只有 A/B 一筆 `western_strip` 警示，`review_extra_hits=1`，C 獨立產生。[F001 截圖](blot-texture.png)
+- [細紋不足](western-blot/insufficient/)　兩張圖輪廓相同，但各自加入不同雜訊後才平滑與縮放。預期零警示，HTML 另有 C001，JSON 的 `review_candidates` 有一筆，覆核表只保留表頭。[C001 截圖](blot-insufficient.png)
+
+整排條帶的搜尋倍率指水平方向，方框保持 A/B 原始順序。[如何判讀](../docs/v15.md)
+
 ### 1.4　貼邊泳道與反向搜尋
 
 ```sh

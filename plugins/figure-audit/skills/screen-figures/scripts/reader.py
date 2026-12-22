@@ -277,7 +277,7 @@ def candidate_section(r, assets, image, english):
             for k, colour in (("a", "#ffe36d"), ("b", "#48e0e7"))
         )
         parts.append(
-            f'<section><h3>C{i:03d} · {h["a"]} / {h["b"]}</h3><p>{review_note(h, english)} {western_text(h, english)}</p><div class="row">{views}</div></section>'
+            f'<article id="C{i:03d}"><h3>C{i:03d} · {title} · {h["a"]} / {h["b"]}</h3><p>{review_note(h, english)} {western_text(h, english)}</p><div class="row">{views}</div></article>'
         )
     return "".join(parts)
 

@@ -1,0 +1,60 @@
+{
+  "mismatched": {
+    "Blot/Gel": {
+      "added": 0,
+      "added_papers": 0,
+      "alerts": 0,
+      "attempted": 594,
+      "insufficient": 0,
+      "masked": 0,
+      "pairs": 688,
+      "papers": 688,
+      "size_excluded": 93,
+      "stages": {}
+    },
+    "all": {
+      "added": 0,
+      "added_papers": 0,
+      "alerts": 0,
+      "attempted": 594,
+      "insufficient": 0,
+      "masked": 0,
+      "pairs": 688,
+      "papers": 688,
+      "size_excluded": 93,
+      "stages": {}
+    }
+  },
+  "same": {
+    "Blot/Gel": {
+      "added": 3,
+      "added_papers": 3,
+      "alerts": 63,
+      "attempted": 543,
+      "insufficient": 3,
+      "masked": 0,
+      "pairs": 688,
+      "papers": 688,
+      "size_excluded": 84,
+      "stages": {
+        "western_patches": 2,
+        "western_strip": 1
+      }
+    },
+    "all": {
+      "added": 3,
+      "added_papers": 3,
+      "alerts": 63,
+      "attempted": 543,
+      "insufficient": 3,
+      "masked": 0,
+      "pairs": 688,
+      "papers": 688,
+      "size_excluded": 84,
+      "stages": {
+        "western_patches": 2,
+        "western_strip": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,253 @@
+{
+  "edd": {
+    "Blot/Gel": {
+      "added": 11,
+      "added_both_iou_50": 3,
+      "added_located": 11,
+      "added_median_min_iou": 0.1888,
+      "added_papers": 8,
+      "alerts": 417,
+      "attempted": 52,
+      "insufficient": 5,
+      "located": 254,
+      "masked": 0,
+      "pairs": 463,
+      "papers": 145,
+      "size_excluded": 5,
+      "stages": {
+        "western_patches": 2,
+        "western_strip": 9
+      }
+    },
+    "FACS": {
+      "added": 1,
+      "added_both_iou_50": 0,
+      "added_located": 1,
+      "added_median_min_iou": 0.2245,
+      "added_papers": 1,
+      "alerts": 81,
+      "attempted": 2,
+      "insufficient": 0,
+      "located": 56,
+      "masked": 0,
+      "pairs": 82,
+      "papers": 23,
+      "size_excluded": 0,
+      "stages": {
+        "flow_windows": 1
+      }
+    },
+    "Macroscopy": {
+      "added": 2,
+      "added_both_iou_50": 0,
+      "added_located": 2,
+      "added_median_min_iou": 0.2495,
+      "added_papers": 2,
+      "alerts": 30,
+      "attempted": 3,
+      "insufficient": 0,
+      "located": 16,
+      "masked": 0,
+      "pairs": 31,
+      "papers": 14,
+      "size_excluded": 0,
+      "stages": {
+        "field_multiscale": 2
+      }
+    },
+    "Microscopy": {
+      "added": 4,
+      "added_both_iou_50": 0,
+      "added_located": 3,
+      "added_median_min_iou": 0.1057,
+      "added_papers": 4,
+      "alerts": 312,
+      "attempted": 31,
+      "insufficient": 0,
+      "located": 244,
+      "masked": 4,
+      "pairs": 340,
+      "papers": 140,
+      "size_excluded": 1,
+      "stages": {
+        "field_multiscale": 4
+      }
+    },
+    "all": {
+      "added": 18,
+      "added_both_iou_50": 3,
+      "added_located": 17,
+      "added_median_min_iou": 0.1844,
+      "added_papers": 15,
+      "alerts": 840,
+      "attempted": 88,
+      "insufficient": 5,
+      "located": 570,
+      "masked": 4,
+      "pairs": 916,
+      "papers": 279,
+      "size_excluded": 6,
+      "stages": {
+        "field_multiscale": 6,
+        "flow_windows": 1,
+        "western_patches": 2,
+        "western_strip": 9
+      }
+    },
+    "without_961": {
+      "added": 8,
+      "added_both_iou_50": 1,
+      "added_located": 8,
+      "added_median_min_iou": 0.1684,
+      "added_papers": 7,
+      "alerts": 375,
+      "attempted": 42,
+      "insufficient": 5,
+      "located": 217,
+      "masked": 0,
+      "pairs": 414,
+      "papers": 144,
+      "size_excluded": 5,
+      "stages": {
+        "western_patches": 2,
+        "western_strip": 6
+      }
+    }
+  },
+  "mismatched": {
+    "Blot/Gel": {
+      "added": 0,
+      "added_papers": 0,
+      "alerts": 0,
+      "attempted": 449,
+      "insufficient": 0,
+      "masked": 0,
+      "pairs": 463,
+      "papers": 145,
+      "size_excluded": 14,
+      "stages": {}
+    },
+    "FACS": {
+      "added": 0,
+      "added_papers": 0,
+      "alerts": 0,
+      "attempted": 82,
+      "insufficient": 0,
+      "masked": 0,
+      "pairs": 82,
+      "papers": 23,
+      "size_excluded": 0,
+      "stages": {}
+    },
+    "Macroscopy": {
+      "added": 0,
+      "added_papers": 0,
+      "alerts": 0,
+      "attempted": 31,
+      "insufficient": 0,
+      "masked": 0,
+      "pairs": 31,
+      "papers": 14,
+      "size_excluded": 0,
+      "stages": {}
+    },
+    "Microscopy": {
+      "added": 0,
+      "added_papers": 0,
+      "alerts": 0,
+      "attempted": 340,
+      "insufficient": 0,
+      "masked": 0,
+      "pairs": 340,
+      "papers": 140,
+      "size_excluded": 0,
+      "stages": {}
+    },
+    "all": {
+      "added": 0,
+      "added_papers": 0,
+      "alerts": 0,
+      "attempted": 902,
+      "insufficient": 0,
+      "masked": 0,
+      "pairs": 916,
+      "papers": 279,
+      "size_excluded": 14,
+      "stages": {}
+    }
+  },
+  "same": {
+    "Blot/Gel": {
+      "added": 2,
+      "added_papers": 2,
+      "alerts": 49,
+      "attempted": 835,
+      "insufficient": 1,
+      "masked": 0,
+      "pairs": 924,
+      "papers": 144,
+      "size_excluded": 36,
+      "stages": {
+        "western_patches": 2
+      }
+    },
+    "FACS": {
+      "added": 2,
+      "added_papers": 2,
+      "alerts": 22,
+      "attempted": 144,
+      "insufficient": 0,
+      "masked": 0,
+      "pairs": 164,
+      "papers": 23,
+      "size_excluded": 0,
+      "stages": {
+        "flow_windows": 2
+      }
+    },
+    "Macroscopy": {
+      "added": 5,
+      "added_papers": 4,
+      "alerts": 14,
+      "attempted": 53,
+      "insufficient": 0,
+      "masked": 3,
+      "pairs": 62,
+      "papers": 14,
+      "size_excluded": 0,
+      "stages": {
+        "field_multiscale": 5
+      }
+    },
+    "Microscopy": {
+      "added": 3,
+      "added_papers": 3,
+      "alerts": 22,
+      "attempted": 659,
+      "insufficient": 0,
+      "masked": 3,
+      "pairs": 680,
+      "papers": 140,
+      "size_excluded": 2,
+      "stages": {
+        "field_multiscale": 3
+      }
+    },
+    "all": {
+      "added": 12,
+      "added_papers": 11,
+      "alerts": 107,
+      "attempted": 1691,
+      "insufficient": 1,
+      "masked": 6,
+      "pairs": 1830,
+      "papers": 278,
+      "size_excluded": 38,
+      "stages": {
+        "field_multiscale": 8,
+        "flow_windows": 2,
+        "western_patches": 2
+      }
+    }
+  }
+}

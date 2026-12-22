@@ -1,0 +1,60 @@
+{
+  "curve": {
+    "added": 0,
+    "insufficient": 0,
+    "pairs": 300,
+    "prior": 0
+  },
+  "rulers": {
+    "added": 0,
+    "insufficient": 0,
+    "pairs": 300,
+    "prior": 2
+  },
+  "same_shape": {
+    "added": 0,
+    "insufficient": 0,
+    "pairs": 300,
+    "prior": 0
+  },
+  "shared": {
+    "added": 187,
+    "added_located": 187,
+    "insufficient": 100,
+    "pairs": 300,
+    "prior": 0,
+    "prior_located": 0
+  },
+  "shared_variable": {
+    "added": 13,
+    "added_located": 13,
+    "insufficient": 8,
+    "pairs": 300,
+    "prior": 0,
+    "prior_located": 0
+  },
+  "smooth": {
+    "added": 0,
+    "insufficient": 0,
+    "pairs": 300,
+    "prior": 0
+  },
+  "smooth_grid": {
+    "added": 0,
+    "insufficient": 138,
+    "pairs": 300,
+    "prior": 162
+  },
+  "smoothed": {
+    "added": 0,
+    "insufficient": 106,
+    "pairs": 300,
+    "prior": 91
+  },
+  "smoothed_rescaled": {
+    "added": 0,
+    "insufficient": 40,
+    "pairs": 300,
+    "prior": 2
+  }
+}

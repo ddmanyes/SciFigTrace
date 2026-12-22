@@ -66,6 +66,42 @@ def reverse(seed):
     return np.hstack([strips(seed + 213)[0], b]), a[:, :160], c
 
 
+def texture(i, weak):
+    """Unequal horizontal/vertical changes. The weak example shares the curve only."""
+    rng = np.random.default_rng(800 + i)
+    y, x = np.mgrid[:44, :278]
+    row = (
+        21
+        + 1.4 * np.sin(0.084 * x + rng.uniform(0, 6))
+        + 0.7 * np.sin(0.231 * x + rng.uniform(0, 6))
+    )
+    depth = 118 + 8 * np.cos(x * 0.172) + 5 * np.sin(x * 0.092)
+    field = 197 - depth * np.exp(-(((y - row) / 5) ** 2))
+
+    def draw(sd):
+        return (
+            (field + rng.normal(0, sd, field.shape))
+            .clip(0, 255)
+            .round()
+            .astype("uint8")
+        )
+
+    a = draw(7)
+    if weak:
+
+        def blur(z):
+            return cv.GaussianBlur(z, (7, 7), 1.3)
+
+        b = cv.resize(
+            blur(draw(7))[:, 24:260], (153, 63), interpolation=cv.INTER_LINEAR_EXACT
+        )
+        a = blur(a)
+    else:
+        copy = cv.resize(a[:, 24:260], (176, 66), interpolation=cv.INTER_LINEAR_EXACT)
+        b = (copy + rng.normal(0, 1.5, copy.shape)).clip(0, 255).round().astype("uint8")
+    return a, b, strips(i + 507)[2]
+
+
 def panels(seed=1218):
     a, b, c, within = strips(seed)
     # Across images, lane 2 in A reappears in lane 5 in B.
@@ -79,6 +115,8 @@ def panels(seed=1218):
         ("scaled", transformed(1336, True)),
         ("edge", edge(1578)),
         ("reverse", reverse(1375)),
+        ("texture", texture(0, False)),
+        ("insufficient", texture(9, True)),
     ):
         for letter, image in zip("ABC", batch, strict=True):
             images[f"{name}/{letter}"] = image
@@ -87,7 +125,15 @@ def panels(seed=1218):
 
 def build(out):
     out.mkdir(exist_ok=False)
-    for folder in ("across", "mirrored", "scaled", "edge", "reverse"):
+    for folder in (
+        "across",
+        "mirrored",
+        "scaled",
+        "edge",
+        "reverse",
+        "texture",
+        "insufficient",
+    ):
         (out / folder).mkdir()
     for name, panel in panels().items():
         Image.fromarray(panel).save(out / (name + ".png"))

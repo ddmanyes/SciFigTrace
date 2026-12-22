@@ -1,6 +1,6 @@
 # SciFigTrace 使用手冊
 
-[1.4　貼邊泳道與反向搜尋 / Deep review](v14.md) · [流式圖、一般補查與原始 FCS / Flow cytometry, image review and FCS](v12.md)
+[1.5 條帶細紋與多倍率複核 / Texture and scale](v15.md) · [1.4　貼邊泳道與反向搜尋 / Deep review](v14.md) · [流式圖、一般補查與原始 FCS / Flow cytometry, image review and FCS](v12.md)
 
 [1.0 升級、補查與人工覆核](v1.md) · [PDF、OCR 與圖庫](v05.md)
 

@@ -16,20 +16,31 @@ from .review_pairs import check, images
 SIZES = {**prev.EXPECTED, "next": 1332}
 
 
-def next_panels(folder, dev):
+def next_panels(folder, dev, *, start=2):
     """Two different panels from each qualifying paper in the separate suite."""
     prior = prev.additional(folder)
     papers, old = prev.separate(folder, dev, prior)
     labels = json.loads(
         prev.checked(folder / "classification.json", prev.CLS).read_bytes()
     )
+    # Also support the next unused pair of panels for the 1.5 workload check.
+    if start not in (2, 4):
+        raise ValueError("Expected the third or fifth panel")
     choices = []
     for p, _, _ in papers:
         names = sorted(n for n, g in labels[p].items() if g == prev.BLOT)
-        if len(names) >= 4:
-            choices.append((p, *names[2:4]))
+        if len(names) >= start + 2:
+            choices.append((p, *names[start : start + 2]))
     data = images(folder, choices)
-    seen = {prev.digest(io.BytesIO(blob)) for blob in old.values()}
+    seen = (
+        {prev.digest(io.BytesIO(old[p, n])) for p, a, b in papers for n in (a, b)}
+        if start == 4
+        else {prev.digest(io.BytesIO(blob)) for blob in old.values()}
+    )
+    if start == 4:
+        for group, _, _, a, b, _ in next_panels(folder, dev):
+            if group == "same":
+                seen.update(prev.digest(io.BytesIO(blob)) for blob in (a, b))
     seen.update(
         prev.digest(io.BytesIO(blob)) for blob in images(folder, prior).values()
     )
@@ -53,7 +64,10 @@ def next_panels(folder, dev):
         if options:
             other = min(
                 options,
-                key=lambda k: (np.sum((dims[p, a] - dims[k]) ** 2), "_".join(k)),
+                key=lambda k: (
+                    np.sum((dims[p, a] - dims[k]) ** 2),
+                    k if start == 4 else "_".join(k),
+                ),
             )
             rights.remove(other)
         else:

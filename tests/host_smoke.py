@@ -101,6 +101,7 @@ def smoke(folder):
             ("mirrored", "western_lane", "western", "review_western_hits"),
             ("scaled", "western_windows", "western", "review_western_hits"),
             ("edge", "western_lane", "western-deep", "review_lane_hits"),
+            ("texture", "western_strip", "western-texture", "review_extra_hits"),
             ("reverse", "western_windows", "western-deep", "review_reverse_hits"),
         ]:
             dest = folder / f"{client}-western-{sample}"

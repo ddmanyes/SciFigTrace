@@ -2,15 +2,15 @@
 
 **繁體中文** · [English](README.en.md)
 
-[![Tests](https://github.com/ddmanyes/SciFigTrace/actions/workflows/tests.yml/badge.svg)](https://github.com/ddmanyes/SciFigTrace/actions/workflows/tests.yml)　**v1.4.0**　·　Codex CLI　·　Claude Code　·　Python 3.11+
+[![Tests](https://github.com/ddmanyes/SciFigTrace/actions/workflows/tests.yml/badge.svg)](https://github.com/ddmanyes/SciFigTrace/actions/workflows/tests.yml)　**v1.5.0**　·　Codex CLI　·　Claude Code　·　Python 3.11+
 
 **科研圖像查重與跨論文比對**
 
-GitHub 專案已更名為 [ddmanyes/SciFigTrace](https://github.com/ddmanyes/SciFigTrace)。為相容既有安裝，外掛識別碼仍為 `figure-audit@lab-figure-tools`。[升級與覆核](docs/v1.md) · [跨圖驗收](benchmarks/v14.md) · [歷次版本](https://github.com/ddmanyes/SciFigTrace/releases)
+GitHub 專案已更名為 [ddmanyes/SciFigTrace](https://github.com/ddmanyes/SciFigTrace)。為相容既有安裝，外掛識別碼仍為 `figure-audit@lab-figure-tools`。[升級與覆核](docs/v1.md) · [跨圖驗收](benchmarks/v15.md) · [歷次版本](https://github.com/ddmanyes/SciFigTrace/releases)
 
 檢查研究論文與原始圖片裡的重複區域，將線索連回頁碼、圖說與對照圖。可以直接在本機跑，也可以安裝為 Codex 或 Claude Code 外掛。**本機引擎無需 lcdda、API 金鑰或私人文獻庫。**
 
-[試跑範例](#試跑範例)　·　[Western blot](#western-blot-查重範例)　·　[安裝外掛](#從-github-直接安裝)　·　[使用手冊](docs/guide.md)　·　[新版驗收](benchmarks/v14.md)　·　[改善計畫](PLAN.md)　·　[歷次驗證](VALIDATION.md)
+[試跑範例](#試跑範例)　·　[Western blot](#western-blot-查重範例)　·　[安裝外掛](#從-github-直接安裝)　·　[使用手冊](docs/guide.md)　·　[新版驗收](benchmarks/v15.md)　·　[改善計畫](PLAN.md)　·　[歷次驗證](VALIDATION.md)
 
 ![小鼠照片示範。A 與 B 的藍綠框對應同一張照片的鏡像裁切，A 與 C 的橙框只對到背景。](samples/answer.jpg)
 
@@ -18,11 +18,27 @@ GitHub 專案已更名為 [ddmanyes/SciFigTrace](https://github.com/ddmanyes/Sci
 
 ## Western blot 查重範例
 
+### 1.5　條帶相似，細紋也相同嗎？
+
+先挑一小批 Western blot 圖。`western-texture` 保留既有警示，對尚未命中的圖，以整排條帶或兩塊分開的區域對齊，再比對避開明顯邊緣的細紋。以下兩個範例的條帶看起來都很像，判讀結果卻不同。
+
+下載 [main ZIP](https://github.com/ddmanyes/SciFigTrace/archive/refs/heads/main.zip) 並解壓，在專案根目錄用 [uv](https://docs.astral.sh/uv/) 執行。首次使用可能需要下載依賴。
+
+```sh
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/texture --cross-review western-texture --out demo-texture
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/insufficient --cross-review western-texture --out demo-insufficient
+```
+
+- **[共用像素](samples/western-blot/texture/)**　開啟 `demo-texture/index.html`，應只有 A/B 出現 F001 警示。C 為獨立產生的對照。
+- **[輪廓相似、細紋獨立](samples/western-blot/insufficient/)**　預期零警示。[C001](samples/blot-insufficient.png) 另列於「細紋證據不足」和 `review_candidates`，不列入 `review.csv` 或警示總數。
+
+![合成條帶在寬高分別縮放後仍有相符的細紋](samples/blot-texture.png)
+
+最後補查最多處理 16 組未命中圖對。顯微與巨觀圖可選 `general-multiscale`，流式圖可選 `facs-multiscale`。密集流式圖一對可能要數分鐘，建議先跑一對。三種模式都要手動啟用。[設定與判讀](docs/v15.md) · [驗收與限制](benchmarks/v15.md)
+
 ### 1.4　貼邊泳道與反向搜尋
 
 若膠片裁切很緊，或相鄰泳道看起來連成一片，可選 `--cross-review western-deep`。它會保留先前結果，再找靠近邊界和輪廓重疊的條帶，最後對仍未命中的圖對交換搜尋順序。一般圖片可選 `general-deep`。兩者都要手動啟用，也會增加人工覆核量。
-
-下載 [main ZIP](https://github.com/ddmanyes/SciFigTrace/archive/refs/heads/main.zip) 並解壓，在專案根目錄用 [uv](https://docs.astral.sh/uv/) 執行。首次使用可能需要下載依賴。
 
 ```sh
 uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/edge --cross-review western-deep --out demo-edge
@@ -73,6 +89,7 @@ uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/
 | 少量疑似縮放或極小的流式圖區域 | `--cross-review facs-deep`，最多 16 組，較慢且可能增加警示 |
 | 一般跨圖小區域 | `--cross-review general`，要求三個分離的內部區塊 |
 | 膠片或一般圖片深入複核 | `--cross-review western-deep` 或 `--cross-review general-deep`，最多複核 128 組 |
+| 同類圖對最後補查 | `--cross-review western-texture`、`general-multiscale` 或 `facs-multiscale`，最多 16 組未命中配對 |
 | Western blot 跨圖比對 | `--cross-review western`，最多複核 128 組 |
 | 舊版膠片或顯微圖專項 | `--cross-review blot` 或 `--cross-review microscopy`，含探索性專項 |
 
@@ -197,19 +214,23 @@ python3 install.py both
 
 ## 實測表現
 
-重跑 279 篇、916 組曾用於開發的 BioFors EDD 標註圖對。這次依已知圖類指定模式，膠片與凝膠用 `western-deep`，顯微及巨觀圖用 `general-deep`，流式圖用既有的 `facs-deep`。預設模式不變。
+重跑 279 篇、916 組曾用於開發的 BioFors EDD 標註圖對。依已知圖類指定模式，膠片與凝膠用 `western-texture`，顯微及巨觀圖用 `general-multiscale`，流式圖用 `facs-multiscale`。預設模式不變。
 
-| 指標 | 1.3 主方案 | 1.4 指定深入模式 |
+| 指標 | 1.4 深入模式 | 1.5 指定模式 |
 |---|---:|---:|
-| Blot/Gel 有警示 | 382/463（82.51%） | 406/463（87.69%） |
-| Blot/Gel 雙側主框中心符合標註 | 220/463 | 243/463 |
-| 全部標註圖對有警示 | 788/916（86.03%） | 822/916（89.74%） |
-| 全部雙側主框中心符合標註 | 522/916 | 553/916 |
-| 全部漏檢 | 128 | 94 |
-| 同篇未裁決對照有警示 | 80/1,830 | 95/1,830 |
-| 跨篇錯配有警示 | 0/916 | 0/916 |
+| Blot/Gel 有警示 | 406/463（87.69%） | **417/463（90.06%）** |
+| Blot/Gel 雙側主框中心符合標註 | 243/463 | 254/463 |
+| 全部標註圖對有警示 | 822/916（89.74%） | **840/916（91.70%）** |
+| 全部雙側主框中心符合標註 | 553/916 | 570/916 |
+| 全部漏檢 | 94 | 76 |
+| 全批同篇對照有警示 | 301/4,745 | 322/4,745 |
+| 全批跨篇錯配有警示 | 12/3,831 | 12/3,831 |
 
-原本漏檢的 **81 組 Blot/Gel 中，24 組新增警示，23 組雙側主框中心符合標註**，新增警示分布在 18 篇。對照尚未逐一裁決，只能估計覆核量。開發集混合多種膠片與凝膠，且已事先拆圖，無法單獨估算 Western blot 靈敏度、未知 PDF 準確率或誤報率。警示不能判定造假。[完整結果與重跑方式](benchmarks/v14.md) · [1.3 驗收](benchmarks/v13.md)
+**原漏檢 57 組 Blot/Gel 中，新增 11 組警示，分布於 8 篇。** 9 組由整排條帶定位，2 組來自分離區塊。11 組雙側主框中心均符合標註，其中 6 組的標註範圍很大。另 5 組細紋不足，仍算在 46 組漏檢內。所有圖類共新增 18 組警示，其中 17 組通過定位檢查。
+
+若改用更嚴格的面積檢查，11 組新增 Blot/Gel 警示中，只有 **3 組**在兩張圖的主框與標註框交並比（IoU）都達到 0.50。圖框適合指出核對位置，完整重複範圍仍需人工確認。
+
+這些是已拆圖的開發資料，混合多種膠片與凝膠。對照尚未逐一裁決，只能估計覆核量。無法單獨推算 Western blot 靈敏度、未知 PDF 準確率或誤報率，警示不能判定造假。[詳細結果與重跑方式](benchmarks/v15.md) · [1.4 驗收](benchmarks/v14.md)
 
 ### 先前的流式圖驗收
 

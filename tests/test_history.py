@@ -246,7 +246,13 @@ class HistoryTests(unittest.TestCase):
                 self.assertIn(
                     "Western blot", (blot / "index.html").read_text(encoding="utf-8")
                 )
-                for mode in ("general-deep", "western-deep"):
+                for mode in (
+                    "general-deep",
+                    "western-deep",
+                    "general-multiscale",
+                    "western-texture",
+                    "facs-multiscale",
+                ):
                     deep = root / mode
                     deep.mkdir()
                     history.review(d, root, deep, target, cross_review=mode)
@@ -254,8 +260,17 @@ class HistoryTests(unittest.TestCase):
                         "summary"
                     ]
                     self.assertEqual(counters["review_type"], mode)
-                    self.assertIn("review_reverse_pairs", counters)
-                    if mode == "western-deep":
+                    if not mode.startswith("facs"):
+                        self.assertIn("review_reverse_pairs", counters)
+                    if mode in (
+                        "general-multiscale",
+                        "western-texture",
+                        "facs-multiscale",
+                    ):
+                        self.assertEqual(counters["review_extra_limit"], 16)
+                        self.assertEqual(counters["review_extra_failed"], 0)
+                        self.assertIn("review_extra_candidates", counters)
+                    if mode in ("western-deep", "western-texture"):
                         self.assertIn("review_lane_hits", counters)
                 result = json.loads((extra / "history.json").read_bytes())
                 self.assertEqual(result["summary"]["review_type"], "facs")

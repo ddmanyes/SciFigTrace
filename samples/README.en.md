@@ -94,6 +94,18 @@ Open `demo-flow/index.en.html`. Expect a single A/B alert, F001. Solid boxes mar
 
 These exercises use [synthetic strips](western-blot/) with lanes counted from the left. Run from the project root and choose new output directories for reruns. To regenerate the images with the project dependencies, run `python samples/western_blot.py my-blots`. [Generator](western_blot.py)
 
+### 1.5 · Does the fine texture match?
+
+```sh
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/texture --cross-review western-texture --out demo-texture
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/insufficient --cross-review western-texture --out demo-insufficient
+```
+
+- [Shared texture](western-blot/texture/). A crop of A at `[24,0,260,44]` is resized to 176 × 66 and given extra noise. Expect one `western_strip` finding for A/B, with `review_extra_hits=1`. C was generated separately. [F001 screenshot](blot-texture.en.png)
+- [Insufficient detail](western-blot/insufficient/). The curves share a shape but their grain was drawn independently before smoothing and resizing. Look for zero findings, one C001 entry in the HTML and one `review_candidates` entry in JSON. The worksheet has only its header. [C001 screenshot](blot-insufficient.en.png)
+
+The scale shown for a strip describes horizontal search in the reported direction. The boxes keep A/B order. See the [interpretation guide](../docs/v15.md).
+
 ### 1.4 · Cropped lanes and reverse search
 
 ```sh

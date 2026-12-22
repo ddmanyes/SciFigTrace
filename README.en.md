@@ -2,11 +2,11 @@
 
 [繁體中文](README.md) · **English**
 
-[![Tests](https://github.com/ddmanyes/SciFigTrace/actions/workflows/tests.yml/badge.svg)](https://github.com/ddmanyes/SciFigTrace/actions/workflows/tests.yml)　**v1.4.0** · Codex CLI · Claude Code · Python 3.11+
+[![Tests](https://github.com/ddmanyes/SciFigTrace/actions/workflows/tests.yml/badge.svg)](https://github.com/ddmanyes/SciFigTrace/actions/workflows/tests.yml)　**v1.5.0** · Codex CLI · Claude Code · Python 3.11+
 
 **Scientific image reuse screening within and across papers**
 
-The repository is now [ddmanyes/SciFigTrace](https://github.com/ddmanyes/SciFigTrace). The plugin ID remains `figure-audit@lab-figure-tools` for existing installations. [Upgrade and review guide](docs/v1.md) · [Benchmark results](benchmarks/v14.md) · [Releases](https://github.com/ddmanyes/SciFigTrace/releases)
+The repository is now [ddmanyes/SciFigTrace](https://github.com/ddmanyes/SciFigTrace). The plugin ID remains `figure-audit@lab-figure-tools` for existing installations. [Upgrade and review guide](docs/v1.md) · [Benchmark results](benchmarks/v15.md) · [Releases](https://github.com/ddmanyes/SciFigTrace/releases)
 
 Screen research figures for repeated regions and trace matches back to PDF pages, captions and side-by-side evidence. The local engine runs without lcdda, API keys or a private literature database. It also works as a plugin for Codex and Claude Code.
 
@@ -18,11 +18,27 @@ In the [mouse exercise](samples/README.en.md), panel B deliberately reuses part 
 
 ## Western blot examples
 
+### 1.5 · Does the fine texture match?
+
+Select a small batch of Western blot strips. `western-texture` keeps all earlier findings, aligns a strip or two separate patches, then checks fine texture away from strong edges. Similar shapes can occur without shared grain.
+
+Download the [main ZIP](https://github.com/ddmanyes/SciFigTrace/archive/refs/heads/main.zip), extract it and run these commands from the project root with [uv](https://docs.astral.sh/uv/). First use may download dependencies.
+
+```sh
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/texture --cross-review western-texture --out demo-texture
+uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/insufficient --cross-review western-texture --out demo-insufficient
+```
+
+- **[Shared pixels](samples/western-blot/texture/)**. Open `demo-texture/index.en.html`. Only A/B should be flagged as F001. C is independent.
+- **[Similar shape, independent grain](samples/western-blot/insufficient/)**. Expect zero findings. [C001](samples/blot-insufficient.en.png) appears under insufficient texture and in `review_candidates`. It stays out of `review.csv` and the alert count.
+
+![Synthetic A/B strip match after unequal horizontal and vertical scaling](samples/blot-texture.en.png)
+
+The last pass checks up to 16 unresolved pairs. For micrographs and macroscopic images use `general-multiscale`. For dense flow plots try `facs-multiscale` one pair at a time. It can take minutes. These modes are opt-in. [Settings and review](docs/v15.md) · [Measurements and limits](benchmarks/v15.md)
+
 ### 1.4 · Cropped lanes and reverse search
 
 For a closer look at selected strips, use `--cross-review western-deep`. It keeps earlier findings, looks for bands close to a border or merged in the intensity profile, then swaps the search direction on unresolved pairs. Choose `general-deep` for general images. Both are opt-in and can increase the number of pairs to review.
-
-Download the [main ZIP](https://github.com/ddmanyes/SciFigTrace/archive/refs/heads/main.zip), extract it and run these commands from the project root with [uv](https://docs.astral.sh/uv/). First use may download dependencies.
 
 ```sh
 uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/edge --cross-review western-deep --out demo-edge
@@ -73,6 +89,7 @@ Open `demo-flow/index.en.html`. Expect one A/B alert. C shares the frame and gat
 | A few small or rescaled flow patches | `--cross-review facs-deep`, up to 16 pairs, slower with potential extra alerts |
 | General cross-image matches | `--cross-review general`, three independent interior sites |
 | Additional checks for blots or general images | `--cross-review western-deep` or `--cross-review general-deep`, up to 128 unresolved pairs |
+| Final pass on selected panels | `--cross-review western-texture`, `general-multiscale` or `facs-multiscale`, up to 16 unresolved pairs |
 | Western blot strips | `--cross-review western`, up to 128 unresolved pairs |
 | Earlier type-specific checks | `--cross-review blot` or `--cross-review microscopy` adds experimental checks |
 
@@ -188,19 +205,23 @@ Local screening does not upload images. Explicit online searches use [Europe PMC
 
 ## Evaluation
 
-We reran 916 previously used BioFors EDD pairs from 279 papers. For this comparison we selected `western-deep` for Blot/Gel, `general-deep` for microscopy and macroscopy, and the existing `facs-deep` for flow plots. Defaults are unchanged.
+We reran 916 previously used BioFors EDD pairs from 279 papers, selecting `western-texture` for Blot/Gel, `general-multiscale` for microscopy and macroscopy, and `facs-multiscale` for flow plots. Defaults are unchanged.
 
-| Measure | 1.3 reference | 1.4 selected modes |
+| Measure | 1.4 deep modes | 1.5 selected modes |
 |---|---:|---:|
-| Blot/Gel alerts | 382/463 (82.51%) | 406/463 (87.69%) |
-| Blot/Gel with both box centers in the annotations | 220/463 | 243/463 |
-| All labeled pairs flagged | 788/916 (86.03%) | 822/916 (89.74%) |
-| All pairs with both centers inside | 522/916 | 553/916 |
-| Remaining misses | 128 | 94 |
-| Same-paper control alerts | 80/1,830 | 95/1,830 |
-| Mismatched cross-paper alerts | 0/916 | 0/916 |
+| Blot/Gel alerts | 406/463 (87.69%) | **417/463 (90.06%)** |
+| Blot/Gel with both primary centers in the annotations | 243/463 | 254/463 |
+| All labeled pairs flagged | 822/916 (89.74%) | **840/916 (91.70%)** |
+| All pairs with both centers inside | 553/916 | 570/916 |
+| Remaining misses | 94 | 76 |
+| Same-paper controls flagged, all suites | 301/4,745 | 322/4,745 |
+| Cross-paper controls flagged, all suites | 12/3,831 | 12/3,831 |
 
-Of the **81 missed Blot/Gel pairs, 24 gained an alert and 23 passed the two-center check**. The additional alerts came from 18 papers. Controls have no adjudicated labels and measure review workload. These results apply to a mixed development set of preselected panels. They cannot establish sensitivity for Western blots alone, accuracy on unseen PDFs, a false-positive rate or misconduct. [Full results and rerun commands](benchmarks/v14.md) · [1.3 evaluation](benchmarks/v13.md)
+**Of 57 missed Blot/Gel pairs, 11 gained an alert across eight papers.** All 11 passed the two-center check, including six with broad annotations. Nine came from strip matching and two from separated patches. Five more had insufficient texture and remain among the 46 misses. Across all types, 17 of the 18 new alerts passed the location check.
+
+Only **3 of the 11** new Blot/Gel alerts reached an intersection over union (IoU) of 0.50 on both images. Use the boxes to decide where to look. Verify the full extent against the originals.
+
+These are preselected development panels. Controls measure the review workload and have no adjudicated negative labels. These figures cannot establish sensitivity on Western blots alone, performance on new PDFs, a false-positive rate or misconduct. [Full results and replay](benchmarks/v15.md) · [1.4 evaluation](benchmarks/v14.md)
 
 ### Earlier flow evaluation
 

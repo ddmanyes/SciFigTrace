@@ -35,7 +35,7 @@ class WesternBlot(unittest.TestCase):
             for page in ("index.html", "index.en.html"):
                 self.assertIn('id="F001"', (out / page).read_text(encoding="utf-8"))
             doc = json.loads((out / "report.json").read_bytes())
-            if "western" in flags or "western-deep" in flags:
+            if any(flag.startswith("western") for flag in flags):
                 for page, label in (
                     ("index.html", "共用對照"),
                     ("index.en.html", "shared controls"),
@@ -57,6 +57,15 @@ class WesternBlot(unittest.TestCase):
                         2 if source in ("scaled", "reverse") else 0,
                     )
             return doc
+
+    def test_shared_texture(self):
+        doc = self.run_sample("texture", "--cross-review", "western-texture")
+        (hit,) = doc["findings"]
+        self.assertEqual(hit["method"], "western_strip")
+        self.assertEqual((hit["a"], hit["b"]), ("I001", "I002"))
+        self.assertEqual(doc["review_candidates"], [])
+        self.assertEqual(doc["coverage"]["review_extra_hits"], 1)
+        self.assertGreaterEqual(hit["texture_checks"][0]["flat"], 0.25)
 
     def test_deep_border_and_reverse(self):
         for source, stage in (("edge", "lane"), ("reverse", "reverse")):
