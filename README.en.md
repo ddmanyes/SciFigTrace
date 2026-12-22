@@ -106,14 +106,25 @@ Download examples separately from the plugin. For a local checkout, run `python3
 
 ## Evaluation
 
-We tested **916 annotated BioFors EDD pairs from 279 papers** previously used for development. We selected modes by known image type. Localization requires the center of each primary box to fall inside an annotated region on its image.
+**SciFigTrace v1.5.0 flagged 840 of 916 annotated duplicate pairs (91.70%).** On the same pairs, [ReproImage 0.1.0](https://github.com/pablosancheznunez/reproimage/tree/f493a7ac94869f43bfec220fb1b19abeb93d6491) flagged 264 (28.82%) using its default whole-image checks. The difference was **62.88 percentage points**.
 
-| v1.5.0 | Alert | Localized | Missed |
-|---|---:|---:|---:|
-| All image types | 840 / 916 | 570 / 916 | 76 |
-| Blot/Gel subset | 417 / 463 | 254 / 463 | 46 |
+The panels came from 279 BioFors EDD papers and were used in development. SciFigTrace uses ReproImage’s whole-image core and adds local checks. We selected specialized modes by known panel type.
 
-These tests used extracted panels. Full PDFs introduce additional extraction risks, and Blot/Gel covers several types of gels. The counts cannot establish accuracy on unseen manuscripts or Western blot sensitivity alone. [Methods and controls](benchmarks/v15.md) · [Earlier results](USAGE.en.md#evaluation)
+A hit is an alert for the pair. SciFigTrace localization also requires both primary box centers to fall inside the annotated regions. Each rate uses all labeled pairs in that row.
+
+| Type (pairs) | Hit rate (SciFigTrace vs ReproImage) | Localized |
+|---|---:|---:|
+| All types (916) | **91.70%** vs 28.82% | 62.23% |
+| Blot/Gel (463) | **90.06%** vs 31.53% | 54.86% |
+| Flow cytometry (82) | **98.78%** vs 54.88% | 68.29% |
+| Microscopy (340) | **91.76%** vs 17.65% | 71.76% |
+| Macroscopy (31) | **96.77%** vs 41.94% | 51.61% |
+
+**Higher coverage also means more alerts to review.** On 4,745 same-paper control comparisons, SciFigTrace flagged 322 and ReproImage flagged 24. These controls have not been adjudicated individually, so the counts cannot establish false positive rates.
+
+The hit rates cannot establish accuracy on unseen PDFs or sensitivity for Western blots alone.
+
+[Whole-image comparison and workload](benchmarks/whole-image.md) · [Results and limitations](benchmarks/v15.md) · [Earlier results](USAGE.en.md#evaluation)
 
 ## Interpretation and privacy
 

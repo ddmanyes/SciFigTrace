@@ -1,0 +1,96 @@
+{
+  "reproimage_version": "0.1.0",
+  "results": {
+    "edd": {
+      "Blot/Gel": {
+        "located": 254,
+        "pairs": 463,
+        "reproimage": 146,
+        "scifigtrace": 417
+      },
+      "FACS": {
+        "located": 56,
+        "pairs": 82,
+        "reproimage": 45,
+        "scifigtrace": 81
+      },
+      "Macroscopy": {
+        "located": 16,
+        "pairs": 31,
+        "reproimage": 13,
+        "scifigtrace": 30
+      },
+      "Microscopy": {
+        "located": 244,
+        "pairs": 340,
+        "reproimage": 60,
+        "scifigtrace": 312
+      },
+      "all": {
+        "located": 570,
+        "pairs": 916,
+        "reproimage": 264,
+        "scifigtrace": 840
+      }
+    },
+    "mismatched": {
+      "Blot/Gel": {
+        "pairs": 3378,
+        "reproimage": 0,
+        "scifigtrace": 12
+      },
+      "FACS": {
+        "pairs": 82,
+        "reproimage": 0,
+        "scifigtrace": 0
+      },
+      "Macroscopy": {
+        "pairs": 31,
+        "reproimage": 0,
+        "scifigtrace": 0
+      },
+      "Microscopy": {
+        "pairs": 340,
+        "reproimage": 0,
+        "scifigtrace": 0
+      },
+      "all": {
+        "pairs": 3831,
+        "reproimage": 0,
+        "scifigtrace": 12
+      }
+    },
+    "same": {
+      "Blot/Gel": {
+        "pairs": 3839,
+        "reproimage": 8,
+        "scifigtrace": 264
+      },
+      "FACS": {
+        "pairs": 164,
+        "reproimage": 13,
+        "scifigtrace": 22
+      },
+      "Macroscopy": {
+        "pairs": 62,
+        "reproimage": 2,
+        "scifigtrace": 14
+      },
+      "Microscopy": {
+        "pairs": 680,
+        "reproimage": 1,
+        "scifigtrace": 22
+      },
+      "all": {
+        "pairs": 4745,
+        "reproimage": 24,
+        "scifigtrace": 322
+      }
+    }
+  },
+  "scifigtrace_reference": "v1.5.0",
+  "thresholds": {
+    "dhash": 10,
+    "phash": 10
+  }
+}
