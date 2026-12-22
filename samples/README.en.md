@@ -1,6 +1,14 @@
-# Mouse photos and synthetic examples
+# Examples and answer key
 
-[繁體中文](README.md) · [Project](../README.en.md) · [PDF](mice.pdf) · [Reference JSON](expected.json)
+[繁體中文](README.md) · [Project](../README.en.md) · [Mouse photos](#mouse-photos) · [Flow plots](#flow-cytometry-check) · [Western blots](#western-blot-examples) · [Published figures](published/README.en.md)
+
+**Which edits are known?** For the mouse layout and generated images we have the code that made the copies. For published figures we crop the printed panels and consult the journal notice or inspect the matched regions. The original editing history is unknown.
+
+Start with the unmarked inputs, then examine the edit. Compare the report boxes to the known regions and check for alerts on the control. The table below records v1.5.0 runs. Each run starts numbering alerts at F001. **Panel C is a control image. C001 identifies a candidate with insufficient evidence.**
+
+## Mouse photos
+
+[PDF](mice.pdf) · [Original A](mice/Black_6_mouse_drinking.jpg) · [Original C](mice/Black_6_mouse_eating.jpg) · [Reference JSON](expected.json)
 
 Which panels share part of a photo? Which share only similar background details? These examples were prepared for teaching. They do not document experiments, treatment groups or animal counts.
 
@@ -12,12 +20,16 @@ Run from the repository root. With [uv](https://docs.astral.sh/uv/) the first ru
 uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/mice.pdf --mode detailed --mouse --out demo
 ```
 
-Open `demo/index.html`. If `demo` exists, choose a fresh folder. In Codex use `$screen-figures` or in Claude Code use `/figure-audit:screen-figures` and supply the PDF path. Ask for an detailed mouse photo review in English. Open `demo/index.en.html` for English.
+Open `demo/index.html`. If `demo` exists, choose a fresh folder. In Codex use `$screen-figures` or in Claude Code use `/figure-audit:screen-figures` and supply the PDF path. Ask for a detailed mouse photo review in English. Open `demo/index.en.html` for English.
 
 <details>
 <summary><b>Answer key and false positives</b></summary>
 
 ![Blue-green boxes show the mirrored crop. Orange boxes mark bedding.](answer.jpg)
+
+**Edit.** Crop A, the drinking photo, to 8–64% of its width and 24–80% of its height. Mirror it horizontally and enlarge the crop for B. C comes from a separate feeding photo.
+
+**Check.** F001 finds the mirrored crop in A/B. F002 matches bedding near the bottom of A/C, a false positive for reuse of the animal image.
 
 - **A and B** share the photo. B is a crop of A flipped left to right and enlarged. In the reference run 169 features aligned. The boxes span 27.7% of A and 85.2% of B. Check the ear, fur and background together.
 - **A and C** come from two separate photographs. The reference run matched nine points in the bedding at the bottom, covering less than 1% of each image. Even with a grayscale correlation of 0.973, the match does not establish reuse of the animal image. Different OpenCV builds can omit this borderline match.
@@ -26,6 +38,24 @@ Open `demo/index.html`. If `demo` exists, choose a fresh folder. In Codex use `$
 The JSON uses `I001`, `I002` and `I003` for A, B and C. The answer image combines two findings and colors them by interpretation. Box area describes the extent of matching features. Relative paths in the JSON refer to a freshly generated report directory.
 
 </details>
+
+## Synthetic inputs and observed results
+
+| ① Inputs | ② Known edit | ③ Detection | ④ Check |
+|---|---|---|---|
+| Flow [A](flow/A.png) [B](flow/B.png) [C](flow/C.png) | Shift a cluster and blank about 28% of pixels | [F001 `flow_windows`](flow-evidence.png) | Both centers inside the edit |
+| Strips [A](strips/A.png) [B](strips/B.png) [C](strips/C.png) | Mirror and add 8 to intensity | F001 `cross_texture` | Reflected texture found |
+| Geometry [A](geometry/A.png) [B](geometry/B.png) [C](geometry/C.png) | Crop, mirror, resize, adjust contrast | F001 `cross_geometry` | A/B overlap found |
+| Mirror [A](western-blot/mirrored/A.png) [B](western-blot/mirrored/B.png) [C](western-blot/mirrored/C.png) | Flip and resize lane 2 into lane 5 | [F001 `western_lane`](blot-mirrored.en.png) | Lanes and orientation agree |
+| Scale [A](western-blot/scaled/A.png) [B](western-blot/scaled/B.png) [C](western-blot/scaled/C.png) | Enlarge two patches 1.25× | [F001 `western_windows`](blot-scaled.en.png) | Primary and supporting patches |
+| Edge [A](western-blot/edge/A.png) [B](western-blot/edge/B.png) [C](western-blot/edge/C.png) | Resize a lane along the upper edge | [F001 `western_lane`](blot-edge.en.png) | Top edge found |
+| Reverse [A](western-blot/reverse/A.png) [B](western-blot/reverse/B.png) [C](western-blot/reverse/C.png) | Enlarge two patches from B into A | [F001 `western_windows`](blot-reverse.en.png) | Search order B → A |
+| Grain [A](western-blot/texture/A.png) [B](western-blot/texture/B.png) [C](western-blot/texture/C.png) | Stretch and add noise | [F001 `western_strip`](blot-texture.en.png) | Shared grain found |
+| Control [A](western-blot/insufficient/A.png) [B](western-blot/insufficient/B.png) [C](western-blot/insufficient/C.png) | Same shape, independent noise, then blur | [`C001`](blot-insufficient.en.png) | Zero alerts, candidate retained |
+| Across [A](western-blot/across/A.png) [B](western-blot/across/B.png) [C](western-blot/across/C.png) | Copy lane 2 to lane 5 and add noise | [F001 `cross_focus`](blot-across.en.png) | Copied detail found |
+| [Within](western-blot/within.png) | Copy lane 1 to lane 4 | [F001 `band`](blot-within.en.png) | Both lanes agree |
+
+No three-image exercise in this table flagged C. Check the [strip](strips.py) and [geometry](geometry.py) generators for exact coordinates.
 
 ## More offline examples
 
@@ -82,6 +112,8 @@ Check A and B in `index.en.html`. C is independent. Replace the geometry option 
 
 ## Flow cytometry check
 
+![Inputs, known shift, detected regions and control check](walkthrough/flow.en.png)
+
 [Three synthetic plots](flow/) come from [flow.py](flow.py). A 40 × 40 px patch at (33, 43) in A moves to (108, 28) in B. A fixed RNG sets about 28% of the pixels there to white. C has the same axes and gate with independent points. No patient or experiment data are used.
 
 ```sh
@@ -94,7 +126,7 @@ Open `demo-flow/index.en.html`. Expect a single A/B alert, F001. Solid boxes mar
 
 These exercises use [synthetic strips](western-blot/) with lanes counted from the left. Run from the project root and choose new output directories for reruns. To regenerate the images with the project dependencies, run `python samples/western_blot.py my-blots`. [Generator](western_blot.py)
 
-### 1.5 · Does the fine texture match?
+### Does the fine texture match?
 
 ```sh
 uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/texture --cross-review western-texture --out demo-texture
@@ -106,7 +138,7 @@ uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/
 
 The scale shown for a strip describes horizontal search in the reported direction. The boxes keep A/B order. See the [interpretation guide](../docs/v15.md).
 
-### 1.4 · Cropped lanes and reverse search
+### Cropped lanes and reverse search
 
 ```sh
 uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/edge --cross-review western-deep --out demo-edge
@@ -125,7 +157,9 @@ Expect only `I001 / I002` (A/B) in each report. C has independent texture. With 
 
 [How to read the evidence](../docs/v14.md)
 
-### 1.3 · Mirrored lane and scaled patches
+### Mirrored lane and scaled patches
+
+![Known edit in orange, report boxes in teal and lane-by-lane check](walkthrough/mirrored.en.png)
 
 ```sh
 uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/mirrored --cross-review western --out demo-mirrored

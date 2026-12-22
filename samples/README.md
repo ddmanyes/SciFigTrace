@@ -1,6 +1,14 @@
-# 練習判讀小鼠照片
+# 範例與答案核對
 
-[English](README.en.md) · [專案首頁](../README.md) · [下載練習 PDF](mice.pdf) · [已知輸出 JSON](expected.json)
+[English](README.en.md) · [專案首頁](../README.md) · [小鼠照片](#小鼠照片) · [流式圖](#流式圖補查) · [Western blot](#western-blot-查重範例) · [公開論文](published/README.md)
+
+**哪些是已知的轉換？** 小鼠照片和合成圖的製作程式記錄了複製區域，能逐步驗算。公開論文只裁出發表的圖版，另查撤稿公告或核對框內內容，未知原作者的處理過程。
+
+先看未標記原圖，再看製作步驟。把報告的實線框和已知範圍對照，最後檢查有沒有誤標對照圖。下表是 v1.5.0 的實跑結果。每次單獨執行都從 F001 開始編號。**C 圖是輸入對照，C001 是證據不足的候選編號。**
+
+## 小鼠照片
+
+[下載 PDF](mice.pdf) · [原始 A](mice/Black_6_mouse_drinking.jpg) · [原始 C](mice/Black_6_mouse_eating.jpg) · [實測 JSON](expected.json)
 
 試著判斷哪些區域使用同一張照片，哪些只是兩次拍攝時看起來相似的背景。這是教學用排版，沒有實驗分組、處理效果或動物數目的含義。
 
@@ -19,6 +27,10 @@ uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/
 
 ![實測的兩組比對框](answer.jpg)
 
+**製作步驟**　從喝水照片 A 取寬度 8–64%、高度 24–80% 的區域，左右翻轉並放大排成 B。C 來自另一張進食照片。
+
+**結果核對**　F001 找到 A/B 的鏡像裁切。F002 框到 A/C 底部的墊料，屬於判斷鼠身重用時的誤報。
+
 - **A 與 B**　B 是 A 的一塊區域，左右翻轉後放大顯示。比對到 169 個特徵點。框占 A 約 27.7%，占 B 約 85.2%。耳朵、毛髮與周圍背景的位置一起吻合。
 - **A 與 C**　兩張照片分別取自原作者「喝水」和「進食」的檔案，製作範例時沒有互相貼圖。程式把這組警示標為背景，對應的是底部碎屑，9 個特徵點，框占兩圖各不到 1%。雖然灰階對齊相關係數達 0.973，仍無法由此推斷鼠身影像被重用。
 - **B 與 C**　參考環境未出現候選。不同版本 OpenCV 可能改變候選及座標，尤其 A 與 C 剛好達到最低特徵點數。
@@ -26,6 +38,24 @@ uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/
 `I001`、`I002`、`I003` 依序對應 A、B、C。圖上的框來自 [expected.json](expected.json)，框占面積只描述特徵範圍。實際報告按候選逐對展示，這張解答圖將兩組合併，按判讀結果重新配色。JSON 中的相對檔案路徑指向執行後的報告資料夾。
 
 </details>
+
+## 合成圖的製作與實測
+
+| ① 原圖 | ② 已知轉換 | ③ 偵測結果 | ④ 核對 |
+|---|---|---|---|
+| 流式圖 [A](flow/A.png) [B](flow/B.png) [C](flow/C.png) | 移動點群並將約 28% 像素設白 | [F001 `flow_windows`](flow-evidence.png) | 兩主框在已知區內 |
+| 短膠片 [A](strips/A.png) [B](strips/B.png) [C](strips/C.png) | 左右翻轉，亮度加 8 | F001 `cross_texture` | 找到反向紋理 |
+| 幾何 [A](geometry/A.png) [B](geometry/B.png) [C](geometry/C.png) | 裁切、翻轉、縮放、改對比 | F001 `cross_geometry` | 找到 A/B 重疊 |
+| 鏡像 [A](western-blot/mirrored/A.png) [B](western-blot/mirrored/B.png) [C](western-blot/mirrored/C.png) | 第 2 道翻轉縮放至第 5 道 | [F001 `western_lane`](blot-mirrored.png) | 方向與泳道正確 |
+| 雙區塊 [A](western-blot/scaled/A.png) [B](western-blot/scaled/B.png) [C](western-blot/scaled/C.png) | 兩塊各放大 1.25 倍 | [F001 `western_windows`](blot-scaled.png) | 主框與支持框各一 |
+| 貼邊 [A](western-blot/edge/A.png) [B](western-blot/edge/B.png) [C](western-blot/edge/C.png) | 縮放靠頂端的泳道 | [F001 `western_lane`](blot-edge.png) | 頂端命中 |
+| 反向 [A](western-blot/reverse/A.png) [B](western-blot/reverse/B.png) [C](western-blot/reverse/C.png) | 從 B 放大兩塊到 A | [F001 `western_windows`](blot-reverse.png) | 搜尋順序 B → A |
+| 細紋 [A](western-blot/texture/A.png) [B](western-blot/texture/B.png) [C](western-blot/texture/C.png) | 拉伸並加雜訊 | [F001 `western_strip`](blot-texture.png) | 找到共用細紋 |
+| 負對照 [A](western-blot/insufficient/A.png) [B](western-blot/insufficient/B.png) [C](western-blot/insufficient/C.png) | 同輪廓、獨立雜訊，再模糊 | [`C001`](blot-insufficient.png) | 零警示，保留候選 |
+| 跨圖 [A](western-blot/across/A.png) [B](western-blot/across/B.png) [C](western-blot/across/C.png) | 第 2 道複製至第 5 道，加雜訊 | [F001 `cross_focus`](blot-across.png) | 找到同位置細節 |
+| [單圖](western-blot/within.png) | 第 1 道複製至第 4 道 | [F001 `band`](blot-within.png) | 兩道均符合 |
+
+表中每一組 A/B/C 練習都沒有標出 C。可用[短膠片](strips.py)與[幾何範例](geometry.py)的程式核對取樣座標。
 
 ## 合成圖表與膠片
 
@@ -85,6 +115,8 @@ uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/
 
 ## 流式圖補查
 
+![散點移動前後、已知區域、主框與支持框，最後核對 A/B 和 C](walkthrough/flow.png)
+
 [三張合成圖](flow/)由 [flow.py](flow.py) 產生。A 的 40 × 40 px 區塊從 (33, 43) 移到 B 的 (108, 28)，再以固定隨機種子將其中約 28% 像素設為白色。C 僅共用圖框與門線，點群另行產生，未使用病患或實驗資料。
 
 ```sh
@@ -97,7 +129,7 @@ uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/
 
 這些練習都使用[合成膠片](western-blot/)，泳道由左至右計算。請在專案根目錄執行，重跑時改用新的輸出目錄。安裝專案依賴後可用 `python samples/western_blot.py my-blots` 重建範例。[產生程式](western_blot.py)
 
-### 1.5　條帶相似，細紋也相同嗎？
+### 條帶相似，細紋也相同嗎？
 
 ```sh
 uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/texture --cross-review western-texture --out demo-texture
@@ -109,7 +141,7 @@ uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/
 
 整排條帶的搜尋倍率指水平方向，方框保持 A/B 原始順序。[如何判讀](../docs/v15.md)
 
-### 1.4　貼邊泳道與反向搜尋
+### 貼邊泳道與反向搜尋
 
 ```sh
 uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/edge --cross-review western-deep --out demo-edge
@@ -128,7 +160,9 @@ uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/
 
 [判讀與限制](../docs/v14.md)
 
-### 1.3 泳道鏡像與雙區塊縮放
+### 泳道鏡像與雙區塊縮放
+
+![橘框是製作時的複製區域，實線框來自報告，A 第 2 道對上 B 第 5 道](walkthrough/mirrored.png)
 
 ```sh
 uv run --no-project --script plugins/figure-audit/skills/screen-figures/scripts/audit.py samples/western-blot/mirrored --cross-review western --out demo-mirrored

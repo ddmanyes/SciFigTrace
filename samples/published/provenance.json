@@ -1,0 +1,149 @@
+{
+  "article": "https://doi.org/10.1371/journal.pone.0055487",
+  "notice": "https://doi.org/10.1371/journal.pone.0194455",
+  "credit": "Liu W-h et al. (2013), PLOS ONE 8(1), e55487 (retracted), Creative Commons Attribution. Native resolution panel crops from Figures 5, 7 and 8.",
+  "figures": {
+    "5": {
+      "url": "https://journals.plos.org/plosone/article/figure/image?size=large&id=10.1371/journal.pone.0055487.g005",
+      "sha256": "1e14fe707f9fd21753b761f347e4ddeecc0e5993e98725ec5d94fb6477bc3998",
+      "size": [
+        1521,
+        997
+      ]
+    },
+    "7": {
+      "url": "https://journals.plos.org/plosone/article/figure/image?size=large&id=10.1371/journal.pone.0055487.g007",
+      "sha256": "2203a17e327c3de790e66d9b9e8e6df1a9667edfb5f6f5326c336cfba3ee952c",
+      "size": [
+        2085,
+        2581
+      ]
+    },
+    "8": {
+      "url": "https://journals.plos.org/plosone/article/figure/image?size=large&id=10.1371/journal.pone.0055487.g008",
+      "sha256": "5629719764c34005cc6299a114eb0671b7056d6a81541ca0baf53c11a562ce40",
+      "size": [
+        1648,
+        3003
+      ]
+    }
+  },
+  "cases": {
+    "blot-hit": {
+      "mode": "western-texture",
+      "inputs": [
+        {
+          "file": "blot-hit/A.png",
+          "panel": "5A · P-JAK1",
+          "figure": "5",
+          "xyxy": [
+            16,
+            254,
+            423,
+            385
+          ],
+          "rgb_sha256": "f975ebf89aeaec8f71636f394ea6d3f6b98298107ae0b8a4084d2d57218b45ad"
+        },
+        {
+          "file": "blot-hit/B.png",
+          "panel": "5A · STAT3",
+          "figure": "5",
+          "xyxy": [
+            14,
+            420,
+            423,
+            553
+          ],
+          "rgb_sha256": "7e2fa79e9caecd99f18ed73a11aa7618cb681291f57e875751afdc9752377619"
+        }
+      ]
+    },
+    "flow-hit": {
+      "mode": "facs-multiscale",
+      "inputs": [
+        {
+          "file": "flow-hit/A.png",
+          "panel": "7A · CD86",
+          "figure": "7",
+          "xyxy": [
+            573,
+            63,
+            952,
+            377
+          ],
+          "rgb_sha256": "e0c7afc210f85b1f18c1828f6bfa6519c221281a166e1afd49fad3acef0bbef5"
+        },
+        {
+          "file": "flow-hit/B.png",
+          "panel": "7A · OX62",
+          "figure": "7",
+          "xyxy": [
+            952,
+            63,
+            1330,
+            377
+          ],
+          "rgb_sha256": "1c15ca39a127d160fa13a2a36c19ce9ebcf815cbf5ef81e0bd5f1c3a7451dc2a"
+        }
+      ]
+    },
+    "axis-only": {
+      "mode": "general-multiscale",
+      "inputs": [
+        {
+          "file": "axis-only/A.png",
+          "panel": "8B",
+          "figure": "8",
+          "xyxy": [
+            700,
+            34,
+            1646,
+            849
+          ],
+          "rgb_sha256": "6df628a3e6e7b9d2ccb06fb3b6d9eb5d03e53f833b438c10799649a198a297ed"
+        },
+        {
+          "file": "axis-only/B.png",
+          "panel": "8F",
+          "figure": "8",
+          "xyxy": [
+            700,
+            2274,
+            1647,
+            2956
+          ],
+          "rgb_sha256": "8fbada96a2ea9f7cbb8aff908d6edecb4ec3625d768710680f13d4fb1792baab"
+        }
+      ]
+    },
+    "blot-miss": {
+      "mode": "western-texture",
+      "inputs": [
+        {
+          "file": "blot-miss/A.png",
+          "panel": "8C · STAT3",
+          "figure": "8",
+          "xyxy": [
+            55,
+            1530,
+            420,
+            1653
+          ],
+          "rgb_sha256": "0e2317a16c95f9a9b7b98191f0e3ecce6b5310f47bf33e7df8904c1abd090275"
+        },
+        {
+          "file": "blot-miss/B.png",
+          "panel": "8C · P-STAT3",
+          "figure": "8",
+          "xyxy": [
+            57,
+            1675,
+            418,
+            1801
+          ],
+          "rgb_sha256": "b938a4fc576a9f2db90012495721420983f9706200dc7c8a0f6ac13fa5405e02"
+        }
+      ]
+    }
+  }
+}

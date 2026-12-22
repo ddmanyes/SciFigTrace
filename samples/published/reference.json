@@ -1,0 +1,127 @@
+{
+  "version": "1.5.0",
+  "environment": {
+    "python": "3.12.8",
+    "numpy": "2.5.5",
+    "opencv": "5.1.0",
+    "pillow": "12.3.0",
+    "pymupdf": "1.28.2",
+    "geometry": "bundled geom-9",
+    "whole": "ReproImage 0.1.0",
+    "seam": "Audit Science 6d42d38"
+  },
+  "cases": {
+    "blot-hit": {
+      "mode": "western-texture",
+      "whole_pairs": 1,
+      "review_extra_pairs": 0,
+      "findings": [
+        {
+          "kind": "similar",
+          "a": "I001",
+          "b": "I002",
+          "orientation": "identity",
+          "dhash_distance": 2,
+          "phash_distance": 0
+        }
+      ],
+      "review_candidates": []
+    },
+    "flow-hit": {
+      "mode": "facs-multiscale",
+      "whole_pairs": 1,
+      "review_extra_pairs": 0,
+      "findings": [
+        {
+          "kind": "region",
+          "a": "I001",
+          "b": "I002",
+          "box_a": [
+            13,
+            10,
+            348,
+            281
+          ],
+          "box_b": [
+            0,
+            10,
+            333,
+            281
+          ],
+          "matrix_preview_a_to_b": [
+            [
+              1.000237,
+              0.000135,
+              -15.115069
+            ],
+            [
+              -0.000135,
+              1.000237,
+              -0.044354
+            ]
+          ],
+          "correlation": 0.9639,
+          "unique_inliers": 320,
+          "ratio_matches": 395,
+          "mirror": false
+        }
+      ],
+      "review_candidates": []
+    },
+    "axis-only": {
+      "mode": "general-multiscale",
+      "whole_pairs": 1,
+      "review_extra_pairs": 0,
+      "findings": [
+        {
+          "kind": "region",
+          "a": "I001",
+          "b": "I002",
+          "box_a": [
+            34,
+            181,
+            76,
+            609
+          ],
+          "box_b": [
+            31,
+            116,
+            74,
+            509
+          ],
+          "matrix_preview_a_to_b": [
+            [
+              0.914933,
+              -0.000324,
+              2.377431
+            ],
+            [
+              0.000324,
+              0.914933,
+              -48.491867
+            ]
+          ],
+          "correlation": 0.9657,
+          "unique_inliers": 87,
+          "ratio_matches": 321,
+          "mirror": false
+        }
+      ],
+      "review_candidates": []
+    },
+    "without-left-100": {
+      "mode": "general-multiscale",
+      "whole_pairs": 1,
+      "review_extra_pairs": 1,
+      "findings": [],
+      "review_candidates": []
+    },
+    "blot-miss": {
+      "mode": "western-texture",
+      "whole_pairs": 1,
+      "review_extra_pairs": 1,
+      "findings": [],
+      "review_candidates": []
+    }
+  }
+}
