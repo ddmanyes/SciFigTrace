@@ -8,8 +8,17 @@ import flow_review
 import numpy as np
 import western
 import western_extra
+import western_texture
+import multiscale
+
+EXTENDED = {
+    "western-texture": "western-deep",
+    "general-multiscale": "general-deep",
+    "facs-multiscale": "facs-deep",
+}
 
 MODES = (
+    *EXTENDED,
     "facs",
     "facs-deep",
     "general",
@@ -185,13 +194,27 @@ class Queue:
 
     def __init__(self, mode, coverage, warn):
         self.mode = mode
+        self.extra = mode in EXTENDED
+        self.candidates = []
+        if self.extra:
+            coverage.update(
+                review_extra_pairs=0,
+                review_extra_hits=0,
+                review_extra_ineligible=0,
+                review_extra_over_limit=0,
+                review_extra_failed=0,
+                review_extra_limit=DEEP_LIMIT,
+                review_extra_masked=0,
+                review_extra_candidates=0,
+            )
+        self.base = mode = EXTENDED.get(mode, mode)
         self.flow = mode.startswith("facs")
         self.tasks = []
         self.c = coverage
         self.warn = warn
         self.limit = DEEP_LIMIT if mode == "facs-deep" else LIMIT
         coverage.update(
-            review_type=mode,
+            review_type=self.mode,
             review_pairs=0,
             review_hits=0,
             review_refined=0,
@@ -240,11 +263,12 @@ class Queue:
     def finish(self, search, counts, record, local_match=None):
         # Finish the original review queue before emitting any extra findings.
         pending = []
+        extra = []
         for a, b, proposal, whole in self.tasks:
             try:
                 if self.flow:
                     hit = flow_review.locate(
-                        a["gray"], b["gray"], self.mode == "facs-deep"
+                        a["gray"], b["gray"], self.base == "facs-deep"
                     )
                 else:
                     hit = geometry(search, a, b, proposal)
@@ -269,6 +293,8 @@ class Queue:
                 if not hit:
                     if self.bidirectional:
                         pending.append((a, b))
+                    elif self.extra and whole is None:
+                        extra.append((a, b))
                     continue
                 if whole is not None:
                     whole["local_evidence"] = hit
@@ -305,6 +331,47 @@ class Queue:
             if hit:
                 self.c["review_hits"] += 1
                 record(dict(hit, a=a["id"], b=b["id"], review_mode=self.mode))
+
+            elif self.extra:
+                extra.append((a, b))
+
+        for a, b in extra:
+            try:
+                self.extend(a, b, record)
+            except Exception as exc:
+                self.c["review_extra_failed"] += 1
+                self.warn(a["id"] + " / " + b["id"], "extra review " + str(exc))
+
+    def extend(self, left, right, record):
+        a, b = left["gray"], right["gray"]
+        if (
+            self.western and (not western.eligible(a, b) or max(len(a), len(b)) > 210)
+        ) or (self.base == "general-deep" and not multiscale.eligible(a, b)):
+            self.c["review_extra_ineligible"] += 1
+            return
+        if self.c["review_extra_pairs"] >= DEEP_LIMIT:
+            self.c["review_extra_over_limit"] += 1
+            self.warn(
+                "cross-review",
+                "Extra review budget exhausted / 額外複核已達上限，請分批執行",
+            )
+            return
+        self.c["review_extra_pairs"] += 1
+        ids = dict(a=left["id"], b=right["id"], review_mode=self.mode)
+        if self.western:
+            hit, candidate = western_texture.locate(a, b)
+            if candidate:
+                self.candidates.append(dict(candidate, **ids))
+                self.c["review_extra_candidates"] += 1
+        elif self.flow:
+            hit = multiscale.tryflow(a, b)
+        else:
+            hit, masked = multiscale.locate(a, b)
+            self.c["review_extra_masked"] += int(masked)
+        if hit:
+            record(dict(hit, **ids))
+            self.c["review_extra_hits"] += 1
+            self.c["review_hits"] += 1
 
 
 def reverse_search(search, left, right, local_match, blot):

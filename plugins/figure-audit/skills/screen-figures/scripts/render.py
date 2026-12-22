@@ -227,7 +227,13 @@ def html_report(r, english=False):
                         method += "（原始尺寸）"
                     if f.get("method") == "flow_windows":
                         text = reader.flow_text(f, False)
-                    elif f.get("method") in ("western_lane", "western_windows"):
+                    elif f.get("method") in (
+                        "western_lane",
+                        "western_windows",
+                        "western_strip",
+                        "western_patches",
+                        "field_multiscale",
+                    ):
                         text = reader.western_text(f, False)
                     elif f.get("method") in ("cross_geometry", "cross_focus"):
                         text = reader.geometry_text(f, False)
@@ -270,6 +276,7 @@ def html_report(r, english=False):
         if f.get("other_views"):
             text += f" 另有 {len(f['other_views'])} 組對應合成圖，詳見 JSON。"
         items.append(f'<p>{text}</p><div class="row">{views}</div></article>')
+    items.append(reader.candidate_section(r, assets, image, False))
     items.append('<h2 id="pages">PDF 原文與圖表</h2>')
     for key, p in pages.items():
         textlink = (

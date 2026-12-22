@@ -164,6 +164,25 @@ def texture_status(c, english):
             if english
             else f"<br>交換輸入順序再查 {n} 組，新增 {hits} 組，失敗 {failed} 組。複核總數每組只計一次。"
         )
+    if "review_extra_pairs" in c:
+        n, h, candidates, masked, skipped, over, failed, limit = (
+            c["review_extra_" + k]
+            for k in (
+                "pairs",
+                "hits",
+                "candidates",
+                "masked",
+                "ineligible",
+                "over_limit",
+                "failed",
+                "limit",
+            )
+        )
+        body += (
+            f"<br>Final pass · {n}/{limit} attempted, {h} flagged, {candidates} insufficient, {masked} rejected after masking, {skipped} outside size range, {over} over limit, {failed} failed."
+            if english
+            else f"<br>最後補查 · 已試 {n}/{limit} 組，新增 {h} 組，證據不足 {candidates} 組，遮罩後未通過 {masked} 組，尺寸排除 {skipped} 組，超額 {over} 組，失敗 {failed} 組。"
+        )
     if "review_refined" in c:
         n = c["review_refined"]
         body += (
@@ -196,7 +215,27 @@ def western_text(f, english):
         "flip_y": ("上下翻轉", "vertical flip"),
         "rotate_180": ("旋轉 180°", "180° rotation"),
     }[f["orientation"]][int(english)]
-    if f["method"] == "western_windows":
+    if f["method"] == "field_multiscale":
+        if english:
+            return f"Multiscale field · {direction} · {f['scale']:.3g}× · score {f['score']:.3f}. After masking possible markings, {f['unmasked_fraction']:.0%} remains with score {f['unmasked_score']:.3f}. Check for labels and scale bars."
+        return f"多倍率區塊 · {direction} · {f['scale']:.3g} 倍 · 分數 {f['score']:.3f}。遮蔽疑似標記後剩餘 {f['unmasked_fraction']:.0%}，分數 {f['unmasked_score']:.3f}。請排除文字及比例尺。"
+    if f["method"] in ("western_strip", "western_patches"):
+        strip = f["method"] == "western_strip"
+        name = (
+            ("Strip" if strip else "Two patches (width, height)")
+            if english
+            else ("整排條帶" if strip else "雙區塊（寬、高）")
+        )
+        stats = " / ".join(
+            f"n={c['count']}, SD={c['sd']:.2f}, r={c['flat']:.3f}"
+            for c in f["texture_checks"]
+        )
+        method = (
+            f"{name} · {f['scale']}× · "
+            + ("Low-gradient detail" if english else "平坦區細紋")
+            + f" ({stats})"
+        )
+    elif f["method"] == "western_windows":
         method = (
             f"Two patches · {f['scale']}× · dashed boxes support the same shift"
             if english
@@ -211,6 +250,36 @@ def western_text(f, english):
     if english:
         return f"Western blot · {method} · {direction} · match score {f['score']:.3f}. Boxes show local evidence. Check the uncropped exposure, lane labels and shared controls."
     return f"Western blot · {method} · {direction} · 比對分數 {f['score']:.3f}。框線標出局部線索，請核對未裁切曝光圖、泳道標記及共用對照。"
+
+
+def candidate_section(r, assets, image, english):
+    if not r.get("review_candidates"):
+        return ""
+    title = (
+        "Insufficient texture · excluded from findings"
+        if english
+        else "細紋證據不足 · 未列入警示"
+    )
+    caution = (
+        "Similar structure only. Inspect the original images before interpreting."
+        if english
+        else "僅結構相似，請先查看原圖。"
+    )
+    parts = [f"<h2>{title}</h2><p>{caution}</p>"]
+    for i, h in enumerate(r["review_candidates"], 1):
+        views = "".join(
+            image(
+                assets[h[k]],
+                h["box_" + k],
+                colour=colour,
+                support=[q["box_" + k] for q in h.get("support", [])],
+            )
+            for k, colour in (("a", "#ffe36d"), ("b", "#48e0e7"))
+        )
+        parts.append(
+            f'<section><h3>C{i:03d} · {h["a"]} / {h["b"]}</h3><p>{review_note(h, english)} {western_text(h, english)}</p><div class="row">{views}</div></section>'
+        )
+    return "".join(parts)
 
 
 def flow_text(f, english):
@@ -373,7 +442,13 @@ def english(r, head, image, line):
                     )
                 if f.get("method") == "flow_windows":
                     parts.append("<p>" + esc(flow_text(f, True)) + "</p>")
-                elif f.get("method") in ("western_lane", "western_windows"):
+                elif f.get("method") in (
+                    "western_lane",
+                    "western_windows",
+                    "western_strip",
+                    "western_patches",
+                    "field_multiscale",
+                ):
                     parts.append("<p>" + esc(western_text(f, True)) + "</p>")
                 elif f.get("method") in ("cross_geometry", "cross_focus"):
                     parts.append("<p>" + esc(geometry_text(f, True)) + "</p>")
@@ -407,6 +482,7 @@ def english(r, head, image, line):
                 support=[v["box_b"] for v in evidence.get("support", [])],
             )
         parts.append('<div class="row">' + views + "</div></article>")
+    parts.append(candidate_section(r, assets, image, True))
     parts.append('<h2 id="pages">Pages and captions</h2>')
     for p in r["pages"]:
         parts.append(

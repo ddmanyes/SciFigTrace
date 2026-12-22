@@ -15,7 +15,7 @@ def options(parser):
     parser.add_argument(
         "--cross-review",
         choices=cross_review.MODES,
-        help="Include guarded geometry, then review unresolved pairs. western checks Western blot lanes and shared texture. western-deep adds lane recovery and a reverse search. general-deep adds the reverse search only. facs also locates evidence on whole-image alerts. facs-deep adds extra scales and smaller windows.",
+        help="Include guarded geometry, then review unresolved pairs. western-texture, general-multiscale and facs-multiscale add a final check to the corresponding deep mode (up to 16 more pair checks). western checks Western blot lanes and shared texture. western-deep adds lane recovery and a reverse search. general-deep adds the reverse search only. facs also locates evidence on whole-image alerts. facs-deep adds extra scales and smaller windows.",
     )
     parser.add_argument(
         "--cross-geometry",

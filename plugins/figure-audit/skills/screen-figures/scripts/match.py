@@ -453,4 +453,6 @@ def screen(out, report, blot, emit, warn, model=None, index=None):
 
     # New alerts follow original image and trace findings, even near the report cap.
     if review:
+        if review_mode == "western-texture":
+            report["review_candidates"] = review.candidates
         return lambda: review.finish(search, counts, record_pair, local)
